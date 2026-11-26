@@ -40,11 +40,11 @@
 
                     <div class="flex items-center gap-2">
                         <a href="{{ route('kolektor.notifikasi.index') }}" wire:navigate
-                           class="relative flex size-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
-                           aria-label="Notifikasi">
-                            <flux:icon.bell class="size-4" />
+                           class="relative flex size-11 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white active:scale-95"
+                           aria-label="Notifikasi{{ !empty($unreadNotifikasiCount) && $unreadNotifikasiCount > 0 ? ', '.$unreadNotifikasiCount.' belum dibaca' : '' }}">
+                            <flux:icon.bell class="size-5" />
                             @if(!empty($unreadNotifikasiCount) && $unreadNotifikasiCount > 0)
-                                <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-decor-gold px-1 text-xs font-semibold leading-none text-ink shadow-xs">
+                                <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-decor-gold px-1 text-xs font-semibold leading-none text-ink shadow-xs">
                                     {{ $unreadNotifikasiCount > 9 ? '9+' : $unreadNotifikasiCount }}
                                 </span>
                             @endif
@@ -52,8 +52,8 @@
 
                         <button type="button" @click="$store.textSize.toggle()"
                                 :aria-pressed="$store.textSize?.isBig"
-                                class="relative flex size-9 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25 active:scale-95"
-                                aria-label="Perbesar tulisan">
+                                class="relative flex size-11 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white active:scale-95"
+                                aria-label="Ubah ukuran tulisan">
                             <span x-text="$store.textSize?.isBig ? 'A−' : 'A+'">A+</span>
                         </button>
                     </div>
@@ -118,7 +118,7 @@
                 <div class="mt-3">
                     <a href="{{ route('kolektor.setor-kantor.index') }}" wire:navigate
                        aria-label="Setor kantor"
-                       class="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-[0.98]">
+                       class="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
                         <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h2"/>
                         </svg>
@@ -128,9 +128,9 @@
             </div>
 
             {{-- 3. Ubin Menu Cepat (Quick Tiles 4x2) --}}
-            <div class="grid grid-cols-4 gap-2">
+            <div class="grid grid-cols-4 gap-1.5 min-[360px]:gap-2">
                 {{-- Tile 1: Jadwal (primary-soft) --}}
-                <a href="{{ route('kolektor.jadwal.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.jadwal.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-on-primary-soft shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.calendar-days class="size-6" />
                     </div>
@@ -138,7 +138,7 @@
                 </a>
 
                 {{-- Tile 2: Nasabah (info-soft) --}}
-                <a href="{{ route('kolektor.nasabah.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.nasabah.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-info-soft text-info shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.users class="size-6" />
                     </div>
@@ -146,7 +146,7 @@
                 </a>
 
                 {{-- Tile 3: Absen (teal) --}}
-                <a href="{{ route('kolektor.absen.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.absen.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-tile-teal-bg text-tile-teal-fg shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.finger-print class="size-6" />
                     </div>
@@ -154,7 +154,7 @@
                 </a>
 
                 {{-- Tile 4: Izin (warning-soft) --}}
-                <a href="{{ route('kolektor.izin.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.izin.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-warning-soft text-warning-deep shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.document-text class="size-6" />
                     </div>
@@ -162,7 +162,7 @@
                 </a>
 
                 {{-- Tile 5: Daftar (primary-soft) --}}
-                <a href="{{ route('kolektor.daftar-nasabah.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.daftar-nasabah.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-on-primary-soft shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.user-plus class="size-6" />
                     </div>
@@ -170,7 +170,7 @@
                 </a>
 
                 {{-- Tile 6: Tarik Tunai (info-soft) --}}
-                <a href="{{ route('kolektor.penarikan-offline.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.penarikan-offline.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-info-soft text-info shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.arrow-down-tray class="size-6" />
                     </div>
@@ -178,7 +178,7 @@
                 </a>
 
                 {{-- Tile 7: Verifikasi (teal) --}}
-                <a href="{{ route('kolektor.verifikasi-penarikan.index') }}" wire:navigate class="group relative flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.verifikasi-penarikan.index') }}" wire:navigate class="group relative flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="relative flex size-14 items-center justify-center rounded-2xl bg-tile-teal-bg text-tile-teal-fg shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.shield-check class="size-6" />
                         @if($penarikanMenungguDiantar > 0)
@@ -191,7 +191,7 @@
                 </a>
 
                 {{-- Tile 8: Riwayat (warning-soft) --}}
-                <a href="{{ route('kolektor.riwayat-absensi.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 p-1">
+                <a href="{{ route('kolektor.riwayat-absensi.index') }}" wire:navigate class="group flex flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <div class="flex size-14 items-center justify-center rounded-2xl bg-warning-soft text-warning-deep shadow-xs transition group-hover:scale-105 group-active:scale-95">
                         <flux:icon.clock class="size-6" />
                     </div>
@@ -201,35 +201,37 @@
 
             {{-- 4. Card Kunjungan Berikutnya --}}
             <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
-                <div class="mb-3 flex items-center justify-between">
+                <div class="mb-3 flex items-center justify-between gap-3">
                     <h2 class="text-sm font-semibold text-ink">Kunjungan berikutnya</h2>
-                    <span class="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-medium text-info">
-                        {{ $kunjunganBerikutnya ? '0,4 km' : 'Selesai' }}
+                    <span class="shrink-0 rounded-full {{ $kunjunganBerikutnya ? 'bg-primary-soft text-on-primary-soft' : 'bg-info-soft text-info' }} px-2.5 py-1 text-xs font-medium">
+                        {{ $kunjunganBerikutnya ? 'Berikutnya' : 'Selesai' }}
                     </span>
                 </div>
 
                 @if($kunjunganBerikutnya)
-                    <div class="flex items-center gap-3 rounded-xl bg-canvas-warm p-3">
-                        <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-on-primary-soft">
-                            {{ substr($kunjunganBerikutnya->nasabah_name, 0, 2) }}
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold text-ink">{{ $kunjunganBerikutnya->nasabah_name }}</p>
-                            <p class="mt-0.5 truncate text-xs text-mute">
-                                {{ $kunjunganBerikutnya->nasabah_alamat ?? 'Nasabah binaan' }}
-                                @if(!empty($kunjunganBerikutnya->produk_name))
-                                    · {{ $kunjunganBerikutnya->produk_name }}
-                                @endif
-                            </p>
+                    <div class="flex flex-col gap-3 rounded-xl bg-canvas-warm p-3 sm:flex-row sm:items-center">
+                        <div class="flex min-w-0 flex-1 items-center gap-3">
+                            <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-on-primary-soft">
+                                {{ substr($kunjunganBerikutnya->nasabah_name, 0, 2) }}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-ink">{{ $kunjunganBerikutnya->nasabah_name }}</p>
+                                <p class="mt-0.5 truncate text-xs text-mute">
+                                    {{ $kunjunganBerikutnya->nasabah_alamat ?? 'Nasabah binaan' }}
+                                    @if(!empty($kunjunganBerikutnya->produk_name))
+                                        · {{ $kunjunganBerikutnya->produk_name }}
+                                    @endif
+                                </p>
+                            </div>
                         </div>
                         <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $kunjunganBerikutnya->nasabah_id]) }}" wire:navigate
-                           class="shrink-0 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95">
+                           class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
                             Catat setoran
                         </a>
                     </div>
                 @else
                     <div class="flex items-center gap-3 rounded-xl bg-canvas-warm p-3">
-                        <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
                             <flux:icon.check class="size-5" />
                         </div>
                         <div class="min-w-0 flex-1">
@@ -252,7 +254,7 @@
                             <p class="text-xs text-mute">{{ $paketSiapDiserahkan }} paket siap diserahkan</p>
                         </div>
                         <a href="{{ route('serah-terima.index') }}" wire:navigate
-                           class="shrink-0 rounded-full bg-primary-soft px-3.5 py-1.5 text-xs font-medium text-on-primary-soft transition hover:bg-primary hover:text-on-primary">
+                           class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primary-soft px-4 py-2 text-sm font-medium text-on-primary-soft transition hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             Buka
                         </a>
                     </div>
@@ -262,20 +264,20 @@
             {{-- 6. Card Ringkasan Hari Ini --}}
             <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
                 <h2 class="mb-2 text-sm font-semibold text-ink">Ringkasan hari ini</h2>
-                <div class="flex items-center justify-between py-1.5 text-xs">
+                <div class="flex items-center justify-between py-2 text-sm">
                     <span class="text-mute">Setoran masuk</span>
                     <span class="font-semibold text-ink tabular-nums">
                         <x-ui.rupiah :nilai="$setoranMasukHariIni" />
                     </span>
                 </div>
-                <div class="flex items-center justify-between border-b border-hairline pb-2.5 pt-1.5 text-xs">
+                <div class="flex items-center justify-between border-b border-hairline pb-3 pt-2 text-sm">
                     <span class="text-mute">Nasabah dikunjungi</span>
                     <span class="font-semibold text-ink tabular-nums">
                         {{ $stats['kunjungan_selesai'] }} dari {{ $stats['kunjungan_total'] }}
                     </span>
                 </div>
                 <a href="{{ route('kolektor.transaksi.index') }}" wire:navigate
-                   class="mt-2.5 flex items-center justify-between pt-1 text-xs font-semibold text-primary hover:underline">
+                   class="mt-2.5 flex min-h-11 items-center justify-between rounded-xl px-1 py-2 text-sm font-semibold text-primary transition hover:bg-primary-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <span>Lihat semua transaksi</span>
                     <flux:icon.chevron-right class="size-4" />
                 </a>
@@ -350,9 +352,9 @@
                                     <p class="truncate text-xs font-medium text-subtle line-through">{{ $jadwal->nasabah_name }}</p>
                                     <span class="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-on-primary-soft">Selesai</span>
                                 @elseif($firstUndone && $jadwal->id === $firstUndone->id)
-                                    <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-primary ring-4 ring-primary-soft"></div>
-                                    <p class="truncate text-xs font-semibold text-ink dark:text-zinc-100">{{ $jadwal->nasabah_name }}</p>
-                                    <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $jadwal->nasabah_id]) }}" wire:navigate class="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-on-primary transition hover:bg-primary-hover">Setor</a>
+                                    <div class="absolute -left-6 top-1.5 h-3.5 w-3.5 rounded-full bg-primary ring-4 ring-primary-soft"></div>
+                                    <p class="truncate text-sm font-semibold text-ink dark:text-zinc-100">{{ $jadwal->nasabah_name }}</p>
+                                    <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $jadwal->nasabah_id]) }}" wire:navigate class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Catat</a>
                                 @else
                                     <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-hairline-strong bg-white dark:bg-surface"></div>
                                     <p class="truncate text-xs text-mute">{{ $jadwal->nasabah_name }}</p>
@@ -364,9 +366,9 @@
 
                     <div class="mt-4 border-t border-hairline-warm/60 pt-3 dark:border-hairline/60">
                         <a href="{{ route('kolektor.jadwal.index') }}" wire:navigate
-                           class="flex w-full items-center justify-center gap-1.5 rounded-full bg-primary-soft py-2.5 text-xs font-semibold text-on-primary-soft transition hover:bg-primary hover:text-on-primary">
+                           class="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary-soft px-4 py-2.5 text-sm font-semibold text-on-primary-soft transition hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                             <span>Buka rute lengkap</span>
-                            <flux:icon.arrow-right class="size-3.5" />
+                            <flux:icon.arrow-right class="size-4" />
                         </a>
                     </div>
                 </div>
@@ -402,7 +404,7 @@
                 <div class="relative flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         @if($user->foto_profil_path)
-                            <img src="{{ asset('storage/'.$user->foto_profil_path) }}" alt="Foto Profil"
+                            <img src="{{ asset('storage/'.$user->foto_profil_path) }}" alt="Foto Profil" width="44" height="44"
                                  class="size-11 rounded-full border border-white/20 object-cover shadow-xs" />
                         @else
                             <div class="flex size-11 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
@@ -497,6 +499,20 @@
                 @endif
             </x-ui.kartu-saldo-hero>
 
+            @if(isset($kolektorIzinAktif) && $kolektorIzinAktif)
+                <div class="flex items-start gap-3 rounded-[20px] border border-hairline bg-surface px-4 py-3.5 shadow-xs" data-test="banner-kolektor-izin">
+                    <x-ui.tile kategori="kuning" ukuran="40" aria-hidden="true">
+                        <flux:icon.calendar-days class="size-5" />
+                    </x-ui.tile>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-ink">Kolektor Anda sedang izin</p>
+                        <p class="mt-0.5 text-xs text-mute">
+                            {{ $kolektorIzinAktif->kolektor?->name ?? 'Kolektor' }} izin sampai {{ \Carbon\Carbon::parse($kolektorIzinAktif->tanggal_selesai)->translatedFormat('d M Y') }}. Jadwal kunjungan atau setoran bisa menyesuaikan.
+                        </p>
+                    </div>
+                </div>
+            @endif
+
             {{-- 3. Kartu streak nabung (DESIGN.md §7 "Streak": tujuh lingkaran 30px Senin–Minggu) --}}
             <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
                 <div class="flex items-center justify-between">
@@ -511,7 +527,7 @@
                     </div>
                     @if($streak >= 7)
                         <span class="rounded-full bg-decor-gold/20 px-2.5 py-0.5 text-xs font-semibold text-ink">
-                            Hebat! 🔥
+                            Hebat! Target tercapai.
                         </span>
                     @endif
                 </div>
@@ -611,7 +627,7 @@
                     <span class="text-base font-semibold text-ink">Mau apa hari ini?</span>
                     <span class="text-xs font-medium text-mute">Menu Cepat</span>
                 </div>
-                <div class="grid grid-cols-4 gap-2">
+                <div class="grid grid-cols-4 gap-1.5 min-[360px]:gap-2">
                     <x-ui.ubin-aksi :href="route('nasabah.penarikan.index')" label="Tarik" kategori="hijau">
                         <flux:icon.arrow-down-tray class="size-6" />
                     </x-ui.ubin-aksi>

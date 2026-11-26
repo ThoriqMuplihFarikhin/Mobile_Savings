@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Livewire\Admin\KasKolektor;
 use App\Models\AbsensiKolektor;
+use App\Models\IzinKolektor;
 use App\Models\KepesertaanPaket;
+use App\Models\KolektorNasabah;
 use App\Models\LogNotifikasi;
 use App\Models\SaldoProduk;
 use App\Models\TransaksiPenarikan;
@@ -335,6 +337,19 @@ class DashboardController extends Controller
 
         $streakMingguIni = $this->streakMingguan($user->id);
 
+        $kolektorAktifId = KolektorNasabah::where('nasabah_id', $user->id)
+            ->where('status', 'aktif')
+            ->value('kolektor_id');
+
+        $kolektorIzinAktif = $kolektorAktifId
+            ? IzinKolektor::with('kolektor:id,name')
+                ->where('kolektor_id', $kolektorAktifId)
+                ->where('status', 'disetujui')
+                ->whereDate('tanggal_mulai', '<=', today())
+                ->whereDate('tanggal_selesai', '>=', today())
+                ->first()
+            : null;
+
         return view('dashboard', compact(
             'user',
             'saldoPerProduk',
@@ -344,6 +359,7 @@ class DashboardController extends Controller
             'kepesertaanAktif',
             'streak',
             'streakMingguIni',
+            'kolektorIzinAktif',
         ));
     }
 

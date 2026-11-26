@@ -4,6 +4,7 @@ namespace App\Livewire\Kolektor;
 
 use App\Livewire\Concerns\AuthorizesRole;
 use App\Models\AbsensiKolektor;
+use App\Models\AdminSetting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -248,6 +249,8 @@ class Absen extends Component
             ->limit(7)
             ->get();
 
-        return view('livewire.kolektor.absen', compact('riwayat'));
+        $batasJamTerlambat = (string) AdminSetting::get('absen_batas_jam_terlambat', '08:30');
+
+        return view('livewire.kolektor.absen', compact('riwayat', 'batasJamTerlambat'));
     }
 }

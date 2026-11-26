@@ -22,7 +22,7 @@
         <h2 class="text-base font-semibold text-ink">Pengajuan baru</h2>
         <p class="mt-0.5 text-sm text-mute">Ajukan izin atau cuti, menunggu persetujuan admin.</p>
 
-        <form wire:submit="ajukan" class="mt-4 space-y-4">
+        <form wire:submit="ajukan" class="mt-4 space-y-4" x-data="kompresFoto">
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-body">Tanggal mulai</label>
@@ -59,6 +59,53 @@
                 @error('alasan') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
             </div>
 
+            <div>
+                <label for="buktiFoto" class="mb-1.5 block text-sm font-medium text-body">Bukti izin <span class="font-normal text-mute">(opsional)</span></label>
+                <p class="mb-2 text-xs text-mute">Unggah foto surat dokter/catatan izin. JPG, PNG, atau WebP, maks. 5 MB.</p>
+
+                <input id="buktiFoto" x-ref="kameraInput" type="file" accept="image/*" capture
+                    x-on:change="proses($event.target)" class="sr-only" />
+                <input id="buktiFotoGaleri" x-ref="galeriInput" type="file" accept="image/jpeg,image/png,image/webp,image/*"
+                    x-on:change="proses($event.target)" class="sr-only" />
+
+                <div class="flex gap-2" x-show="!pratinjauUrl && !@js((bool) $buktiFoto)">
+                    <button type="button" x-on:click="$refs.kameraInput.click()"
+                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                        <flux:icon.camera class="size-4" aria-hidden="true" />
+                        Kamera
+                    </button>
+                    <button type="button" x-on:click="$refs.galeriInput.click()"
+                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                        <flux:icon.photo class="size-4" aria-hidden="true" />
+                        Galeri
+                    </button>
+                </div>
+
+                <p x-show="sedangKompres" style="display:none" class="mt-2 text-xs font-medium text-mute">Mengompres foto...</p>
+
+                <div x-show="pratinjauUrl || @js((bool) $buktiFoto)" style="display:none" class="mt-2.5">
+                    <div class="overflow-hidden rounded-xl border border-hairline bg-surface-inset">
+                        <template x-if="pratinjauUrl">
+                            <img :src="pratinjauUrl" alt="Pratinjau bukti izin" class="max-h-56 w-full object-cover">
+                        </template>
+                        @if ($buktiFoto && $buktiFoto->isPreviewable())
+                            <div x-show="!pratinjauUrl">
+                                <img src="{{ $buktiFoto->temporaryUrl() }}" alt="Pratinjau bukti izin" class="max-h-56 w-full object-cover">
+                            </div>
+                        @endif
+                        <div class="flex items-center justify-between gap-2 border-t border-hairline bg-surface px-3 py-2">
+                            <span class="text-xs font-medium text-primary">Bukti siap diunggah</span>
+                            <button type="button" x-on:click="hapusFoto()"
+                                class="inline-flex min-h-11 items-center rounded-lg border border-hairline px-3 text-xs font-semibold text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                                Ganti
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                @error('buktiFoto') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
+            </div>
+
             <button type="submit" wire:loading.attr="disabled" wire:target="ajukan"
                     class="flex h-12 w-full items-center justify-center rounded-full bg-primary text-base font-medium text-on-primary transition hover:bg-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
                 Kirim pengajuan
@@ -79,6 +126,15 @@
                                 - {{ \Carbon\Carbon::parse($izin->tanggal_selesai)->translatedFormat('d M Y') }}
                             </p>
                             <p class="mt-1 text-sm text-body">{{ $izin->alasan }}</p>
+                            @if ($izin->bukti_path)
+                                <a href="{{ route('izin.bukti', $izin) }}" target="_blank" rel="noopener"
+                                   class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-xs font-medium text-body transition hover:bg-surface-inset">
+                                    <flux:icon.paper-clip class="size-4" aria-hidden="true" />
+                                    Lihat bukti
+                                </a>
+                            @else
+                                <p class="mt-2 text-xs text-mute">Tanpa bukti</p>
+                            @endif
                             @if ($izin->catatan_admin)
                                 <p class="mt-1.5 text-sm text-mute">Catatan admin: {{ $izin->catatan_admin }}</p>
                             @endif

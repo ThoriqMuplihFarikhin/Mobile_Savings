@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\TinjauanPenarikanOfflineController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\BuktiPenarikanController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IzinBuktiController;
 use App\Http\Controllers\Kolektor\AbsenController;
 use App\Http\Controllers\Kolektor\DaftarNasabahController;
 use App\Http\Controllers\Kolektor\JadwalController;
@@ -36,7 +37,6 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Nasabah\NotifikasiController;
 use App\Http\Controllers\Nasabah\PenarikanController;
 use App\Http\Controllers\Nasabah\PengaturanController as NasabahPengaturanController;
-use App\Http\Controllers\Nasabah\PilihPaketController;
 use App\Http\Controllers\Nasabah\RiwayatController;
 use App\Http\Controllers\Nasabah\SaldoController;
 use App\Http\Controllers\RekapMutasiController;
@@ -72,6 +72,9 @@ Route::middleware(['auth', 'active', 'idle'])->group(function () {
 
     Route::get('/serah-terima/{kepesertaan}/bukti', [SerahTerimaFotoController::class, 'show'])
         ->name('serah-terima.bukti');
+
+    Route::get('/izin/{izin}/bukti', [IzinBuktiController::class, 'show'])
+        ->name('izin.bukti');
 
     Route::get('/serah-terima-paket', [SerahTerimaPaketController::class, 'index'])
         ->middleware('role:admin|kolektor')
@@ -144,7 +147,6 @@ Route::middleware(['auth', 'active', 'idle'])->group(function () {
         Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
         Route::get('/riwayat-tabungan', [RiwayatController::class, 'riwayatTabungan'])->name('riwayat-tabungan.index');
         Route::get('/progres-paket', [RiwayatController::class, 'progresPaket'])->name('progres-paket.index');
-        Route::get('/pilih-paket', [PilihPaketController::class, 'index'])->name('paket.pilih');
         Route::get('/komplain', [RiwayatController::class, 'komplain'])->name('komplain.index');
         Route::get('/saldo', [SaldoController::class, 'index'])->name('saldo.index');
         Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');

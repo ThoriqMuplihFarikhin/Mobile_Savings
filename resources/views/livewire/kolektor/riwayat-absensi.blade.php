@@ -17,7 +17,8 @@
         @forelse($riwayat as $absen)
             @php
                 $jamMasuk = \Carbon\Carbon::parse($absen->waktu_masuk)->setTimezone('Asia/Jakarta');
-                $isTerlambat = $jamMasuk->format('H:i') > '08:30';
+                $batasJamTerlambat = $batasJamTerlambat ?? '08:30';
+                $isTerlambat = $jamMasuk->format('H:i') > $batasJamTerlambat;
                 $isSelected = $selectedAbsenId === $absen->id;
             @endphp
             <div>
@@ -56,7 +57,7 @@
                                 @endif
                             </span>
                             <span class="font-semibold {{ $isTerlambat ? 'text-warning-deep' : 'text-primary' }}">
-                                {{ $isTerlambat ? 'Terlambat (> 08:30)' : 'Tepat Waktu' }}
+                                {{ $isTerlambat ? 'Terlambat (> '.($batasJamTerlambat ?? '08:30').')' : 'Tepat Waktu' }}
                             </span>
                         </div>
 
@@ -67,6 +68,7 @@
                                 @if($selectedAbsen->foto_selfie_path)
                                     <img src="{{ route('absensi.foto', [$selectedAbsen, 'selfie']) }}"
                                          alt="Foto selfie"
+                                         width="112" height="112"
                                          class="mx-auto h-28 w-28 rounded-lg border border-hairline object-cover [transform:scaleX(-1)]" />
                                 @else
                                     <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-lg bg-inset text-xs text-mute">
@@ -80,6 +82,7 @@
                                 @if($selectedAbsen->tanda_tangan_path)
                                     <img src="{{ route('absensi.foto', [$selectedAbsen, 'tanda-tangan']) }}"
                                          alt="Tanda tangan"
+                                         width="112" height="112"
                                          class="mx-auto h-28 w-28 rounded-lg border border-hairline object-contain p-1 bg-white dark:bg-surface" />
                                 @else
                                     <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-lg bg-inset text-xs text-mute">

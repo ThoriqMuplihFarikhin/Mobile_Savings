@@ -14,6 +14,7 @@ class IzinKolektor extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'alasan',
+        'bukti_path',
         'status',
         'diproses_oleh',
         'catatan_admin',

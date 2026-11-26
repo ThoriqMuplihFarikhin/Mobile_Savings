@@ -21,6 +21,11 @@ class AbsensiKolektor extends Model
         'akurasi',
         'foto_selfie_path',
         'tanda_tangan_path',
+        'waktu_keluar',
+        'latitude_keluar',
+        'longitude_keluar',
+        'foto_selfie_keluar_path',
+        'tanda_tangan_keluar_path',
     ];
 
     protected function casts(): array

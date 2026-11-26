@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Features\SupportRedirects\Redirector;
@@ -32,12 +33,17 @@ class Pengaturan extends Component
         return 'admin';
     }
 
+    #[Url(as: 'tab', except: 'umum')]
     public string $activeTab = 'umum';
 
     // Tab 1: Umum
     public string $namaProdukDefault = '';
 
     public string $batasToleransiHari = '';
+
+    public string $batasJamTerlambatAbsen = '08:30';
+
+    public string $absenJamCheckoutOtomatis = '19:00';
 
     public string $penarikanMinimal = '';
 
@@ -98,6 +104,8 @@ class Pengaturan extends Component
         // Tab 1: Umum
         $this->namaProdukDefault = AdminSetting::get('nama_koperasi', '');
         $this->batasToleransiHari = AdminSetting::get('batas_toleransi_hari', '3');
+        $this->batasJamTerlambatAbsen = (string) AdminSetting::get('absen_batas_jam_terlambat', '08:30');
+        $this->absenJamCheckoutOtomatis = (string) AdminSetting::get('absen_jam_checkout_otomatis', '19:00');
         $this->penarikanMinimal = (string) AdminSetting::get('penarikan_minimal', '10000');
         $this->penarikanBatasDuaApprover = (string) AdminSetting::get('penarikan_batas_dua_approver', '0');
         $this->batasKasKolektor = (string) AdminSetting::get('batas_kas_kolektor', '0');
@@ -131,6 +139,8 @@ class Pengaturan extends Component
         $this->validate([
             'namaProdukDefault' => ['nullable', 'string', 'max:100'],
             'batasToleransiHari' => ['nullable', 'integer', 'min:0', 'max:30'],
+            'batasJamTerlambatAbsen' => ['required', 'date_format:H:i'],
+            'absenJamCheckoutOtomatis' => ['required', 'date_format:H:i'],
             'penarikanMinimal' => ['required', 'integer', 'min:0', 'max:9999999999999'],
             'penarikanBatasDuaApprover' => ['required', 'integer', 'min:0', 'max:9999999999999'],
             'batasKasKolektor' => ['nullable', 'integer', 'min:0', 'max:9999999999999'],
@@ -143,6 +153,8 @@ class Pengaturan extends Component
 
         AdminSetting::set('nama_koperasi', $this->namaProdukDefault);
         AdminSetting::set('batas_toleransi_hari', (string) $this->batasToleransiHari);
+        AdminSetting::set('absen_batas_jam_terlambat', $this->batasJamTerlambatAbsen);
+        AdminSetting::set('absen_jam_checkout_otomatis', $this->absenJamCheckoutOtomatis);
         AdminSetting::set('penarikan_minimal', (string) $this->penarikanMinimal);
         AdminSetting::set('penarikan_batas_dua_approver', (string) ((int) $this->penarikanBatasDuaApprover));
         AdminSetting::set('batas_kas_kolektor', (string) ((int) $this->batasKasKolektor));

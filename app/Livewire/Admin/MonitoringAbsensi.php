@@ -25,6 +25,10 @@ class MonitoringAbsensi extends Component
 
     public string $tanggal;
 
+    public string $search = '';
+
+    public string $statusFilter = '';
+
     public ?int $selectedKolektorId = null;
 
     /** @var array<int, string> */
@@ -37,6 +41,26 @@ class MonitoringAbsensi extends Component
     public function mount(): void
     {
         $this->tanggal = now()->toDateString();
+    }
+
+    public function updatedTanggal(): void
+    {
+        if (trim($this->tanggal) === '') {
+            $this->tanggal = now()->toDateString();
+        }
+
+        $this->selectedKolektorId = null;
+    }
+
+    public function keHariIni(): void
+    {
+        $this->tanggal = now()->toDateString();
+        $this->selectedKolektorId = null;
+    }
+
+    public function resetFilter(): void
+    {
+        $this->reset(['search', 'statusFilter']);
     }
 
     public function selectKolektor(?int $id): void
@@ -84,21 +108,53 @@ class MonitoringAbsensi extends Component
 
     public function render(): View
     {
-        $tanggal = Carbon::parse($this->tanggal);
-        $kolektors = User::where('role', 'kolektor')->get();
+        $tanggalAktif = trim($this->tanggal) !== '' ? $this->tanggal : now()->toDateString();
+        $tanggalCarbon = Carbon::parse($tanggalAktif);
+        $tanggalStr = $tanggalCarbon->toDateString();
+
+        $kolektors = User::where('role', 'kolektor')
+            ->orderBy('name')
+            ->get();
+
         $absensi = AbsensiKolektor::whereIn('kolektor_id', $kolektors->pluck('id'))
-            ->where('tanggal', $this->tanggal)
+            ->where('tanggal', $tanggalStr)
             ->get()
             ->keyBy('kolektor_id');
 
-        $izinHariIni = IzinKolektor::whereIn('kolektor_id', $kolektors->pluck('id'))
+        $izinHariIniDetail = IzinKolektor::whereIn('kolektor_id', $kolektors->pluck('id'))
             ->where('status', 'disetujui')
-            ->where('tanggal_mulai', '<=', $this->tanggal)
-            ->where('tanggal_selesai', '>=', $this->tanggal)
-            ->pluck('kolektor_id');
+            ->where('tanggal_mulai', '<=', $tanggalStr)
+            ->where('tanggal_selesai', '>=', $tanggalStr)
+            ->get()
+            ->keyBy('kolektor_id');
+
+        $izinHariIni = $izinHariIniDetail->keys();
 
         $this->jumlahIzin = $izinHariIni->reject(fn ($id) => $absensi->has($id))->count();
-        $this->jumlahBelumAbsen = $kolektors->count() - $absensi->count() - $this->jumlahIzin;
+        $this->jumlahBelumAbsen = max(0, $kolektors->count() - $absensi->count() - $this->jumlahIzin);
+
+        $searchNeedle = mb_strtolower(trim($this->search));
+        $daftarKolektor = $kolektors
+            ->filter(function (User $kolektor) use ($searchNeedle, $absensi, $izinHariIni): bool {
+                if ($searchNeedle !== '') {
+                    $nama = mb_strtolower((string) $kolektor->name);
+                    $noHp = mb_strtolower((string) ($kolektor->no_hp ?? ''));
+                    if (! str_contains($nama, $searchNeedle) && ! str_contains($noHp, $searchNeedle)) {
+                        return false;
+                    }
+                }
+
+                $sudahAbsen = $absensi->has($kolektor->id);
+                $sedangIzin = ! $sudahAbsen && $izinHariIni->contains($kolektor->id);
+
+                return match ($this->statusFilter) {
+                    'hadir' => $sudahAbsen,
+                    'izin' => $sedangIzin,
+                    'belum' => ! $sudahAbsen && ! $sedangIzin,
+                    default => true,
+                };
+            })
+            ->values();
 
         $izinPending = IzinKolektor::with('kolektor')
             ->whereIn('kolektor_id', $kolektors->pluck('id'))
@@ -142,6 +198,16 @@ class MonitoringAbsensi extends Component
             ];
         }
 
-        return view('livewire.admin.monitoring-absensi', compact('kolektors', 'absensi', 'tanggal', 'selectedAbsen', 'izinHariIni', 'izinPending', 'tandaKalender'));
+        return view('livewire.admin.monitoring-absensi', compact(
+            'kolektors',
+            'daftarKolektor',
+            'absensi',
+            'tanggalCarbon',
+            'selectedAbsen',
+            'izinHariIni',
+            'izinHariIniDetail',
+            'izinPending',
+            'tandaKalender',
+        ));
     }
 }

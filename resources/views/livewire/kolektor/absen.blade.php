@@ -379,7 +379,7 @@
 
                         {{-- Tombol Tutup Kamera --}}
                         <button type="button" x-on:click="tutupKamera()" aria-label="Tutup kamera"
-                                class="absolute top-2.5 right-2.5 flex size-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80">
+                                class="absolute top-2.5 right-2.5 flex size-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                             <flux:icon.x-mark class="size-4" />
                         </button>
                     </div>
@@ -387,7 +387,7 @@
                     {{-- Kondisi B: Foto Sudah Diambil (Pratinjau Rapi) --}}
                     <div x-show="!kameraAktif && $wire.selfieBase64" class="flex items-center gap-3 rounded-xl border border-hairline bg-white p-2.5 dark:bg-surface">
                         <div class="size-20 shrink-0 overflow-hidden rounded-lg border border-primary bg-black">
-                            <img :src="$wire.selfieBase64" alt="Pratinjau selfie" class="h-full w-full object-cover [transform:scaleX(-1)]" />
+                            <img :src="$wire.selfieBase64" alt="Pratinjau selfie" width="80" height="80" class="h-full w-full object-cover [transform:scaleX(-1)]" />
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 text-xs font-semibold text-primary">
@@ -503,7 +503,8 @@
             @forelse($riwayat as $item)
                 @php
                     $jamMasuk = \Carbon\Carbon::parse($item->waktu_masuk)->setTimezone('Asia/Jakarta');
-                    $isTerlambat = $jamMasuk->format('H:i') > '08:30';
+                    $batasJamTerlambat = $batasJamTerlambat ?? '08:30';
+                    $isTerlambat = $jamMasuk->format('H:i') > $batasJamTerlambat;
                 @endphp
                 <button type="button"
                         x-on:click="detailItem = {
@@ -559,7 +560,7 @@
                     <p class="text-xs text-mute dark:text-zinc-400" x-text="'Masuk ' + detailItem?.masuk + (detailItem?.keluar !== '-' ? ' · Keluar ' + detailItem?.keluar : '')"></p>
                 </div>
                 <button type="button" x-on:click="detailItem = null" aria-label="Tutup"
-                        class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                        class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
                     <flux:icon.x-mark class="size-4" />
                 </button>
             </div>
@@ -568,7 +569,7 @@
                 <div class="rounded-xl border border-hairline bg-inset p-2.5 text-center">
                     <span class="block text-xs font-medium text-mute mb-1.5">Foto selfie</span>
                     <template x-if="detailItem?.fotoUrl">
-                        <img :src="detailItem.fotoUrl" alt="Selfie" class="mx-auto h-28 w-28 rounded-lg object-cover border border-hairline" />
+                        <img :src="detailItem.fotoUrl" alt="Selfie" width="112" height="112" class="mx-auto h-28 w-28 rounded-lg object-cover border border-hairline" />
                     </template>
                     <template x-if="!detailItem?.fotoUrl">
                         <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-lg bg-white text-xs text-mute dark:bg-surface">
@@ -580,7 +581,7 @@
                 <div class="rounded-xl border border-hairline bg-inset p-2.5 text-center">
                     <span class="block text-xs font-medium text-mute mb-1.5">Tanda tangan</span>
                     <template x-if="detailItem?.ttdUrl">
-                        <img :src="detailItem.ttdUrl" alt="Tanda tangan" class="mx-auto h-28 w-28 rounded-lg object-contain bg-white p-1 border border-hairline dark:bg-surface" />
+                        <img :src="detailItem.ttdUrl" alt="Tanda tangan" width="112" height="112" class="mx-auto h-28 w-28 rounded-lg object-contain bg-white p-1 border border-hairline dark:bg-surface" />
                     </template>
                     <template x-if="!detailItem?.ttdUrl">
                         <div class="mx-auto flex h-28 w-28 items-center justify-center rounded-lg bg-white text-xs text-mute dark:bg-surface">

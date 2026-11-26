@@ -2,6 +2,7 @@
 
 use App\Livewire\Kolektor\Absen;
 use App\Models\AbsensiKolektor;
+use App\Models\AdminSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -235,4 +236,97 @@ it('rejects invalid jenis absensi foto route', function () {
     $this->actingAs($kolektor)
         ->get(route('absensi.foto', [$absen, 'rahasia']))
         ->assertNotFound();
+});
+
+it('stores absen keluar waktu_keluar in database', function () {
+    $kolektor = User::factory()->kolektor()->create();
+
+    $absen = AbsensiKolektor::create([
+        'kolektor_id' => $kolektor->id,
+        'tanggal' => now()->toDateString(),
+        'waktu_masuk' => '08:00:00',
+        'latitude' => -6.2,
+        'longitude' => 106.8,
+    ]);
+
+    $this->actingAs($kolektor);
+
+    Livewire::test(Absen::class)
+        ->call('absenKeluar')
+        ->assertSet('sudahAbsenKeluarHariIni', true);
+
+    $absen->refresh();
+    expect($absen->waktu_keluar)->not->toBeNull();
+});
+
+it('rejects absen keluar when kolektor has not checked in today', function () {
+    $kolektor = User::factory()->kolektor()->create();
+
+    $this->actingAs($kolektor);
+
+    Livewire::test(Absen::class)
+        ->call('absenKeluar')
+        ->assertSet('sudahAbsenKeluarHariIni', false);
+
+    $this->assertDatabaseMissing('absensi_kolektor', ['kolektor_id' => $kolektor->id]);
+});
+
+it('rejects duplicate absen keluar on same day', function () {
+    $kolektor = User::factory()->kolektor()->create();
+
+    $absen = AbsensiKolektor::create([
+        'kolektor_id' => $kolektor->id,
+        'tanggal' => now()->toDateString(),
+        'waktu_masuk' => '08:00:00',
+        'waktu_keluar' => '16:00:00',
+        'latitude' => -6.2,
+        'longitude' => 106.8,
+    ]);
+
+    $this->actingAs($kolektor);
+
+    Livewire::test(Absen::class)
+        ->call('absenKeluar');
+
+    $absen->refresh();
+    expect($absen->waktu_keluar)->toBe('16:00:00');
+});
+
+it('marks absen as hadir when waktu masuk is within configured late threshold', function () {
+    AdminSetting::set('absen_batas_jam_terlambat', '09:00');
+
+    $kolektor = User::factory()->kolektor()->create();
+
+    AbsensiKolektor::create([
+        'kolektor_id' => $kolektor->id,
+        'tanggal' => now()->toDateString(),
+        'waktu_masuk' => '08:45:00',
+        'latitude' => -6.2,
+        'longitude' => 106.8,
+    ]);
+
+    $this->actingAs($kolektor);
+
+    Livewire::test(Absen::class)
+        ->assertSee('Hadir')
+        ->assertDontSee('Terlambat');
+});
+
+it('marks absen as terlambat when waktu masuk passes configured late threshold', function () {
+    AdminSetting::set('absen_batas_jam_terlambat', '08:00');
+
+    $kolektor = User::factory()->kolektor()->create();
+
+    AbsensiKolektor::create([
+        'kolektor_id' => $kolektor->id,
+        'tanggal' => now()->toDateString(),
+        'waktu_masuk' => '08:15:00',
+        'latitude' => -6.2,
+        'longitude' => 106.8,
+    ]);
+
+    $this->actingAs($kolektor);
+
+    Livewire::test(Absen::class)
+        ->assertSee('Terlambat');
 });
