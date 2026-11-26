@@ -65,7 +65,6 @@ function seedIsolasiSetoranPaket(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Isolasi',
         'alamat' => 'Jl. Isolasi No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -78,6 +77,8 @@ function seedIsolasiSetoranPaket(): array
         'tanggal_mulai_ditangani' => now()->toDateString(),
         'status' => 'aktif',
     ]);
+
+    absenKolektorHariIni($kolektor);
 
     return compact('kolektor', 'nasabah', 'produk');
 }
@@ -166,7 +167,6 @@ it('setoran produk bebas tidak ditandai kepesertaan', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Bebas',
         'alamat' => 'Jl. Bebas No. 1',
-        'jenis_kelamin' => 'perempuan',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -186,6 +186,7 @@ it('setoran produk bebas tidak ditandai kepesertaan', function () {
         'status' => 'aktif',
     ]);
 
+    absenKolektorHariIni($kolektor);
     $this->actingAs($kolektor);
 
     Livewire::test(InputSetoran::class)

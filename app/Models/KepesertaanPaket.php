@@ -46,6 +46,13 @@ class KepesertaanPaket extends Model
         'diterima_oleh',
         'tanggal_serah_terima',
         'bukti_foto_url',
+        'opsi_penyelesaian_serah_terima',
+        'barang_diserahkan',
+        'nominal_terkumpul_saat_serah',
+        'nominal_selisih_bayar',
+        'nominal_komisi_serah_terima',
+        'transaksi_penarikan_serah_id',
+        'catatan_pilihan_nasabah',
     ];
 
     protected function casts(): array
@@ -58,6 +65,10 @@ class KepesertaanPaket extends Model
             'ditunda_hingga' => 'date',
             'tanggal_serah_terima' => 'date',
             'komitmen_disetujui_pada' => 'datetime',
+            'barang_diserahkan' => 'array',
+            'nominal_terkumpul_saat_serah' => 'decimal:2',
+            'nominal_selisih_bayar' => 'decimal:2',
+            'nominal_komisi_serah_terima' => 'decimal:2',
         ];
     }
 
@@ -80,6 +91,14 @@ class KepesertaanPaket extends Model
     public function setoran(): HasMany
     {
         return $this->hasMany(TransaksiSetoran::class, 'kepesertaan_id');
+    }
+
+    /**
+     * @return BelongsTo<TransaksiPenarikan, $this>
+     */
+    public function transaksiPenarikanSerah(): BelongsTo
+    {
+        return $this->belongsTo(TransaksiPenarikan::class, 'transaksi_penarikan_serah_id');
     }
 
     /**

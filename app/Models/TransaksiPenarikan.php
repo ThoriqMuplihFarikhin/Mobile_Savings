@@ -135,7 +135,7 @@ class TransaksiPenarikan extends Model
     {
         return static::query()
             ->where('status', 'selesai')
-            ->where('lokasi_pengambilan', 'rumah_kolektor')
+            ->whereIn('lokasi_pengambilan', ['rumah_kolektor', 'diantar_kolektor'])
             ->whereNull('dibayar_oleh')
             ->whereNotNull('diverifikasi_oleh')
             ->update([

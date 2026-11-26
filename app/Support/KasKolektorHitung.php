@@ -34,7 +34,7 @@ class KasKolektorHitung
     {
         $query = TransaksiPenarikan::query()
             ->where('status', 'selesai')
-            ->where('lokasi_pengambilan', 'rumah_kolektor')
+            ->whereIn('lokasi_pengambilan', ['rumah_kolektor', 'diantar_kolektor'])
             ->where('mempengaruhi_kas', true)
             ->where(function (Builder $sub) {
                 $sub->whereNull('setoran_kolektor_id')

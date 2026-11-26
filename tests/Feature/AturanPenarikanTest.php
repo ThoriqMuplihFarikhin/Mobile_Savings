@@ -106,12 +106,13 @@ it('menghormati kunci pengaturan penarikan minimal dan tetap mengizinkan tarik h
         ->and($habis->nominal_diminta)->toBe('30000.00');
 });
 
-it('memuat produk nonaktif bersaldo pada dropdown penarikan nasabah berlabel nonaktif', function () {
+it('memuat produk nonaktif bersaldo pada penarikan nasabah berlabel nonaktif', function () {
     $nasabah = User::factory()->nasabah()->create();
     $produkAktif = produkPresisiD7(0, 'aktif');
     $produkBersaldo = produkPresisiD7(0, 'nonaktif');
     $produkKosong = produkPresisiD7(0, 'nonaktif');
 
+    SaldoProduk::create(['nasabah_id' => $nasabah->id, 'produk_id' => $produkAktif->id, 'saldo' => 0]);
     SaldoProduk::create(['nasabah_id' => $nasabah->id, 'produk_id' => $produkBersaldo->id, 'saldo' => 15000]);
 
     $this->actingAs($nasabah);
@@ -168,4 +169,19 @@ it('menyimpan kunci penarikan minimal dari halaman pengaturan admin', function (
         ->call('simpanKonfigurasi');
 
     expect(AdminSetting::get('penarikan_minimal'))->toBe('50000');
+});
+
+it('menolak penarikan untuk produk paket lewat AjukanPenarikanAction', function () {
+    $nasabah = User::factory()->nasabah()->create();
+    $produk = ProdukTabungan::create([
+        'nama' => 'Paket Liburan',
+        'tipe' => 'paket',
+        'persen_komisi' => 0,
+        'harga_per_hari' => 10000,
+        'status' => 'aktif',
+    ]);
+    SaldoProduk::create(['nasabah_id' => $nasabah->id, 'produk_id' => $produk->id, 'saldo' => 50000]);
+
+    expect(fn () => (new AjukanPenarikanAction)->execute($nasabah, $produk, 10000, 'online'))
+        ->toThrow(Exception::class, 'Penarikan tidak tersedia untuk produk paket. Pengambilan paket dilakukan melalui serah terima paket.');
 });

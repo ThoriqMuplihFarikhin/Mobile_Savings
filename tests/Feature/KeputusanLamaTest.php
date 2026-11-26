@@ -31,7 +31,6 @@ function keputusanLamaDetailNasabah(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Keputusan',
         'alamat' => 'Jl. Keputusan No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

@@ -194,7 +194,7 @@ it('statusPencairan menolak toggle target saat target belum tercapai', function 
         ->and($status['alasan'])->toBe(KepesertaanPaket::ALASAN_BELUM_WAKTU);
 });
 
-it('AjukanPenarikanAction memakai pesan gerbang statusPencairan', function () {
+it('AjukanPenarikanAction menolak penarikan produk paket', function () {
     [$nasabah, $produk] = d17Fixture([
         'komitmen' => false,
         'tanggal_boleh_cair' => now()->subDay()->toDateString(),
@@ -207,7 +207,7 @@ it('AjukanPenarikanAction memakai pesan gerbang statusPencairan', function () {
     ]);
 
     expect(fn () => (new AjukanPenarikanAction)->execute($nasabah, $produk, 50000, 'online'))
-        ->toThrow(Exception::class, KepesertaanPaket::ALASAN_BELUM_KOMITMEN);
+        ->toThrow(Exception::class, 'Penarikan tidak tersedia untuk produk paket. Pengambilan paket dilakukan melalui serah terima paket.');
 });
 
 it('pilihMetodePengambilan menampilkan alasan statusPencairan', function () {
@@ -241,7 +241,7 @@ it('konfirmasi serah terima ditolak di dalam transaksi saat belum waktunya', fun
     expect($kepesertaan->fresh()->status_serah_terima)->toBe('belum');
 });
 
-it('daftar siap serah terima hanya menampilkan kepesertaan yang lulus gerbang', function () {
+it('daftar siap serah terima menampilkan kepesertaan yang sudah punya metode dan komitmen', function () {
     $admin = User::factory()->admin()->create();
 
     d17Fixture([
@@ -252,8 +252,8 @@ it('daftar siap serah terima hanya menampilkan kepesertaan yang lulus gerbang', 
 
     Livewire::actingAs($admin)
         ->test(SerahTerimaPaket::class)
-        ->assertViewHas('jumlahSiap', 0)
-        ->assertViewHas('kepesertaan', fn ($daftar) => $daftar->isEmpty());
+        ->assertViewHas('jumlahSiap', 1)
+        ->assertViewHas('kepesertaan', fn ($daftar) => $daftar->count() === 1);
 
     d17Fixture([
         'toggle_target' => true,
@@ -264,8 +264,8 @@ it('daftar siap serah terima hanya menampilkan kepesertaan yang lulus gerbang', 
 
     Livewire::actingAs($admin)
         ->test(SerahTerimaPaket::class)
-        ->assertViewHas('jumlahSiap', 1)
-        ->assertViewHas('kepesertaan', fn ($daftar) => $daftar->count() === 1);
+        ->assertViewHas('jumlahSiap', 2)
+        ->assertViewHas('kepesertaan', fn ($daftar) => $daftar->count() === 2);
 });
 
 it('countdown dashboard menampilkan alasan saat belum lulus gerbang', function () {

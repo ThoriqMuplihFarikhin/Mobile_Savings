@@ -3,12 +3,10 @@
 namespace App\Actions\Penarikan;
 
 use App\Models\AdminSetting;
-use App\Models\KepesertaanPaket;
 use App\Models\ProdukTabungan;
 use App\Models\SaldoProduk;
 use App\Models\TransaksiPenarikan;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AjukanPenarikanAction
@@ -37,32 +35,7 @@ class AjukanPenarikanAction
             $this->assertAturanMinimal($nominalUang, $tersedia);
 
             if ($produk->isPaket()) {
-                $kepesertaan = KepesertaanPaket::query()
-                    ->with('produk')
-                    ->where('nasabah_id', $nasabah->id)
-                    ->where('produk_id', $produk->id)
-                    ->whereNull('keputusan_akhir')
-                    ->first();
-
-                if ($kepesertaan instanceof KepesertaanPaket) {
-                    $status = $kepesertaan->statusPencairan(simpan: false);
-
-                    if (! $status['boleh']) {
-                        if ($status['alasan'] === KepesertaanPaket::ALASAN_TANGGAL_KOSONG) {
-                            throw new \InvalidArgumentException((string) $status['alasan']);
-                        }
-
-                        throw new \Exception((string) $status['alasan']);
-                    }
-                } else {
-                    if ($produk->tanggal_boleh_cair === null) {
-                        throw new \InvalidArgumentException(KepesertaanPaket::ALASAN_TANGGAL_KOSONG);
-                    }
-
-                    if (now()->startOfDay()->lt(Carbon::parse($produk->tanggal_boleh_cair)->startOfDay())) {
-                        throw new \Exception(KepesertaanPaket::ALASAN_BELUM_WAKTU);
-                    }
-                }
+                throw new \Exception('Penarikan tidak tersedia untuk produk paket. Pengambilan paket dilakukan melalui serah terima paket.');
             }
 
             $persenKomisi = $produk->persen_komisi ?? 0;

@@ -20,7 +20,6 @@ function seedStatusKomitmen(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Komitmen',
         'alamat' => 'Jl. Komitmen No. 1',
-        'jenis_kelamin' => 'perempuan',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
