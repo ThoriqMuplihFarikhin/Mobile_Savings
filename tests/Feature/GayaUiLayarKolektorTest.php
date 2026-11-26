@@ -81,8 +81,6 @@ function seedGayaUiLayarKolektor(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Gaya Kolektor',
         'alamat' => 'Jl. Kolektor No. 1',
-        'jenis_kelamin' => 'laki-laki',
-        'tanggal_lahir' => '1990-05-15',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);

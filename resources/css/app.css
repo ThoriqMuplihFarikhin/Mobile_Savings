@@ -30,7 +30,7 @@
     --color-brand-200: #bbf7d0;
     --color-brand-300: #86efac;
     --color-brand-500: #22c55e;
-    --color-brand-600: #16a34a;
+    --color-brand-600: #15803d;
     --color-brand-700: #15803d;
     --color-brand-800: #166534;
     --color-brand-900: #14532d;
@@ -50,41 +50,39 @@
     --color-danger-soft: #F6E5E2;
 
     --color-surface: #FFFFFF;
-    --color-surface-alt: #F3F5F8;
-    --color-border: #DEE4EA;
-    --color-text: #16202E;
-    --color-text-muted: #5D6B7E;
+    --color-surface-alt: #F1F5F2;
+    --color-border: #DCE7E1;
+    --color-text: #18251F;
+    --color-text-muted: #5F756B;
     --color-gold-bright: #D6A445;
 
     --color-sidebar: #FFFFFF;
-    --color-sidebar-active: #EEF2F8;
-    --color-sidebar-text: #4E6076;
-    --color-sidebar-text-active: #0F2340;
-    --color-sidebar-border: #DEE4EA;
+    --color-sidebar-active: #EDF5F1;
+    --color-sidebar-text: #5F756B;
+    --color-sidebar-text-active: #18251F;
+    --color-sidebar-border: #DCE7E1;
 
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
 
-    /* Tahap 1 DESIGN.md: token baru (aditif, tidak mengubah token lama) */
-    --color-primary: #15803d;
-    --color-primary-hover: #166534;
+    /* Tahap 1 DESIGN.md: token baru selaras identitas logo KawalDuit */
+    --color-primary: #047857;
+    --color-primary-hover: #065f46;
     --color-on-primary: #ffffff;
-    --color-primary-soft: #dcfce7;
-    --color-on-primary-soft: #14532d;
-    --color-ink: #171717;
-    --color-body: #404040;
-    --color-mute: #525252;
-    --color-subtle: #737373;
-    --color-hairline: #e5e5e5;
-    /* Border input & kontrol interaktif: dinaikkan dari #d4d4d4 (≈1,5:1 di
-       putih) agar pasangan latar terang memegang ≥3:1 — WCAG 1.4.11. */
-    --color-hairline-strong: #858585;
-    --color-inset: #f5f5f5;
-    --color-canvas: #fafafa;
+    --color-primary-soft: #e3f5ec;
+    --color-on-primary-soft: #064e3b;
+    --color-ink: #18251f;
+    --color-body: #3d534a;
+    --color-mute: #5f756b;
+    --color-subtle: #7b8e85;
+    --color-hairline: #dce7e1;
+    /* Border input & kontrol interaktif: pasangan latar terang memegang ≥3:1 — WCAG 1.4.11. */
+    --color-hairline-strong: #6b8076;
+    --color-inset: #f1f5f2;
+    --color-canvas: #f7faf8;
 
-    /* Token semantik & portal DESIGN.md (aditif: --color-success dan --color-danger
-       lama tidak disentuh karena masih dipakai portal admin). */
+    /* Token semantik & portal DESIGN.md */
     --color-warning: #d97706;
     --color-warning-soft: #fef3c7;
     --color-warning-deep: #92400e;
@@ -92,111 +90,116 @@
     --color-info-soft: #dbeafe;
     --color-danger-deep: #8f2b21;
 
-    --color-portal-nasabah: #15803d;
+    --color-portal-nasabah: #059669;
     --color-portal-kolektor: #2563eb;
-    --color-portal-admin: #171717;
+    --color-portal-admin: #0f172a;
 
     /* Pasangan gelap chip danger: --color-danger-soft lama harus tetap terang
        untuk admin, jadi pasangan gelapnya memakai token tersendiri. */
     --color-dark-danger-soft: #450a0a;
     --color-dark-danger-text: #fca5a5;
 
-    /* Kanvas hangat, hero, dan ubin teal (DESIGN.md §11 — aditif). */
-    --color-primary-deep: #166534;
+    /* Kanvas hangat, hero, dan ubin teal (DESIGN.md §11). */
+    --color-primary-deep: #064e3b;
     --color-on-hero: #ecfdf5;
-    --color-on-hero-mute: #bbf7d0;
-    --color-canvas-warm: #f3f7f1;
-    --color-hairline-warm: #e1eadd;
+    --color-on-hero-mute: #a7f3d0;
+    --color-canvas-warm: #eef7f2;
+    --color-hairline-warm: #d5ebe1;
     --color-tile-teal-bg: #ccfbf1;
     --color-tile-teal-fg: #0f766e;
 
-    /* Dekor hero (DESIGN.md §2): hiasan aria-hidden saja, bukan token status. */
-    --color-decor-gold: #fbbf24;
+    /* Dekor hero (DESIGN.md §2): koin emas tabungan selaras logo. */
+    --color-decor-gold: #f59e0b;
+    /* Aksen hangat untuk progres/target/pencapaian — gunakan sempit, bukan dekorasi umum. */
+    --color-accent-warm: #b7791f;
     /* D59: Token surface-2 prototipe admin (header tabel, hover baris) */
-    --color-surface-2: #f8faf7;
+    --color-surface-2: #f1f5f2;
+
+    /* Kurva gerak standar UI (animate skill) */
+    --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer theme {
     .dark {
-        --color-surface-2: #111712;
-        /* Permukaan gelap netral (DESIGN.md §permukaan "Tidak ada lagi navy"
-           #131C2E/#0B1220/#0A1626 dan tabel konversi §navy → Netral dark-*):
-           surface = dark-surface #171717; alt = dark-canvas #0a0a0a agar tetap
-           satu tingkat di bawah surface seperti #F3F5F8 di mode terang. */
+        --color-surface-2: #121816;
+        /* Permukaan gelap netral hangat agar selaras dengan ink hijau keluarga baru. */
         --color-surface: #171717;
         --color-surface-alt: #0a0a0a;
-        --color-border: #233047;
-        --color-text: #E7ECF3;
-        --color-text-muted: #8A98AC;
+        --color-border: #2a3330;
+        --color-text: #f3f7f5;
+        --color-text-muted: #9caaa3;
         --color-gold-bright: #D6A445;
 
         --color-sidebar: #0A1626;
         --color-sidebar-active: #123056;
-        --color-sidebar-text: #8A98AC;
-        --color-sidebar-text-active: #E7ECF3;
+        --color-sidebar-text: #9caaa3;
+        --color-sidebar-text-active: #f3f7f5;
         --color-sidebar-border: transparent;
 
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
 
-        --color-primary: #22c55e;
-        --color-primary-hover: #4ade80;
-        --color-on-primary: #052e16;
-        --color-primary-soft: #0f2e1a;
-        --color-on-primary-soft: #86efac;
-        --color-ink: #fafafa;
-        --color-body: #d4d4d4;
-        --color-mute: #a3a3a3;
-        --color-subtle: #a3a3a3;
-        --color-hairline: #2e2e2e;
-        /* Border kontrol interaktif gelap: dinaikkan dari #404040 (≈1,6:1 di
-           kartu #171717) agar ≥3:1 di semua latar gelap termasuk inset #262626. */
+        --color-primary: #10b981;
+        --color-primary-hover: #34d399;
+        --color-on-primary: #022c22;
+        --color-primary-soft: #064e3b;
+        --color-on-primary-soft: #a7f3d0;
+        --color-ink: #f3f7f5;
+        --color-body: #d5ddd9;
+        --color-mute: #9caaa3;
+        --color-subtle: #93a49b;
+        --color-hairline: #2a3330;
+        /* Border kontrol interaktif gelap: ≥3:1 di semua latar gelap termasuk inset #262626. */
         --color-hairline-strong: #808080;
         --color-inset: #262626;
 
         /* Token baru DESIGN.md — aman di mode gelap karena belum dipakai di tempat lain.
            Token lama (--color-success, --color-danger, --color-danger-soft) tidak diubah. */
-        --color-warning-soft: #422006;
-        --color-warning-deep: #fcd34d;
+        --color-warning-soft: #451a03;
+        --color-warning-deep: #fbbf24;
         --color-info-soft: #172554;
         --color-info: #bfdbfe;
 
         /* Kanvas hangat dan ubin teal mode gelap (DESIGN.md §11). Hero tetap
            primary-deep dan teks hero tetap on-hero/on-hero-mute di mode gelap. */
-        --color-canvas-warm: #0a0a0a;
-        --color-hairline-warm: #2e2e2e;
+        --color-canvas-warm: #0d1210;
+        --color-hairline-warm: #24302b;
         --color-tile-teal-bg: #042f2e;
         --color-tile-teal-fg: #5eead4;
     }
 }
 
-/* D59: Aksen portal admin sesuai prototipe acuan — hijau #15803d, teks putih.
-   Mode gelap: hijau #22c55e, teks #04210f. Token kanvas #f4f7f3, border #e1e8de, mute #5b6b5d. */
+/* D59: Aksen portal admin selaras logo — Midnight Navy #0f172a, teks putih.
+   Mode gelap: emerald #10b981, teks #022c22. Netral mengikuti keluarga hangat baru. */
 html[data-portal="admin"] {
-    --color-accent: #15803d;
-    --color-accent-content: #15803d;
+    --color-accent: #0f172a;
+    --color-accent-content: #0f172a;
     --color-accent-foreground: #ffffff;
-    --color-canvas: #f4f7f3;
+    --color-canvas: #f7faf8;
     --color-surface: #ffffff;
-    --color-surface-2: #f8faf7;
-    --color-hairline: #e1e8de;
-    --color-mute: #5b6b5d;
+    --color-surface-2: #f1f5f2;
+    --color-hairline: #dce7e1;
+    --color-mute: #5f756b;
 }
 
 html.dark[data-portal="admin"] {
-    --color-accent: #22c55e;
-    --color-accent-content: #22c55e;
-    --color-accent-foreground: #04210f;
-    --color-canvas: #0d130f;
-    --color-surface: #151c17;
-    --color-surface-2: #111712;
-    --color-hairline: #2a352d;
-    --color-text: #f2f2f2;
-    --color-mute: #a8b5aa;
+    --color-accent: #10b981;
+    --color-accent-content: #10b981;
+    --color-accent-foreground: #022c22;
+    --color-canvas: #0a0a0a;
+    --color-surface: #171717;
+    --color-surface-2: #1f2422;
+    --color-hairline: #2a3330;
+    --color-text: #f3f7f5;
+    --color-mute: #9caaa3;
 }
 
 @layer base {
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
 
     *,
     ::after,
@@ -204,6 +207,19 @@ html.dark[data-portal="admin"] {
     ::backdrop,
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
+    }
+
+    :where(a[href], button, summary, select, label[for], input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"], [role="button"], [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])) {
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    :where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]) {
+        cursor: not-allowed;
+    }
+
+    html.big {
+        font-size: 118%;
     }
 }
 
@@ -370,6 +386,31 @@ span.flatpickr-weekday {
     background: var(--color-danger-soft);
 }
 
+/* Tanggal picker sheet (mobile-friendly) */
+.tanggal-kalender .flatpickr-calendar {
+    width: 100% !important;
+    max-width: 100%;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+}
+.tanggal-kalender .flatpickr-rContainer,
+.tanggal-kalender .flatpickr-days,
+.tanggal-kalender .dayContainer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 100%;
+}
+.tanggal-kalender .flatpickr-day {
+    max-width: none;
+    height: 44px;
+    line-height: 44px;
+    flex-basis: 14.2857%;
+}
+.tanggal-kalender .flatpickr-months .flatpickr-month {
+    height: 44px;
+}
+
 /* Flatpickr: Tanda tanggal absen & izin kolektor (Monitoring) */
 .flatpickr-day {
     position: relative;
@@ -442,6 +483,15 @@ span.flatpickr-weekday {
     display: none !important;
 }
 
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
 /* Aksesibilitas: Pembesar ukuran teks (tombol A+) */
 html.text-enlarged {
     font-size: 112.5%;
@@ -450,79 +500,6 @@ html.text-enlarged {
 /* ==========================================================================
    Animasi Halaman Login Ber-namespace auth- (IMPLEMENTASI_PLAN.md)
    ========================================================================== */
-
-@keyframes authCoinDropOne {
-    0% {
-        transform: translateY(-24px) scale(0.85);
-        opacity: 0;
-    }
-    20% {
-        opacity: 1;
-    }
-    60% {
-        transform: translateY(22px) scale(1);
-        opacity: 1;
-    }
-    85% {
-        transform: translateY(34px) scale(0.95);
-        opacity: 0.85;
-    }
-    100% {
-        transform: translateY(42px) scale(0.9);
-        opacity: 0;
-    }
-}
-
-@keyframes authCoinDropTwo {
-    0% {
-        transform: translateY(-26px) scale(0.85);
-        opacity: 0;
-    }
-    20% {
-        opacity: 1;
-    }
-    60% {
-        transform: translateY(24px) scale(1);
-        opacity: 1;
-    }
-    85% {
-        transform: translateY(36px) scale(0.95);
-        opacity: 0.85;
-    }
-    100% {
-        transform: translateY(44px) scale(0.9);
-        opacity: 0;
-    }
-}
-
-@keyframes authJarFillRising {
-    0%, 100% {
-        transform: scaleY(1);
-    }
-    50% {
-        transform: scaleY(1.04);
-    }
-}
-
-@keyframes authSparkleTwinkle {
-    0%, 100% {
-        transform: scale(0.6) rotate(0deg);
-        opacity: 0.3;
-    }
-    50% {
-        transform: scale(1.15) rotate(45deg);
-        opacity: 1;
-    }
-}
-
-@keyframes authToastFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-4px);
-    }
-}
 
 @keyframes authPinPop {
     0% {
@@ -557,36 +534,97 @@ html.text-enlarged {
     }
 }
 
-.auth-coin-1 {
-    animation: authCoinDropOne 2.8s ease-in infinite;
+@keyframes authLeadEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.auth-coin-2 {
-    animation: authCoinDropTwo 2.8s ease-in 1.4s infinite;
+@keyframes authSupportEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.auth-jar-fill {
-    animation: authJarFillRising 4s ease-in-out infinite;
+@keyframes authPanelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
-.auth-sparkle {
-    animation: authSparkleTwinkle 2.4s ease-in-out infinite;
+@keyframes authDecorFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
-.auth-toast-float {
-    animation: authToastFloat 5s ease-in-out infinite;
+@keyframes authOrbitSlow {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-6px);
+    }
 }
 
 .auth-pin-pop {
-    animation: authPinPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: authPinPop 200ms var(--ease-out-ui);
 }
 
 .auth-pin-shake {
-    animation: authPinShake 0.45s ease-in-out;
+    animation: authPinShake 420ms ease-in-out;
 }
 
 .auth-pin-checking {
-    animation: authPinChecking 0.6s ease-in-out infinite;
+    animation: authPinChecking 560ms ease-in-out infinite;
+}
+
+.auth-enter-lead {
+    animation: authLeadEnter 440ms var(--ease-out-ui) both;
+}
+
+.auth-enter-support {
+    animation: authSupportEnter 380ms var(--ease-out-ui) 65ms both;
+}
+
+.auth-enter-panel {
+    animation: authPanelEnter 420ms var(--ease-out-ui) 40ms both;
+}
+
+.auth-enter-decor {
+    animation: authDecorFade 420ms var(--ease-out-ui) 100ms both;
+}
+
+.auth-orbit-slow {
+    animation: authOrbitSlow 5.2s ease-in-out infinite alternate;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .auth-hover-lift {
+        transition: transform 180ms var(--ease-out-ui), border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .auth-hover-lift:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
 }
 
 /* Namespace Animasi td-anim-* (U1.3) */
@@ -645,14 +683,14 @@ html.text-enlarged {
 
 /* Wajib menghormati preferensi pengguna untuk mematikan motion */
 @media (prefers-reduced-motion: reduce) {
-    .auth-coin-1,
-    .auth-coin-2,
-    .auth-jar-fill,
-    .auth-sparkle,
-    .auth-toast-float,
     .auth-pin-pop,
     .auth-pin-shake,
     .auth-pin-checking,
+    .auth-enter-lead,
+    .auth-enter-support,
+    .auth-enter-panel,
+    .auth-enter-decor,
+    .auth-orbit-slow,
     .td-anim-fall,
     .td-anim-level,
     .td-anim-twinkle,
@@ -685,37 +723,6 @@ html.text-enlarged {
 .auth-card-dark {
     background-color: #181a20 !important;
     border-color: #282c38 !important;
-}
-
-.auth-pill-bar {
-    background-color: #1c1f26 !important;
-    border-color: #2b303c !important;
-}
-
-.auth-btn-nasabah {
-    background-color: #22c55e !important;
-    color: #ffffff !important;
-}
-
-.auth-btn-nasabah:hover {
-    background-color: #16a34a !important;
-}
-
-.auth-btn-kolektor {
-    background-color: #3b82f6 !important;
-    color: #ffffff !important;
-}
-
-.auth-btn-kolektor:hover {
-    background-color: #2563eb !important;
-}
-
-.auth-indicator-nasabah {
-    background-color: #22c55e !important;
-}
-
-.auth-indicator-kolektor {
-    background-color: #3b82f6 !important;
 }
 
 /* Animasi koin melayang di hero dashboard kolektor (sesuai prototipe .cnc) */

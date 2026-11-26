@@ -72,7 +72,7 @@
             <button
                 type="button"
                 @click="tutup()"
-                class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400"
                 aria-label="Tutup foto"
                 title="Tutup"
             >
@@ -112,6 +112,8 @@
             <img
                 :src="url"
                 :alt="judul"
+                width="1200"
+                height="900"
                 x-show="!galat"
                 x-on:load="memuat = false"
                 x-on:error="memuat = false; galat = true"

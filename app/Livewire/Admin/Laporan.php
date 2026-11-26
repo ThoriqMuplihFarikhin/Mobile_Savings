@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -40,6 +41,8 @@ class Laporan extends Component
 
     public string $periode = 'harian';
 
+    public string $presetPeriode = 'hari_ini';
+
     public string $tanggal = '';
 
     public string $bulan = '';
@@ -50,9 +53,13 @@ class Laporan extends Component
 
     public int $tahun = 0;
 
+    #[Url(except: 'keuangan')]
     public string $seksi = 'keuangan';
 
+    #[Url(except: 0)]
     public int $mutasiNasabahId = 0;
+
+    public string $search = '';
 
     public function mount(): void
     {
@@ -61,6 +68,7 @@ class Laporan extends Component
         $this->dariTanggal = now()->startOfMonth()->toDateString();
         $this->sampaiTanggal = now()->toDateString();
         $this->tahun = (int) now()->format('Y');
+        $this->sinkronPresetPeriode();
     }
 
     public function pilihSeksi(string $seksi): void
@@ -70,23 +78,75 @@ class Laporan extends Component
         }
 
         $this->seksi = $seksi;
+        $this->search = '';
+    }
+
+    public function bukaMutasi(int $nasabahId): void
+    {
+        if ($nasabahId <= 0) {
+            return;
+        }
+
+        $this->seksi = 'mutasi';
+        $this->mutasiNasabahId = $nasabahId;
+        $this->search = '';
+    }
+
+    public function resetSearch(): void
+    {
+        $this->search = '';
     }
 
     public function setFilterPeriode(string $mode): void
     {
         if ($mode === 'hari_ini' || $mode === 'harian') {
             $this->periode = 'harian';
+            $this->presetPeriode = 'hari_ini';
             $this->tanggal = now()->format('Y-m-d');
         } elseif ($mode === '7_hari') {
             $this->periode = 'rentang';
+            $this->presetPeriode = '7_hari';
             $this->dariTanggal = now()->subDays(6)->toDateString();
             $this->sampaiTanggal = now()->toDateString();
         } elseif ($mode === 'bulan_ini' || $mode === 'bulanan') {
             $this->periode = 'bulanan';
+            $this->presetPeriode = 'bulan_ini';
             $this->bulan = now()->format('Y-m');
         } elseif ($mode === 'kustom' || $mode === 'rentang') {
             $this->periode = 'rentang';
+            $this->presetPeriode = 'kustom';
         }
+    }
+
+    public function updatedTanggal(): void
+    {
+        $this->presetPeriode = 'hari_ini';
+    }
+
+    public function updatedBulan(): void
+    {
+        $this->presetPeriode = 'bulan_ini';
+    }
+
+    public function updatedDariTanggal(): void
+    {
+        $this->presetPeriode = 'kustom';
+    }
+
+    public function updatedSampaiTanggal(): void
+    {
+        $this->presetPeriode = 'kustom';
+    }
+
+    private function sinkronPresetPeriode(): void
+    {
+        $this->presetPeriode = match ($this->periode) {
+            'bulanan' => 'bulan_ini',
+            'rentang' => ($this->dariTanggal === now()->subDays(6)->toDateString() && $this->sampaiTanggal === now()->toDateString())
+                ? '7_hari'
+                : 'kustom',
+            default => 'hari_ini',
+        };
     }
 
     public function getLabelPeriodeProperty(): string
@@ -143,12 +203,109 @@ class Laporan extends Component
             ->where('mode_akses', 'offline')
             ->count();
 
+        $data = $this->terapkanPencarian($data);
+
         return view('livewire.admin.laporan', $data);
+    }
+
+    /**
+     * Saring baris tampilan sesuai kata kunci pencarian tanpa mengubah ringkasan KPI
+     * maupun hasil ekspor CSV.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function terapkanPencarian(array $data): array
+    {
+        $needle = mb_strtolower(trim($this->search));
+        if ($needle === '') {
+            return $data;
+        }
+
+        $cocokTeks = static function (mixed $nilai) use ($needle): bool {
+            return str_contains(mb_strtolower((string) $nilai), $needle);
+        };
+
+        $saringArray = static function (array $rows, array $keys) use ($cocokTeks): array {
+            return array_values(array_filter($rows, static function (mixed $row) use ($keys, $cocokTeks): bool {
+                foreach ($keys as $key) {
+                    if ($cocokTeks(data_get($row, $key))) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }));
+        };
+
+        switch ($this->seksi) {
+            case 'kolektor':
+                if (isset($data['kolektorRows']) && $data['kolektorRows'] instanceof Collection) {
+                    $data['kolektorRows'] = $data['kolektorRows']
+                        ->filter(fn (array $row): bool => $cocokTeks($row['nama']))
+                        ->values();
+                }
+                break;
+
+            case 'rekon':
+                $data['rekonRows'] = $saringArray($data['rekonRows'] ?? [], ['nama']);
+                $data['rekonDetail'] = $saringArray($data['rekonDetail'] ?? [], ['kolektor.name', 'keterangan_selisih', 'diterimaOleh.name']);
+                break;
+
+            case 'umurkas':
+                $data['umurKasRows'] = $saringArray($data['umurKasRows'] ?? [], ['nama']);
+                break;
+
+            case 'mutasi':
+                $data['mutasiNasabahList'] = $saringArray($data['mutasiNasabahList'] ?? [], ['nama']);
+                $data['mutasiRows'] = $saringArray($data['mutasiRows'] ?? [], ['tipe', 'produk', 'tanggal']);
+                break;
+
+            case 'penarikan':
+                $data['penarikanRows'] = $saringArray($data['penarikanRows'] ?? [], ['nasabah', 'produk', 'status', 'lokasi', 'alasan']);
+                break;
+
+            case 'offline':
+                $data['offlineRows'] = $saringArray($data['offlineRows'] ?? [], ['kolektor']);
+                $data['offlineDetail'] = $saringArray($data['offlineDetail'] ?? [], ['nasabah', 'kolektor', 'tinjauan']);
+                break;
+
+            case 'tunggakan':
+                $data['tunggakanRows'] = $saringArray($data['tunggakanRows'] ?? [], ['nasabah', 'produk', 'status_alert', 'keputusan_akhir']);
+                break;
+
+            case 'serah':
+                $data['serahRows'] = $saringArray($data['serahRows'] ?? [], ['nasabah', 'produk', 'status', 'metode', 'penerima']);
+                break;
+
+            case 'absensi':
+                $data['absensiRows'] = $saringArray($data['absensiRows'] ?? [], ['kolektor', 'tanggal']);
+                $data['izinRows'] = $saringArray($data['izinRows'] ?? [], ['kolektor', 'alasan', 'status', 'pemroses', 'catatan']);
+                break;
+
+            case 'nasabah':
+                $data['nasabahRows'] = $saringArray($data['nasabahRows'] ?? [], ['nama', 'no_hp', 'status_pendaftaran', 'mode_akses', 'kolektor']);
+                break;
+
+            case 'paket':
+                if (isset($data['paketRows']) && $data['paketRows'] instanceof Collection) {
+                    $data['paketRows'] = $data['paketRows']
+                        ->filter(fn (array $row): bool => $cocokTeks($row['produk']))
+                        ->values();
+                }
+                break;
+
+            case 'barang':
+                $data['barangRows'] = $saringArray($data['barangRows'] ?? [], ['produk', 'item', 'jumlah']);
+                break;
+        }
+
+        return $data;
     }
 
     public function exportCsv(): StreamedResponse
     {
-        if (in_array($this->seksi, ['keuangan', 'kolektor', 'rekon', 'absensi'], true)) {
+        if (in_array($this->seksi, ['keuangan', 'kolektor', 'rekon', 'penarikan', 'offline', 'absensi'], true)) {
             $this->validate($this->filterRules());
         } elseif ($this->seksi === 'mutasi') {
             $this->validate(array_merge($this->filterRules(), [
@@ -811,6 +968,7 @@ class Laporan extends Component
                 'jumlahMutasi' => 0,
             ],
             'mutasiNasabahList' => $daftar,
+            'mutasiNasabahTerpilih' => null,
         ];
 
         if (! $valid || $this->mutasiNasabahId <= 0) {
@@ -818,6 +976,13 @@ class Laporan extends Component
         }
 
         $nasabahId = $this->mutasiNasabahId;
+        $nasabahModel = User::find($nasabahId, ['id', 'name', 'no_hp', 'mode_akses']);
+        $mutasiNasabahTerpilih = $nasabahModel ? [
+            'id' => (int) $nasabahModel->id,
+            'nama' => (string) $nasabahModel->name,
+            'no_hp' => (string) ($nasabahModel->no_hp ?? '-'),
+            'mode_akses' => $nasabahModel->mode_akses === 'offline' ? 'Offline' : 'Digital',
+        ] : null;
         [$mulai, $selesai] = $this->periodeRange();
 
         $setoran = TransaksiSetoran::with('produk')
@@ -899,6 +1064,7 @@ class Laporan extends Component
                 'jumlahMutasi' => count($rows),
             ],
             'mutasiNasabahList' => $daftar,
+            'mutasiNasabahTerpilih' => $mutasiNasabahTerpilih,
         ];
     }
 

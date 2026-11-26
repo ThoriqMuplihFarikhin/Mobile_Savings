@@ -1,6 +1,6 @@
 {
-    "name": "Tabungan Digital - Kolektor",
-    "short_name": "TD Kolektor",
+    "name": "KawalDuit - Kolektor",
+    "short_name": "KD Kolektor",
     "display": "standalone",
     "start_url": "/login/kolektor",
     "scope": "/",

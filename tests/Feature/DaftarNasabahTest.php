@@ -4,9 +4,10 @@ use App\Livewire\Admin\VerifikasiNasabah;
 use App\Livewire\Kolektor\DaftarNasabah;
 use App\Models\NasabahProfil;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 
-it('stores profile fields when kolektor registers a nasabah', function () {
+it('stores only the required profile fields when kolektor registers a nasabah', function () {
     $kolektor = User::factory()->kolektor()->create();
 
     $this->actingAs($kolektor);
@@ -16,21 +17,20 @@ it('stores profile fields when kolektor registers a nasabah', function () {
         ->set('nama', 'Budi Santoso')
         ->set('noHp', '081234567890')
         ->set('alamat', 'Jl. Merdeka No. 1')
-        ->set('tanggalLahir', '1990-05-15')
-        ->set('jenisKelamin', 'perempuan')
-        ->set('pekerjaan', 'Pedagang')
         ->call('submit')
         ->assertHasNoErrors();
 
     $this->assertDatabaseHas('nasabah_profil', [
         'nama' => 'Budi Santoso',
-        'tanggal_lahir' => '1990-05-15',
-        'jenis_kelamin' => 'perempuan',
-        'pekerjaan' => 'Pedagang',
+        'alamat' => 'Jl. Merdeka No. 1',
     ]);
+
+    expect(Schema::hasColumn('nasabah_profil', 'tanggal_lahir'))->toBeFalse()
+        ->and(Schema::hasColumn('nasabah_profil', 'jenis_kelamin'))->toBeFalse()
+        ->and(Schema::hasColumn('nasabah_profil', 'pekerjaan'))->toBeFalse();
 });
 
-it('shows profile fields on admin verification page', function () {
+it('does not show personal biodata on admin verification page', function () {
     $kolektor = User::factory()->kolektor()->create();
     $nasabah = User::factory()->nasabah()->create();
 
@@ -38,9 +38,6 @@ it('shows profile fields on admin verification page', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Budi Santoso',
         'alamat' => 'Jl. Merdeka No. 1',
-        'tanggal_lahir' => '1990-05-15',
-        'jenis_kelamin' => 'perempuan',
-        'pekerjaan' => 'Pedagang',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'pending_verifikasi',
     ]);
@@ -50,7 +47,7 @@ it('shows profile fields on admin verification page', function () {
     $this->actingAs($admin);
 
     Livewire::test(VerifikasiNasabah::class)
-        ->assertSee('15/05/1990')
-        ->assertSee('perempuan')
-        ->assertSee('Pedagang');
+        ->assertSee('Budi Santoso')
+        ->assertDontSee('15/05/1990')
+        ->assertDontSee('Pedagang');
 });

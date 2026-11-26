@@ -20,7 +20,6 @@ function seedKoreksiBatal(array $opsi = []): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Koreksi',
         'alamat' => 'Jl. Koreksi No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

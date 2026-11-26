@@ -54,6 +54,19 @@
         </div>
     @endif
 
+    @if (! $sudahAbsenHariIni)
+        <div class="mb-4 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning-deep">
+            <flux:icon.exclamation-triangle class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold">Absen masuk diperlukan</p>
+                <p class="mt-0.5 text-xs">Anda harus absen masuk hari ini sebelum mencatat setoran tabungan.</p>
+                <a href="{{ route('kolektor.absen.index') }}" wire:navigate class="mt-2 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-2">
+                    Buka halaman absen
+                </a>
+            </div>
+        </div>
+    @endif
+
     <form wire:submit="submit" class="space-y-4">
         {{-- Section 1: Kartu Nasabah Binaan --}}
         <div class="rounded-2xl border border-hairline bg-white p-4.5 dark:bg-surface">
@@ -180,13 +193,13 @@
                 </div>
 
                 @if($selectedNasabah->user->saldoProduks->count() > 0)
-                    <div class="mb-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         @foreach($selectedNasabah->user->saldoProduks as $saldo)
                             @php
-                                $terpilih = (int)$produkId === $saldo->produk_id;
+                                $terpilih = (int) $produkId === $saldo->produk_id;
                             @endphp
                             <button type="button" wire:click="$set('produkId', {{ $saldo->produk_id }})"
-                                class="flex items-center justify-between gap-2 rounded-xl border p-3.5 text-left transition {{ $terpilih ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline bg-inset text-ink hover:border-hairline-strong' }}">
+                                class="flex items-center justify-between gap-2 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $terpilih ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline bg-inset text-ink hover:border-hairline-strong' }}">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
                                         <p class="truncate text-sm font-semibold">{{ $saldo->produk->nama }}</p>
@@ -202,18 +215,12 @@
                             </button>
                         @endforeach
                     </div>
+                @else
+                    <p class="rounded-xl border border-hairline bg-inset px-3.5 py-3 text-sm text-mute">
+                        Nasabah ini belum memiliki rekening tabungan terdaftar.
+                    </p>
                 @endif
-
-                <select wire:model.live="produkId"
-                    class="w-full rounded-xl border border-hairline-strong bg-white px-3.5 py-3 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-surface">
-                    <option value="">-- Pilih produk tabungan --</option>
-                    @foreach($produkList as $produk)
-                        <option value="{{ $produk->id }}">
-                            {{ $produk->nama }} ({{ $produk->tipe === 'paket' ? 'Paket Sembako' : 'Bebas' }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('produkId') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
+                @error('produkId') <p class="mt-2.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
             </div>
         @endif
 
@@ -358,7 +365,7 @@
 
         {{-- Submit Action Bar --}}
         <div class="space-y-2.5 pt-2">
-            <button type="submit" wire:loading.attr="disabled" wire:target="submit"
+            <button type="submit" wire:loading.attr="disabled" wire:target="submit" @disabled(! $sudahAbsenHariIni)
                 class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
                 <span wire:loading.remove wire:target="submit" class="flex items-center gap-2">
                     <flux:icon.check class="size-5" aria-hidden="true" />
@@ -437,18 +444,18 @@
                 <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline-strong/60 sm:hidden" aria-hidden="true"></div>
 
                 <button type="button" wire:click="tutupSuccess"
-                        class="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400"
+                        class="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400"
                         aria-label="Tutup">
                     <flux:icon.x-mark class="size-4" />
                 </button>
 
-                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary-deep dark:bg-emerald-950/70 dark:text-emerald-300 ring-4 ring-primary-soft/60 dark:ring-emerald-950/40">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary-deep dark:bg-primary-soft dark:text-on-primary-soft ring-4 ring-primary-soft/60 dark:ring-primary-soft/40">
                     <flux:icon.check-circle class="size-8" />
                 </div>
 
                 <h3 id="modal-sukses-title" class="mt-3 text-center text-lg font-semibold text-ink dark:text-zinc-100">Setoran dicatat</h3>
 
-                <p class="mt-1 text-center text-2xl font-semibold text-primary dark:text-emerald-400 tabular-nums">
+                <p class="mt-1 text-center text-2xl font-semibold text-primary dark:text-primary tabular-nums">
                     <x-ui.rupiah :nilai="$lastSetoran->nominal" />
                 </p>
 

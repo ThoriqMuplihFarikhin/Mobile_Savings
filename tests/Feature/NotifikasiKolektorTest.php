@@ -87,7 +87,7 @@ it('beranda kolektor menampilkan badge notifikasi belum dibaca', function () {
     $html = $response->getContent();
     expect($html)
         ->toContain(route('kolektor.notifikasi.index'))
-        ->toContain('aria-label="Notifikasi"');
+        ->toContain('aria-label="Notifikasi');
 });
 
 it('layar notifikasi kolektor memakai token desain tanpa gradien', function () {

@@ -23,7 +23,6 @@ function fixturePenugasanEksklusifP32(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Eksklusif',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor1->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -132,7 +131,6 @@ it('audit penugasan gagal bila ada duplikat aktif atau penugasan ke non-kolektor
         'user_id' => $nasabah2->id,
         'nama' => 'Nasabah Kedua',
         'alamat' => 'Jl. Test No. 2',
-        'jenis_kelamin' => 'perempuan',
         'didaftarkan_oleh' => $kolektor1->id,
         'status_pendaftaran' => 'aktif',
     ]);

@@ -78,7 +78,7 @@ it('does not crash on missing product id for edit, save, and delete', function (
         ->assertSet('tampilKonfirmasiHapus', false);
 });
 
-it('blocks penarikan for paket without tanggal_boleh_cair', function () {
+it('blocks penarikan for paket products', function () {
     $nasabah = User::factory()->nasabah()->create();
     $produk = ProdukTabungan::create([
         'nama' => 'Paket Belum Cair',
@@ -95,7 +95,7 @@ it('blocks penarikan for paket without tanggal_boleh_cair', function () {
     ]);
 
     expect(fn () => (new AjukanPenarikanAction)->execute($nasabah, $produk, 50000, 'online'))
-        ->toThrow(InvalidArgumentException::class, 'Tanggal pencairan paket belum ditetapkan');
+        ->toThrow(Exception::class, 'Penarikan tidak tersedia untuk produk paket. Pengambilan paket dilakukan melalui serah terima paket.');
 });
 
 it('creates valid paket with aktif status and clears paket dates for bebas', function () {

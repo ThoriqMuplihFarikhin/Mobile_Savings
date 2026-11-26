@@ -15,7 +15,6 @@ it('shows navigation card with correct link on penarikan offline page', function
         'user_id' => $kolektor->id,
         'nama' => 'Kolektor Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -35,7 +34,6 @@ it('shows badge with correct count of pending verifications', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -94,7 +92,6 @@ it('hides badge when no pending verifications', function () {
         'user_id' => $kolektor->id,
         'nama' => 'Kolektor Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);

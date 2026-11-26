@@ -20,7 +20,6 @@ it('rejects kolektor input setoran for nasabah not assigned to them', function (
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -62,7 +61,6 @@ it('allows kolektor input setoran for assigned nasabah', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -82,6 +80,7 @@ it('allows kolektor input setoran for assigned nasabah', function () {
         'status' => 'aktif',
     ]);
 
+    absenKolektorHariIni($kolektor);
     $this->actingAs($kolektor);
 
     Livewire::test(InputSetoran::class)
@@ -108,7 +107,6 @@ it('rejects withdrawal when pending withdrawals exceed available saldo', functio
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -168,7 +166,6 @@ it('allows withdrawal when pending withdrawals still leave sufficient saldo', fu
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

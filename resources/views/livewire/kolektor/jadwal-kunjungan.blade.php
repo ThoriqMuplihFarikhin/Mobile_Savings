@@ -16,15 +16,15 @@
         {{-- Quick Date Shortcuts --}}
         <div class="mt-3 flex gap-2">
             <button type="button" wire:click="setTanggalYesterday"
-                class="rounded-full px-3 py-1.5 text-sm font-medium transition {{ $tanggal === now()->subDay()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
+                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tanggal === now()->subDay()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
                 Kemarin
             </button>
             <button type="button" wire:click="setTanggalToday"
-                class="rounded-full px-3 py-1.5 text-sm font-medium transition {{ $tanggal === now()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
+                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tanggal === now()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
                 Hari ini
             </button>
             <button type="button" wire:click="setTanggalTomorrow"
-                class="rounded-full px-3 py-1.5 text-sm font-medium transition {{ $tanggal === now()->addDay()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
+                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $tanggal === now()->addDay()->format('Y-m-d') ? 'bg-primary-soft text-on-primary-soft' : 'bg-inset text-body hover:bg-hairline' }}">
                 Besok
             </button>
         </div>
@@ -32,7 +32,7 @@
         {{-- Tombol Lihat Rute Hari Ini --}}
         <div class="mt-3">
             <button type="button" wire:click="bukaRuteModal"
-                class="flex w-full items-center justify-center gap-2 rounded-full border border-primary bg-primary-soft py-2.5 text-xs font-semibold text-on-primary-soft shadow-xs transition hover:bg-primary hover:text-on-primary active:scale-95">
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-primary bg-primary-soft px-4 py-2.5 text-sm font-semibold text-on-primary-soft shadow-xs transition hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
                 <flux:icon.map-pin class="size-4" />
                 Lihat rute hari ini
             </button>
@@ -93,7 +93,8 @@
                    placeholder="Cari nama nasabah atau alamat"
                    class="w-full border-none bg-transparent p-0 text-sm text-ink placeholder:text-subtle focus:outline-none">
             @if($search)
-                <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="text-mute hover:text-ink">
+                <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mute transition hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <flux:icon.x-mark class="size-4" />
                 </button>
             @endif
@@ -103,7 +104,7 @@
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
             @foreach(['semua' => 'Semua', 'belum' => 'Belum', 'dikunjungi' => 'Dikunjungi', 'dilewati' => 'Dilewati', 'tidak_ada' => 'Tidak ada'] as $key => $label)
                 <button type="button" wire:click="$set('filterStatus', '{{ $key }}')"
-                    class="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition {{ $filterStatus === $key ? 'bg-primary-soft text-on-primary-soft' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
+                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $filterStatus === $key ? 'bg-primary-soft text-on-primary-soft' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
                     {{ $label }}
                 </button>
             @endforeach
@@ -149,35 +150,37 @@
                 {{-- Action Buttons Bar --}}
                 <div class="border-t border-hairline pt-3">
                     @if($item['status'] === 'dikunjungi')
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
                                 <flux:icon.check-circle class="size-4" />
                                 Kunjungan selesai tercatat
                             </span>
                             <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $item['profil']->user_id]) }}" wire:navigate
-                               class="rounded-full border border-hairline-strong bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-inset dark:bg-surface">
+                               class="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-strong bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-surface">
                                 Catat lagi
                             </a>
                         </div>
                     @else
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-col gap-2">
                             <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $item['profil']->user_id]) }}" wire:navigate
-                               class="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95">
+                               class="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
                                 Catat setoran
                             </a>
 
-                            <button type="button" wire:click="updateStatus({{ $item['profil']->user_id }}, 'dikunjungi')"
-                                class="flex min-h-11 items-center justify-center gap-1 rounded-full border border-hairline-strong bg-white px-3 text-xs font-medium text-body transition hover:bg-inset dark:bg-surface"
-                                title="Tandai selesai">
-                                <flux:icon.check class="size-4 shrink-0 text-primary" aria-hidden="true" />
-                                Selesai
-                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" wire:click="updateStatus({{ $item['profil']->user_id }}, 'dikunjungi')"
+                                    class="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3 py-2 text-sm font-medium text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-surface"
+                                    title="Tandai selesai">
+                                    <flux:icon.check class="size-4 shrink-0 text-primary" aria-hidden="true" />
+                                    Selesai
+                                </button>
 
-                            <button type="button" wire:click="bukaLewatiModal({{ $item['profil']->user_id }}, '{{ addslashes($item['profil']->nama) }}')"
-                                class="flex min-h-11 items-center justify-center rounded-full border border-hairline-strong bg-white px-3 text-xs font-medium text-mute transition hover:bg-inset dark:bg-surface"
-                                title="Lewati / Tidak di rumah">
-                                Lewati
-                            </button>
+                                <button type="button" wire:click="bukaLewatiModal({{ $item['profil']->user_id }}, '{{ addslashes($item['profil']->nama) }}')"
+                                    class="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3 py-2 text-sm font-medium text-mute transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-surface"
+                                    title="Lewati / Tidak di rumah">
+                                    Lewati
+                                </button>
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -205,7 +208,7 @@
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
                     <h3 id="modal-rute-title" class="text-base font-semibold text-ink dark:text-zinc-100">Rute hari ini</h3>
                     <button type="button" wire:click="tutupRuteModal" aria-label="Tutup"
-                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
@@ -286,12 +289,12 @@
                 {{-- Aksi Maps --}}
                 <div class="mt-4 flex gap-2">
                     <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
-                       class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary py-2.5 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-deep active:scale-95">
+                       class="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
                         <flux:icon.map-pin class="size-4" />
                         Buka di Maps
                     </a>
                     <button type="button" wire:click="tutupRuteModal"
-                            class="rounded-full border border-hairline-strong bg-white px-5 py-2.5 text-xs font-semibold text-body transition hover:bg-inset dark:bg-surface">
+                            class="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-strong bg-white px-5 py-2.5 text-sm font-semibold text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-surface">
                         Tutup
                     </button>
                 </div>
@@ -314,22 +317,22 @@
                         Nasabah tidak di rumah?
                     </h3>
                     <button type="button" wire:click="tutupLewatiModal" aria-label="Tutup"
-                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
 
                 @if($selectedNasabahNama)
-                    <p class="mt-2.5 text-xs font-semibold text-primary dark:text-emerald-400">Nasabah: {{ $selectedNasabahNama }}</p>
+                    <p class="mt-2.5 text-sm font-semibold text-primary dark:text-primary">Nasabah: {{ $selectedNasabahNama }}</p>
                 @endif
-                <p class="mt-1 text-xs text-mute dark:text-zinc-400">
+                <p class="mt-1 text-sm text-mute dark:text-zinc-400">
                     Pilih alasannya. Kunjungan akan ditandai dilewati dan dapat dijadwalkan ulang besok.
                 </p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach(['Tidak di rumah', 'Minta ditunda', 'Alamat tidak ditemukan'] as $alasan)
                         <button type="button" wire:click="$set('alasanLewati', '{{ $alasan }}')"
-                                class="rounded-full px-4 py-2 text-xs font-medium transition {{ $alasanLewati === $alasan ? 'border border-primary bg-primary-soft text-on-primary-soft font-semibold dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700' : 'border border-hairline bg-surface text-body hover:bg-surface-inset dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700' }}">
+                                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $alasanLewati === $alasan ? 'border border-primary bg-primary-soft text-on-primary-soft font-semibold dark:bg-primary-soft dark:text-on-primary-soft dark:border-primary/40' : 'border border-hairline bg-surface text-body hover:bg-surface-inset dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700' }}">
                             {{ $alasan }}
                         </button>
                     @endforeach
@@ -337,11 +340,11 @@
 
                 <div class="mt-6 flex gap-2.5">
                     <button type="button" wire:click="simpanLewati"
-                            class="flex h-11 min-h-[44px] flex-1 items-center justify-center rounded-full bg-primary px-4 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95">
+                            class="flex h-11 min-h-[44px] flex-1 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
                         Simpan alasan
                     </button>
                     <button type="button" wire:click="tutupLewatiModal"
-                            class="h-11 min-h-[44px] rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-body transition hover:bg-surface-inset active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                            class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-body transition hover:bg-surface-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
                         Batal
                     </button>
                 </div>

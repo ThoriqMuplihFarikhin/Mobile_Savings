@@ -62,7 +62,7 @@
                             <svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
                             </svg>
-                            {{ $user->no_hp ?? '— (offline)' }}
+                            {{ $user->no_hp ?? '- (offline)' }}
                         </span>
                         @if($user->nasabahProfil?->alamat)
                             <span class="inline-flex items-center gap-1">
@@ -92,7 +92,7 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <span class="text-xs text-mute font-medium">{{ $sp->produk->nama ?? '-' }}</span>
-                                <p class="mt-1 text-xl font-bold tabular-nums text-ink">
+                                <p class="mt-1 text-xl font-semibold tabular-nums text-ink">
                                     Rp {{ number_format($sp->saldo, 0, ',', '.') }}
                                 </p>
                             </div>
@@ -141,7 +141,7 @@
                                         } }}
                                     @endif
                                 @else
-                                    —
+                                    -
                                 @endif
                             </span>
                         </div>
@@ -328,9 +328,9 @@
                     <div>
                         <label for="produkDaftarId" class="block text-xs font-medium text-ink">Pilih Paket</label>
                         <select id="produkDaftarId" wire:model.live="produkDaftarId" class="mt-1 h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent">
-                            <option value="0">— Pilih paket —</option>
+                            <option value="0">Pilih paket</option>
                             @foreach($paketTerbuka as $paket)
-                                <option value="{{ $paket->id }}">{{ $paket->nama }} — Rp {{ number_format((float) ($paket->harga_per_hari ?? 0), 0, ',', '.') }}/hari</option>
+                                <option value="{{ $paket->id }}">{{ $paket->nama }} (Rp {{ number_format((float) ($paket->harga_per_hari ?? 0), 0, ',', '.') }}/hari)</option>
                             @endforeach
                         </select>
                         @error('produkDaftarId') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror

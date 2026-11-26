@@ -113,10 +113,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
             <div class="flex items-center gap-2">
                 <span class="flex size-7 items-center justify-center rounded-lg bg-primary text-white shadow-xs">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
-                        <rect x="2" y="5" width="20" height="14" rx="2"/>
-                        <line x1="2" y1="10" x2="22" y2="10"/>
-                    </svg>
+                    <x-app-logo-icon class="size-4" />
                 </span>
                 <span class="text-xs font-semibold uppercase tracking-wider text-ink dark:text-zinc-100">KawalDuit</span>
             </div>
@@ -168,7 +165,7 @@
                 <div class="relative rounded-2xl border border-hairline-warm bg-canvas-warm/80 p-4 sm:p-5 dark:border-zinc-700/60 dark:bg-zinc-800/50 shadow-xs">
                     {{-- Success Badge & Header --}}
                     <div class="text-center">
-                        <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary-deep dark:bg-emerald-950/70 dark:text-emerald-300 ring-4 ring-primary-soft/60 dark:ring-emerald-950/40">
+                        <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary-deep dark:bg-primary-soft dark:text-on-primary-soft ring-4 ring-primary-soft/60 dark:ring-primary-soft/40">
                             <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
@@ -184,14 +181,14 @@
 
                     {{-- Nominal Amount Hero --}}
                     <div class="my-4 text-center">
-                        <div class="text-[11px] font-medium uppercase tracking-wider text-mute dark:text-zinc-400">Total Setoran</div>
-                        <div class="mt-0.5 text-3xl font-semibold tracking-tight text-primary dark:text-emerald-400 tabular-nums" x-text="struk.nominal_formatted"></div>
+                        <div class="text-xs font-medium uppercase tracking-wider text-mute dark:text-zinc-400">Total Setoran</div>
+                        <div class="mt-0.5 text-3xl font-semibold tracking-tight text-primary dark:text-primary tabular-nums" x-text="struk.nominal_formatted"></div>
                         <div class="mt-2 flex items-center justify-center">
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium"
-                                :class="struk.status === 'dikoreksi' ? 'bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900/50' : 'bg-primary-soft text-on-primary-soft border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900/50'"
+                                :class="struk.status === 'dikoreksi' ? 'bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900/50' : 'bg-primary-soft text-on-primary-soft border border-primary/20 dark:bg-primary-soft dark:text-on-primary-soft dark:border-primary/30'"
                             >
-                                <span class="size-1.5 rounded-full" :class="struk.status === 'dikoreksi' ? 'bg-amber-600 dark:bg-amber-400' : 'bg-primary dark:bg-emerald-400'"></span>
+                                <span class="size-1.5 rounded-full" :class="struk.status === 'dikoreksi' ? 'bg-amber-600 dark:bg-amber-400' : 'bg-primary dark:bg-primary'"></span>
                                 <span x-text="struk.status_label"></span>
                             </span>
                         </div>
@@ -232,7 +229,7 @@
                     {{-- Closing Note --}}
                     <div class="mt-4 pt-3 border-t border-dashed border-hairline/80 dark:border-zinc-700/60 text-center">
                         <p class="text-xs font-medium text-mute dark:text-zinc-400">Terima kasih sudah menabung.</p>
-                        <p class="mt-0.5 text-[11px] text-mute/70 dark:text-zinc-500">Bukti transaksi sah yang tercatat di sistem.</p>
+                        <p class="mt-0.5 text-xs text-mute/70 dark:text-zinc-500">Bukti transaksi sah yang tercatat di sistem.</p>
                     </div>
                 </div>
 

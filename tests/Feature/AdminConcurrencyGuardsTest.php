@@ -28,7 +28,6 @@ function seedGuardTransaksi(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Guard',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

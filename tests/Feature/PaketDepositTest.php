@@ -19,7 +19,6 @@ function seedSetoranPaket(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Paket',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -45,6 +44,8 @@ function seedSetoranPaket(): array
         'produk_id' => $produk->id,
         'tanggal_mulai_ikut' => now()->subDay()->toDateString(),
     ]);
+
+    absenKolektorHariIni($kolektor);
 
     return compact('admin', 'kolektor', 'nasabah', 'produk');
 }

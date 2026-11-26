@@ -104,7 +104,6 @@ function seedGayaUiDashboardNasabah(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Dashboard Gaya',
         'alamat' => 'Jl. Dashboard No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

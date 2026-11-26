@@ -18,12 +18,6 @@ new #[Title('Edit profil')] class extends Component
 
     public string $alamat = '';
 
-    public string $tanggalLahir = '';
-
-    public string $jenisKelamin = 'laki-laki';
-
-    public string $pekerjaan = '';
-
     public $fotoBaru;
 
     public $bannerBaru;
@@ -37,9 +31,6 @@ new #[Title('Edit profil')] class extends Component
         $profil = $user->nasabahProfil;
         if ($profil) {
             $this->alamat = $profil->alamat ?? '';
-            $this->tanggalLahir = $profil->tanggal_lahir ? $profil->tanggal_lahir->format('Y-m-d') : '';
-            $this->jenisKelamin = $profil->jenis_kelamin ?? 'laki-laki';
-            $this->pekerjaan = $profil->pekerjaan ?? '';
         }
     }
 
@@ -66,23 +57,19 @@ new #[Title('Edit profil')] class extends Component
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'min:5'],
-            'tanggalLahir' => ['required', 'date', 'before:today'],
-            'jenisKelamin' => ['required', 'in:laki-laki,perempuan'],
-            'pekerjaan' => ['nullable', 'string'],
         ]);
 
         $user->update(['name' => $validated['name']]);
 
-        \App\Models\NasabahProfil::updateOrCreate(
-            ['user_id' => $user->id],
-            [
-                'nama' => $validated['name'],
-                'alamat' => $validated['alamat'],
-                'tanggal_lahir' => $validated['tanggalLahir'],
-                'jenis_kelamin' => $validated['jenisKelamin'],
-                'pekerjaan' => $validated['pekerjaan'] ?? null,
-            ]
-        );
+        $profil = \App\Models\NasabahProfil::firstOrNew(['user_id' => $user->id]);
+        $profil->fill([
+            'nama' => $validated['name'],
+            'alamat' => $validated['alamat'],
+        ]);
+        if (! $profil->exists) {
+            $profil->didaftarkan_oleh = $user->id;
+        }
+        $profil->save();
 
         Flux::toast(variant: 'success', text: 'Perubahan profil berhasil disimpan!');
     }
@@ -113,17 +100,20 @@ new #[Title('Edit profil')] class extends Component
 
         {{-- Back button --}}
         <a href="{{ $backRoute }}" wire:navigate aria-label="Kembali"
-           class="absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black/90">
+           class="absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
         </a>
 
         {{-- Ganti Banner --}}
-        <label class="absolute right-3 top-3 flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-black/70 px-4 text-xs font-medium text-white transition hover:bg-black/90">
+        <label class="absolute right-3 top-3 flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-black/70 px-4 text-xs font-medium text-white transition hover:bg-black/90 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             Ganti Banner
-            <input type="file" wire:model="bannerBaru" accept="image/*" class="hidden">
+            <input type="file" wire:model="bannerBaru" accept="image/*" class="sr-only">
         </label>
     </div>
+    @error('bannerBaru')
+        <p class="mt-2 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p>
+    @enderror
 
     {{-- Avatar + Info --}}
     <div class="relative z-10 -mt-12 flex flex-col items-center">
@@ -138,14 +128,18 @@ new #[Title('Edit profil')] class extends Component
             @endif
 
             {{-- Badge Ganti Foto --}}
-            <label class="absolute bottom-0 right-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-surface bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition hover:bg-inset" aria-label="Ganti foto profil">
+            <label class="absolute bottom-0 right-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-surface bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition hover:bg-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary" aria-label="Ganti foto profil">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                <input type="file" wire:model="fotoBaru" accept="image/*" class="hidden">
+                <input type="file" wire:model="fotoBaru" accept="image/*" class="sr-only">
             </label>
         </div>
 
         <h2 class="mt-3 text-xl font-semibold text-ink">{{ $user->name }}</h2>
         <p class="mt-0.5 text-sm text-mute">{{ $labelSejak }} {{ $user->created_at->translatedFormat('d M Y') }}</p>
+        @error('fotoBaru')
+            <p class="mt-2 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p>
+        @enderror
+        <div wire:loading wire:target="fotoBaru,bannerBaru" class="mt-2 text-xs text-mute">Mengunggah foto...</div>
     </div>
 
     {{-- Form --}}
@@ -177,35 +171,11 @@ new #[Title('Edit profil')] class extends Component
             @error('alamat') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger dark:text-dark-danger-text"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
         </div>
 
-        {{-- Tanggal Lahir --}}
-        <div>
-            <label for="profil-tanggal-lahir" class="mb-1.5 block text-sm font-medium text-body">Tanggal Lahir</label>
-            <x-ui.tanggal id="profil-tanggal-lahir" wire:model="tanggalLahir" :max="now()->toDateString()"
-                   class="h-12 w-full rounded-xl border {{ $errors->has('tanggalLahir') ? 'border-danger' : 'border-hairline-strong' }} bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-surface" />
-            @error('tanggalLahir') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger dark:text-dark-danger-text"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
-        </div>
-
-        {{-- Jenis Kelamin --}}
-        <div>
-            <label for="profil-jenis-kelamin" class="mb-1.5 block text-sm font-medium text-body">Jenis Kelamin</label>
-            <select id="profil-jenis-kelamin" wire:model="jenisKelamin" required
-                    class="h-12 w-full rounded-xl border border-hairline-strong bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-surface">
-                <option value="laki-laki">Laki-laki</option>
-                <option value="perempuan">Perempuan</option>
-            </select>
-        </div>
-
-        {{-- Pekerjaan --}}
-        <div>
-            <label for="profil-pekerjaan" class="mb-1.5 block text-sm font-medium text-body">Pekerjaan</label>
-            <input type="text" id="profil-pekerjaan" wire:model="pekerjaan"
-                   class="h-12 w-full rounded-xl border border-hairline-strong bg-white px-4 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-surface" />
-        </div>
-
         {{-- Tombol Simpan --}}
-        <button type="submit"
-                class="flex h-12 w-full items-center justify-center rounded-full bg-primary text-base font-medium text-on-primary transition hover:bg-primary-hover active:scale-[0.98]">
-            Simpan Perubahan
+        <button type="submit" wire:loading.attr="disabled" wire:target="updateProfileInformation"
+                class="flex h-12 w-full items-center justify-center rounded-full bg-primary text-base font-medium text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
+            <span wire:loading.remove wire:target="updateProfileInformation">Simpan Perubahan</span>
+            <span wire:loading wire:target="updateProfileInformation">Menyimpan...</span>
         </button>
     </form>
 </section>

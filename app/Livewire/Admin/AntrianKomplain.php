@@ -25,6 +25,8 @@ class AntrianKomplain extends Component
 
     public string $statusFilter = 'semua';
 
+    public string $search = '';
+
     public ?int $selectedId = null;
 
     public string $catatan = '';
@@ -33,6 +35,18 @@ class AntrianKomplain extends Component
 
     /** @var array<string, string> */
     protected $listeners = ['komplainUpdated' => '$refresh'];
+
+    public static function labelKategori(?string $kategori): string
+    {
+        return match ($kategori) {
+            'penarikan', 'penarikan_tabungan' => 'Penarikan tabungan',
+            'saldo', 'permasalahan_saldo' => 'Permasalahan saldo',
+            'barang_paket', 'pencairan_paket', 'paket' => 'Pencairan paket / barang',
+            'setoran' => 'Setoran tabungan',
+            'lainnya' => 'Lainnya',
+            default => ucfirst(str_replace('_', ' ', (string) $kategori)),
+        };
+    }
 
     public function getSelectedKomplainProperty(): ?Komplain
     {
@@ -52,6 +66,18 @@ class AntrianKomplain extends Component
             $query->where('status', $this->statusFilter);
         }
 
+        $search = trim($this->search);
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where('deskripsi', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhereHas('nasabah', function ($nasabahQuery) use ($search): void {
+                        $nasabahQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('no_hp', 'like', "%{$search}%");
+                    });
+            });
+        }
+
         $komplains = $query->latest('tanggal_dibuat')->paginate(10);
 
         $ringkasanStatus = [
@@ -69,6 +95,18 @@ class AntrianKomplain extends Component
             'ringkasanStatus' => $ringkasanStatus,
             'selectedKomplain' => $selectedKomplain,
         ]);
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function resetFilter(): void
+    {
+        $this->reset(['search']);
+        $this->statusFilter = 'semua';
+        $this->resetPage();
     }
 
     public function setStatusFilter(string $status): void

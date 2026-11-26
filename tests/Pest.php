@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AbsensiKolektor;
 use App\Models\KolektorNasabah;
 use App\Models\ProdukTabungan;
 use App\Models\TransaksiSetoran;
@@ -85,4 +86,17 @@ function kolektorDenganKas(float $nominal = 100000): array
     ]);
 
     return compact('kolektor', 'nasabah', 'produk', 'setoran');
+}
+
+function absenKolektorHariIni(User $kolektor, ?string $tanggal = null): AbsensiKolektor
+{
+    $tanggal = $tanggal ?? now()->toDateString();
+
+    return AbsensiKolektor::create([
+        'kolektor_id' => $kolektor->id,
+        'tanggal' => $tanggal,
+        'waktu_masuk' => '08:00:00',
+        'latitude' => -6.2,
+        'longitude' => 106.8,
+    ]);
 }

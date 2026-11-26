@@ -2,8 +2,6 @@
 
 use App\Livewire\Nasabah\AjukanPenarikan;
 use App\Livewire\Nasabah\Komplain;
-use App\Livewire\Nasabah\PilihPaket;
-use App\Models\ProdukTabungan;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -25,25 +23,6 @@ it('galat validasi ajukan penarikan memakai varian gelap teks danger', function 
     $html = Livewire::actingAs($nasabah)->test(AjukanPenarikan::class)->call('submit')->html();
 
     expect(substr_count($html, 'text-danger dark:text-dark-danger-text'))->toBeGreaterThanOrEqual(1);
-});
-
-it('galat validasi pilih paket memakai varian gelap teks danger', function () {
-    $nasabah = User::factory()->nasabah()->create();
-    $produk = ProdukTabungan::create([
-        'nama' => uniqid('Paket Kontras '),
-        'tipe' => 'paket',
-        'persen_komisi' => 0,
-        'minimal_setor' => 10000,
-        'status' => 'aktif',
-    ]);
-
-    $html = Livewire::actingAs($nasabah)
-        ->test(PilihPaket::class)
-        ->call('bukaKomitmen', $produk->id)
-        ->call('ikutiPaket')
-        ->html();
-
-    expect(substr_count($html, 'text-danger dark:text-dark-danger-text'))->toBeGreaterThanOrEqual(2);
 });
 
 it('galat validasi komplain memakai varian gelap teks danger', function () {

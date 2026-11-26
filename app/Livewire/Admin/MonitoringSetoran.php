@@ -81,6 +81,17 @@ class MonitoringSetoran extends Component
         $this->resetPage();
     }
 
+    public function updatedTanggalFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function resetFilter(): void
+    {
+        $this->reset(['search', 'statusFilter', 'tanggalFilter']);
+        $this->resetPage();
+    }
+
     public function toggleKoreksi(int $id): void
     {
         $this->showKoreksi = true;

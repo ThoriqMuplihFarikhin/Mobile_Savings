@@ -7,7 +7,7 @@
     {{-- Kanvas hangat (DESIGN.md §2/§4): kolom 480px memakai canvas-warm supaya kartu
          putih di dalamnya punya latar. Kolom juga diberi perlakuan kartu §2/§5 level 1:
          border hairline, radius 20px, bayangan shadow-xs. --}}
-    <div class="mx-auto max-w-[480px] min-h-screen overflow-hidden border border-hairline rounded-[20px] bg-canvas-warm shadow-xs relative flex flex-col">
+    <div class="mx-auto max-w-[480px] min-h-screen overflow-x-hidden bg-canvas-warm relative flex flex-col sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:overflow-hidden sm:rounded-[20px] sm:border sm:border-hairline sm:shadow-xs">
         {{-- Pita identitas portal 4px (DESIGN.md §1): di layar ini hanya kolektor;
              pita admin ditambahkan pada layout admin. --}}
         @if (auth()->user()?->isKolektor())

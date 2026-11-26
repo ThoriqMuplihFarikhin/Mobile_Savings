@@ -17,7 +17,6 @@ it('allows nasabah to submit a complaint', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -46,7 +45,6 @@ it('rejects complaint with deskripsi too short', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -69,7 +67,6 @@ it('allows admin to process complaint', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -102,7 +99,6 @@ it('allows admin to complete complaint with catatan', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -138,7 +134,6 @@ it('rejects complaint completion without catatan', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -172,7 +167,6 @@ it('allows nasabah to submit complaint with related transaction', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -222,7 +216,6 @@ it('sends notification to nasabah when admin processes complaint', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -318,4 +311,40 @@ it('does not store full complaint description in activity log when completed', f
 
     expect($log)->not->toBeNull()
         ->and(json_encode($log->detail))->not->toContain('Deskripsi lengkap komplain');
+});
+
+it('filters and resets admin complaint queue search cleanly', function () {
+    $admin = User::factory()->admin()->create();
+    $nasabahAlpha = User::factory()->nasabah()->create(['name' => 'Alpha Santoso']);
+    $nasabahBeta = User::factory()->nasabah()->create(['name' => 'Beta Wijaya']);
+
+    Komplain::create([
+        'nasabah_id' => $nasabahAlpha->id,
+        'kategori' => 'saldo',
+        'deskripsi' => 'Kendala saldo tidak bertambah setelah setor',
+        'status' => 'baru',
+        'tanggal_dibuat' => now(),
+    ]);
+
+    Komplain::create([
+        'nasabah_id' => $nasabahBeta->id,
+        'kategori' => 'penarikan',
+        'deskripsi' => 'Salah nominal input penarikan harian',
+        'status' => 'diproses',
+        'tanggal_dibuat' => now(),
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(AntrianKomplain::class)
+        ->set('search', 'Alpha')
+        ->assertSee('Alpha Santoso')
+        ->assertDontSee('Beta Wijaya')
+        ->call('setStatusFilter', 'diproses')
+        ->assertDontSee('Alpha Santoso')
+        ->call('resetFilter')
+        ->assertSet('search', '')
+        ->assertSet('statusFilter', 'semua')
+        ->assertSee('Alpha Santoso')
+        ->assertSee('Beta Wijaya');
 });

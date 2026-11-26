@@ -12,7 +12,7 @@
      * tahap tidak hanya mengandalkan warna). `saat-ini` adalah indeks tahap yang
      * sedang dijalani (0-based) dan dihitung sudah tercapai; `ditolak` mengubah
      * tahap itu menjadi merah. Status dibatalkan dan kedaluwarsa tidak memakai
-     * stepper — pakai chip netral saja.
+     * stepper: pakai chip netral saja.
      */
     if (! is_array($tahap) || $tahap === []) {
         throw new \InvalidArgumentException('Tahap stepper tidak boleh kosong');

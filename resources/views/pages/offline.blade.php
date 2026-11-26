@@ -159,8 +159,11 @@
 <body>
     <div class="container">
         <div class="brand">
-            <div class="brand-badge">KD</div>
-            <span class="brand-title">KawalDuit</span>
+            <img src="/favicon.svg" alt="KawalDuit Logo" style="width: 32px; height: 32px; display: block; flex-shrink: 0;" />
+            <div style="display: flex; flex-direction: column; text-align: left;">
+                <span class="brand-title" style="line-height: 1.2;">Kawal<span style="color: #059669;">Duit</span></span>
+                <span style="font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--mute); text-transform: uppercase;">Tabungan Digital</span>
+            </div>
         </div>
 
         <main class="card">

@@ -86,6 +86,7 @@ it('input setoran menolak produk nonaktif saat submit', function () {
         'status' => 'aktif',
     ]);
 
+    absenKolektorHariIni($kolektor);
     $this->actingAs($kolektor);
 
     Livewire::test(InputSetoran::class)

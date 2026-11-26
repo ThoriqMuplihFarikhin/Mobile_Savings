@@ -18,8 +18,6 @@ function nasabahAuditP42(User $admin): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Audit P42',
         'alamat' => 'Jl. Audit No. 1',
-        'tanggal_lahir' => '1990-01-01',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

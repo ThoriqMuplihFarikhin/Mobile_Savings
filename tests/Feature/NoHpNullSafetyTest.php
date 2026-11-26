@@ -35,7 +35,6 @@ function offlineRenderFixture(): array
     $nasabah->nasabahProfil()->create([
         'nama' => $nasabah->name,
         'alamat' => 'Jl. Offline Tanpa HP No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);

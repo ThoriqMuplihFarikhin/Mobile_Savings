@@ -1,6 +1,6 @@
 {
-    "name": "Tabungan Digital",
-    "short_name": "Tabungan",
+    "name": "KawalDuit",
+    "short_name": "KawalDuit",
     "display": "standalone",
     "start_url": "/",
     "scope": "/",

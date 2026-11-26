@@ -5,7 +5,7 @@
 
 @php
     /**
-     * DESIGN.md §7 "Keypad PIN": tombol 62px, rounded-2xl, border hairline,
+     * DESIGN.md §7 "Keypad PIN": tombol 58-62px, rounded-2xl, border hairline,
      * latar surface-inset, teks 24px/600 tabular-nums.
      */
     $angkaList = [
@@ -20,13 +20,13 @@
     <x-ui.pin-dots />
 
     {{-- Grid Tombol Angka --}}
-    <div class="grid grid-cols-3 gap-3">
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
         @foreach ($angkaList as $baris)
             @foreach ($baris as $angka)
                 <button type="button"
                         @click="appendDigit({{ $angka }})"
                         :disabled="{{ $locked ? 'true' : 'isLocked' }} || isSubmitting"
-                        class="h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:bg-surface text-ink text-2xl font-semibold tabular-nums flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                        class="auth-hover-lift h-[56px] sm:h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:border-hairline-strong hover:bg-surface text-ink text-2xl font-semibold tabular-nums flex items-center justify-center transition duration-150 active:scale-95 active:bg-surface disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     {{ $angka }}
                 </button>
             @endforeach
@@ -37,15 +37,15 @@
                 @click="peekPin()"
                 :disabled="{{ $locked ? 'true' : 'isLocked' }} || isSubmitting || pin.length === 0"
                 aria-label="Lihat PIN sementara"
-                class="h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:bg-surface text-mute text-xs font-medium flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                class="auth-hover-lift h-[56px] sm:h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:border-hairline-strong hover:bg-surface text-mute text-xs font-semibold flex items-center justify-center transition duration-150 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
             <span x-show="!showPin">Lihat</span>
-            <span x-show="showPin" class="text-primary font-bold">Tutup</span>
+            <span x-show="showPin" class="text-primary font-semibold">Tutup</span>
         </button>
 
         <button type="button"
                 @click="appendDigit(0)"
                 :disabled="{{ $locked ? 'true' : 'isLocked' }} || isSubmitting"
-                class="h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:bg-surface text-ink text-2xl font-semibold tabular-nums flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                class="auth-hover-lift h-[56px] sm:h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:border-hairline-strong hover:bg-surface text-ink text-2xl font-semibold tabular-nums flex items-center justify-center transition duration-150 active:scale-95 active:bg-surface disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
             0
         </button>
 
@@ -53,8 +53,8 @@
                 @click="deleteDigit()"
                 :disabled="{{ $locked ? 'true' : 'isLocked' }} || isSubmitting || pin.length === 0"
                 aria-label="Hapus digit terakhir"
-                class="h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:bg-surface text-mute hover:text-ink flex items-center justify-center transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                class="auth-hover-lift h-[56px] sm:h-[62px] rounded-2xl bg-surface-inset border border-hairline hover:border-hairline-strong hover:bg-surface text-mute hover:text-ink flex items-center justify-center transition duration-150 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414A2 2 0 0110.828 5H20a2 2 0 012 2v10a2 2 0 01-2 2h-9.172a2 2 0 01-1.414-.586L3 12z" />
             </svg>
         </button>

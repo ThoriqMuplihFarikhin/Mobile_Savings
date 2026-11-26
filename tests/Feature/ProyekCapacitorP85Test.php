@@ -10,13 +10,13 @@ it('flavors.json memuat tiga varian aplikasi dengan id dan start path benar', fu
     expect(json_last_error())->toBe(JSON_ERROR_NONE)
         ->and($flavors)->toHaveKeys(['nasabah', 'kolektor', 'admin'])
         ->and($flavors['nasabah']['applicationId'])->toBe('id.tabungan.nasabah')
-        ->and($flavors['nasabah']['name'])->toBe('Tabungan')
+        ->and($flavors['nasabah']['name'])->toBe('KawalDuit')
         ->and($flavors['nasabah']['startPath'])->toBe('/login')
         ->and($flavors['kolektor']['applicationId'])->toBe('id.tabungan.kolektor')
-        ->and($flavors['kolektor']['name'])->toBe('Tabungan Kolektor')
+        ->and($flavors['kolektor']['name'])->toBe('KawalDuit Kolektor')
         ->and($flavors['kolektor']['startPath'])->toBe('/login/kolektor')
         ->and($flavors['admin']['applicationId'])->toBe('id.tabungan.admin')
-        ->and($flavors['admin']['name'])->toBe('Tabungan Admin')
+        ->and($flavors['admin']['name'])->toBe('KawalDuit Admin')
         ->and($flavors['admin']['startPath'])->toBe('/login/admin');
 });
 

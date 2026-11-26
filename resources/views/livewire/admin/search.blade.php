@@ -18,7 +18,7 @@
             @foreach($results as $result)
                 <a href="{{ route('admin.nasabah.index') }}?search={{ urlencode($result['name']) }}"
                    class="flex items-center gap-2.5 px-3.5 py-2.5 text-xs transition hover:bg-surface-2 border-b border-hairline/60 last:border-b-0">
-                    <div class="flex size-7 items-center justify-center rounded-full bg-primary-soft text-[11px] font-semibold text-on-primary-soft shrink-0">
+                    <div class="flex size-7 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-on-primary-soft shrink-0">
                         {{ strtoupper(substr($result['name'], 0, 2)) }}
                     </div>
                     <div class="min-w-0 flex-1">

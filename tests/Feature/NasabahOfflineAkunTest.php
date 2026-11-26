@@ -84,8 +84,6 @@ it('registrasi admin mode offline membuat akun tanpa hp dan tanpa antrean whatsa
         ->set('modeOffline', true)
         ->set('nama', 'Nasabah Offline Admin')
         ->set('alamat', 'Jl. Offline Admin No. 1')
-        ->set('tanggalLahir', '1992-04-04')
-        ->set('jenisKelamin', 'perempuan')
         ->call('submit')
         ->assertHasNoErrors();
 
@@ -114,8 +112,6 @@ it('registrasi kolektor mode offline menunggu verifikasi tanpa hp', function () 
         ->set('modeOffline', true)
         ->set('nama', 'Nasabah Offline Kolektor')
         ->set('alamat', 'Jl. Offline Kolektor No. 1')
-        ->set('tanggalLahir', '1991-03-03')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 
@@ -138,8 +134,6 @@ it('registrasi digital tetap mewajibkan no hp', function () {
         ->set('modeOffline', false)
         ->set('nama', 'Nasabah Digital')
         ->set('alamat', 'Jl. Digital No. 1')
-        ->set('tanggalLahir', '1993-02-02')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasErrors('noHp');
 });
@@ -168,8 +162,6 @@ it('verifikasi admin nasabah offline tidak mengirim wa dan tidak menampilkan pin
         ->set('modeOffline', true)
         ->set('nama', 'Nasabah Offline Verifikasi')
         ->set('alamat', 'Jl. Offline Verifikasi No. 1')
-        ->set('tanggalLahir', '1990-01-01')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 

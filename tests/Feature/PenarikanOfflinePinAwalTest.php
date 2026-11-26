@@ -20,7 +20,6 @@ function buatPenarikanRumahD3(User $kolektor, User $nasabah): TransaksiPenarikan
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah D3',
         'alamat' => 'Jl. D3 No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -173,8 +172,6 @@ it('memberi peringatan ganti pin pada layar kolektor setelah pendaftaran nasabah
         ->set('nama', 'Nasabah Peringatan')
         ->set('noHp', '081234567895')
         ->set('alamat', 'Jl. Peringatan No. 5')
-        ->set('tanggalLahir', '1990-01-01')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors()
         ->assertSee('mengganti PIN');

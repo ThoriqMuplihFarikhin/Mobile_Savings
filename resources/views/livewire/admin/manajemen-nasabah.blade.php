@@ -1,27 +1,68 @@
-<div>
+@php
+    $resolveStatusNasabah = static function ($profil): array {
+        $isOffline = $profil->user?->isOffline() || $profil->user?->mode_akses === 'offline';
+        $isLocked = $profil->user?->isLocked() || ($profil->user?->login_terkunci_hingga && $profil->user->login_terkunci_hingga->isFuture());
+
+        if ($isLocked) {
+            return [
+                'isOffline' => $isOffline,
+                'statusKey' => 'terkunci',
+                'statusDomain' => 'akun',
+                'statusTeks' => 'Terkunci',
+            ];
+        }
+
+        if ($profil->status_pendaftaran === 'pending_verifikasi') {
+            return [
+                'isOffline' => $isOffline,
+                'statusKey' => 'pending_verifikasi',
+                'statusDomain' => 'pendaftaran',
+                'statusTeks' => 'Pending',
+            ];
+        }
+
+        if ($profil->status_pendaftaran === 'ditolak') {
+            return [
+                'isOffline' => $isOffline,
+                'statusKey' => 'ditolak',
+                'statusDomain' => 'pendaftaran',
+                'statusTeks' => 'Ditolak',
+            ];
+        }
+
+        return [
+            'isOffline' => $isOffline,
+            'statusKey' => 'aktif',
+            'statusDomain' => 'pendaftaran',
+            'statusTeks' => 'Aktif',
+        ];
+    };
+@endphp
+
+<div class="space-y-4">
     {{-- Header Halaman --}}
     <x-admin.page-header
         title="Manajemen Nasabah"
-        subtitle="Kelola data nasabah KawalDuit."
+        subtitle="Kelola profil, mode akses, PIN, dan kepesertaan tabungan nasabah."
     >
         <x-slot:actions>
             <button
                 type="button"
                 wire:click="toggleForm"
-                class="min-h-11 h-[38px] inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-white transition hover:bg-primary-hover active:scale-95 cursor-pointer shadow-xs"
+                class="btn-primary min-h-11 sm:min-h-0 gap-1.5 text-xs font-semibold cursor-pointer"
             >
-                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
-                Tambah Nasabah
+                <span>Tambah Nasabah</span>
             </button>
         </x-slot:actions>
     </x-admin.page-header>
 
     {{-- Banner Notifikasi Flash --}}
     @if (session('success'))
-        <div class="mb-4 flex items-center gap-2.5 rounded-[10px] bg-primary-soft px-4 py-3 text-xs font-medium text-on-primary-soft border border-primary/20">
-            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <div class="flex items-center gap-2.5 rounded-[10px] bg-primary-soft px-4 py-3 text-xs font-medium text-on-primary-soft border border-primary/20">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
             <span>{{ session('success') }}</span>
@@ -29,8 +70,8 @@
     @endif
 
     @if (session('error'))
-        <div class="mb-4 flex items-center gap-2.5 rounded-[10px] bg-danger-soft px-4 py-3 text-xs font-medium text-danger border border-danger/20">
-            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <div class="flex items-center gap-2.5 rounded-[10px] bg-danger-soft px-4 py-3 text-xs font-medium text-danger border border-danger/20">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
             <span>{{ session('error') }}</span>
@@ -63,7 +104,7 @@
                     <input
                         type="text"
                         wire:model="no_hp"
-                        class="h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm text-ink placeholder-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                        class="h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm tabular-nums text-ink placeholder-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                         placeholder="08xxxxxxxxxx"
                     />
                     @error('no_hp') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
@@ -79,13 +120,14 @@
                     @error('alamat') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="mb-1 block text-xs font-medium text-ink">PIN (6 digit) {{ $editId ? '— Kosongkan jika tidak diubah' : '' }}</label>
+                    <label class="mb-1 block text-xs font-medium text-ink">PIN (6 digit) {{ $editId ? '(kosongkan jika tidak diubah)' : '' }}</label>
                     <input
                         type="password"
                         wire:model="pin"
                         maxlength="6"
-                        class="h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm text-ink placeholder-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                        placeholder="123456"
+                        inputmode="numeric"
+                        class="h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm tabular-nums text-ink placeholder-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                        placeholder="••••••"
                     />
                     @error('pin') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
@@ -99,20 +141,30 @@
         <x-slot:toolbar>
             <x-admin.toolbar>
                 {{-- Pencarian --}}
-                <div class="relative flex-1 min-w-[200px] max-w-[340px]">
-                    <svg class="pointer-events-none absolute left-3 top-2.5 size-4 text-mute" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="relative flex-1 min-w-[220px] max-w-[340px]">
+                    <svg class="pointer-events-none absolute left-3 top-2.5 size-4 text-mute" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4-4" />
                     </svg>
                     <input
                         type="text"
                         wire:model.live="search"
                         placeholder="Cari nama atau no. HP..."
-                        class="h-[36px] w-full rounded-[10px] border border-hairline bg-surface-2 pl-9 pr-3 text-xs text-ink placeholder-mute focus:border-ink focus:outline-none focus:bg-surface focus:ring-1 focus:ring-accent"
+                        class="h-[36px] w-full rounded-[10px] border border-hairline bg-surface-2 pl-9 pr-8 text-xs text-ink placeholder-mute focus:border-ink focus:outline-none focus:bg-surface focus:ring-1 focus:ring-accent transition-colors"
                     />
+                    @if($search !== '')
+                        <button type="button"
+                                wire:click="$set('search', '')"
+                                aria-label="Bersihkan pencarian"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-mute hover:bg-hairline hover:text-ink cursor-pointer">
+                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    @endif
                 </div>
 
-                {{-- Filter Mode --}}
-                <div class="flex items-center">
+                {{-- Filter Mode & Status --}}
+                <div class="flex flex-wrap items-center gap-2">
                     <x-admin.segment
                         wire:model.live="modeFilter"
                         :selected="$modeFilter"
@@ -122,10 +174,7 @@
                             'offline' => 'Offline',
                         ]"
                     />
-                </div>
 
-                {{-- Filter Status --}}
-                <div class="flex items-center">
                     <x-admin.segment
                         wire:model.live="statusFilter"
                         :selected="$statusFilter"
@@ -137,76 +186,81 @@
                             'ditolak' => 'Ditolak',
                         ]"
                     />
+
+                    @if($search !== '' || $modeFilter !== '' || $statusFilter !== '')
+                        <button type="button"
+                                wire:click="$set('search', ''); $set('modeFilter', ''); $set('statusFilter', '')"
+                                class="h-8 px-2.5 rounded-[8px] text-xs font-medium text-mute hover:bg-surface-2 hover:text-ink transition-colors cursor-pointer">
+                            Reset
+                        </button>
+                    @endif
                 </div>
             </x-admin.toolbar>
         </x-slot:toolbar>
 
         {{-- Head Tabel Desktop --}}
         <x-slot:head>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Nama</th>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">No. HP</th>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Mode</th>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Status</th>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Kolektor</th>
-            <th class="px-3.5 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute text-right">Aksi</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Nasabah</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">No. HP</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Mode</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Status</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute">Kolektor</th>
+            <th class="px-4 py-2.5 font-medium text-xs uppercase tracking-[0.04em] text-mute text-right">Aksi</th>
         </x-slot:head>
 
         {{-- Body Tabel Desktop --}}
         <x-slot:body>
             @forelse($nasabah as $item)
                 @php
-                    $isOffline = $item->user?->isOffline() || $item->user?->mode_akses === 'offline';
-                    $isLocked = $item->user?->isLocked() || ($item->user?->login_terkunci_hingga && $item->user->login_terkunci_hingga->isFuture());
-
-                    if ($isLocked) {
-                        $statusKey = 'terkunci';
-                        $statusDomain = 'akun';
-                        $statusTeks = 'Terkunci';
-                    } elseif ($item->status_pendaftaran === 'pending_verifikasi') {
-                        $statusKey = 'pending_verifikasi';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Pending';
-                    } elseif ($item->status_pendaftaran === 'ditolak') {
-                        $statusKey = 'ditolak';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Ditolak';
-                    } else {
-                        $statusKey = 'aktif';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Aktif';
-                    }
+                    $meta = $resolveStatusNasabah($item);
+                    $isOffline = $meta['isOffline'];
+                    $statusKey = $meta['statusKey'];
+                    $statusDomain = $meta['statusDomain'];
+                    $statusTeks = $meta['statusTeks'];
 
                     $namaKolektor = $item->penugasanKolektor?->kolektor?->name
                         ?? ($item->didaftarkanOleh?->isKolektor() ? $item->didaftarkanOleh->name : '-');
+                    $inisial = mb_strtoupper(mb_substr(trim($item->nama ?: 'N'), 0, 1));
                 @endphp
-                <tr class="transition-colors hover:bg-surface-2 border-t border-hairline">
-                    <td class="px-3.5 py-3">
-                        <div class="text-sm font-medium text-ink">{{ $item->nama }}</div>
-                        @if($item->alamat)
-                            <span class="block text-xs text-mute truncate max-w-[220px]">{{ $item->alamat }}</span>
-                        @endif
+                <tr class="transition-colors hover:bg-surface-2/60 border-t border-hairline">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <span class="hidden lg:inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 border border-hairline text-xs font-semibold text-ink select-none">
+                                {{ $inisial }}
+                            </span>
+                            <div class="min-w-0">
+                                <button type="button"
+                                        wire:click="bukaDetail({{ $item->id }})"
+                                        class="text-left text-sm font-semibold text-ink hover:text-primary transition-colors cursor-pointer">
+                                    {{ $item->nama }}
+                                </button>
+                                @if($item->alamat)
+                                    <span class="block text-xs text-mute truncate max-w-[240px]">{{ $item->alamat }}</span>
+                                @endif
+                            </div>
+                        </div>
                     </td>
-                    <td class="px-3.5 py-3 text-xs text-body tabular-nums">
-                        {{ $item->user?->no_hp ?? '— (offline)' }}
+                    <td class="px-4 py-3 text-xs tabular-nums {{ $item->user?->no_hp ? 'text-body font-medium' : 'text-mute' }}">
+                        {{ $item->user?->no_hp ?? '- (offline)' }}
                     </td>
-                    <td class="px-3.5 py-3">
+                    <td class="px-4 py-3">
                         <x-admin.status-chip domain="mode_akses" :status="$isOffline ? 'offline' : 'digital'" :teks="$isOffline ? 'Offline' : 'Digital'" />
                         @if($isOffline)
                             <span class="sr-only">Mode Offline</span>
                         @endif
                     </td>
-                    <td class="px-3.5 py-3">
+                    <td class="px-4 py-3">
                         <x-admin.status-chip :domain="$statusDomain" :status="$statusKey" :teks="$statusTeks" />
                     </td>
-                    <td class="px-3.5 py-3 text-xs text-body">
+                    <td class="px-4 py-3 text-xs text-body">
                         {{ $namaKolektor }}
                     </td>
-                    <td class="px-3.5 py-3 text-right">
+                    <td class="px-4 py-3 text-right">
                         <x-admin.row-actions>
                             <button
                                 type="button"
                                 wire:click="bukaDetail({{ $item->id }})"
-                                class="min-h-11 h-8 inline-flex items-center justify-center px-3 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:bg-surface-2 cursor-pointer shadow-xs"
+                                class="h-8 inline-flex items-center justify-center px-3 rounded-[8px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:border-hairline-strong hover:bg-surface-2 cursor-pointer"
                                 title="Lihat Detail"
                             >
                                 Detail
@@ -214,7 +268,7 @@
                             <button
                                 type="button"
                                 wire:click="edit({{ $item->id }})"
-                                class="min-h-11 h-8 inline-flex items-center justify-center px-3 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:bg-surface-2 cursor-pointer shadow-xs"
+                                class="h-8 inline-flex items-center justify-center px-3 rounded-[8px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:border-hairline-strong hover:bg-surface-2 cursor-pointer"
                             >
                                 Edit
                             </button>
@@ -281,35 +335,20 @@
         <x-slot:cards>
             @forelse($nasabah as $item)
                 @php
-                    $isOffline = $item->user?->isOffline() || $item->user?->mode_akses === 'offline';
-                    $isLocked = $item->user?->isLocked() || ($item->user?->login_terkunci_hingga && $item->user->login_terkunci_hingga->isFuture());
-
-                    if ($isLocked) {
-                        $statusKey = 'terkunci';
-                        $statusDomain = 'akun';
-                        $statusTeks = 'Terkunci';
-                    } elseif ($item->status_pendaftaran === 'pending_verifikasi') {
-                        $statusKey = 'pending_verifikasi';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Pending';
-                    } elseif ($item->status_pendaftaran === 'ditolak') {
-                        $statusKey = 'ditolak';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Ditolak';
-                    } else {
-                        $statusKey = 'aktif';
-                        $statusDomain = 'pendaftaran';
-                        $statusTeks = 'Aktif';
-                    }
+                    $meta = $resolveStatusNasabah($item);
+                    $isOffline = $meta['isOffline'];
+                    $statusKey = $meta['statusKey'];
+                    $statusDomain = $meta['statusDomain'];
+                    $statusTeks = $meta['statusTeks'];
 
                     $namaKolektor = $item->penugasanKolektor?->kolektor?->name
                         ?? ($item->didaftarkanOleh?->isKolektor() ? $item->didaftarkanOleh->name : '-');
                 @endphp
-                <div class="p-3.5 space-y-2">
-                    <div class="flex items-center justify-between gap-3">
+                <div class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-ink">{{ $item->nama }}</p>
-                            <p class="text-xs text-mute">{{ $item->user?->no_hp ?? '— (offline)' }}</p>
+                            <p class="text-sm font-semibold text-ink">{{ $item->nama }}</p>
+                            <p class="text-xs text-mute tabular-nums mt-0.5">{{ $item->user?->no_hp ?? '- (offline)' }}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <x-admin.status-chip domain="mode_akses" :status="$isOffline ? 'offline' : 'digital'" :teks="$isOffline ? 'Offline' : 'Digital'" />
@@ -325,12 +364,12 @@
                         <span class="text-mute truncate max-w-[180px]">{{ $item->alamat }}</span>
                     </div>
 
-                    <div class="pt-2 border-t border-hairline/60 flex items-center justify-end">
+                    <div class="pt-2.5 border-t border-hairline/70 flex items-center justify-end">
                         <x-admin.row-actions>
                             <button
                                 type="button"
                                 wire:click="bukaDetail({{ $item->id }})"
-                                class="min-h-11 h-8 inline-flex items-center justify-center px-3 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:bg-surface-2 cursor-pointer shadow-xs"
+                                class="min-h-11 inline-flex items-center justify-center px-3.5 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:border-hairline-strong hover:bg-surface-2 cursor-pointer"
                                 title="Lihat Detail"
                             >
                                 Detail
@@ -338,7 +377,7 @@
                             <button
                                 type="button"
                                 wire:click="edit({{ $item->id }})"
-                                class="min-h-11 h-8 inline-flex items-center justify-center px-3 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:bg-surface-2 cursor-pointer shadow-xs"
+                                class="min-h-11 inline-flex items-center justify-center px-3.5 rounded-[10px] border border-hairline bg-surface text-xs font-medium text-ink transition hover:border-hairline-strong hover:bg-surface-2 cursor-pointer"
                             >
                                 Edit
                             </button>
@@ -439,7 +478,7 @@
         @php $profilKonversi = $nasabah->getCollection()->firstWhere('id', $konversiProfilId); @endphp
         <x-admin.dialog
             title="Ubah Mode Akses?"
-            :message="($profilKonversi?->nama ?? '') . ' — saat ini mode ' . ($profilKonversi?->user?->isOffline() ? 'offline (tanpa aplikasi)' : 'digital (memakai aplikasi)')"
+            :message="($profilKonversi?->nama ?? '') . ', saat ini mode ' . ($profilKonversi?->user?->isOffline() ? 'offline (tanpa aplikasi)' : 'digital (memakai aplikasi)')"
             :confirm-text="$profilKonversi?->user?->isOffline() ? 'Aktifkan Digital' : 'Aktifkan Offline'"
             cancel-text="Batal"
             confirm-action="konversiMode"
@@ -455,7 +494,7 @@
                         class="h-[38px] w-full rounded-[10px] border border-hairline bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                     />
                     @error('konversiNoHp') <p class="text-xs text-danger">{{ $message }}</p> @enderror
-                    <p class="text-[11px] text-mute leading-relaxed">Nasabah kembali memakai aplikasi: PIN awal dikirim dan nasabah wajib mengganti PIN saat login.</p>
+                    <p class="text-xs text-mute leading-relaxed">Nasabah kembali memakai aplikasi: PIN awal dikirim dan nasabah wajib mengganti PIN saat login.</p>
                 </div>
             @else
                 <p class="text-xs text-mute leading-relaxed">Seluruh sesi login nasabah akan dihapus dan notifikasi dimatikan &mdash; nasabah dicatat kembali lewat buku fisik.</p>
@@ -463,47 +502,41 @@
         </x-admin.dialog>
     @endif
 
-    {{-- Drawer Slide-over Detail Nasabah Sesuai Desain UI/UX Prototipe --}}
+    {{-- Drawer Slide-over Detail Nasabah --}}
     @if($detailData)
         @php
             $dp = $detailData['profil'];
-            $isOfflineDetail = $dp->user?->isOffline() || $dp->user?->mode_akses === 'offline';
-            $isLockedDetail = $dp->user?->isLocked() || ($dp->user?->login_terkunci_hingga && $dp->user->login_terkunci_hingga->isFuture());
-
-            if ($isLockedDetail) {
-                $statusKeyDetail = 'terkunci';
-                $statusDomainDetail = 'akun';
-                $statusTeksDetail = 'Terkunci';
-            } elseif ($dp->status_pendaftaran === 'pending_verifikasi') {
-                $statusKeyDetail = 'pending_verifikasi';
-                $statusDomainDetail = 'pendaftaran';
-                $statusTeksDetail = 'Pending';
-            } elseif ($dp->status_pendaftaran === 'ditolak') {
-                $statusKeyDetail = 'ditolak';
-                $statusDomainDetail = 'pendaftaran';
-                $statusTeksDetail = 'Ditolak';
-            } else {
-                $statusKeyDetail = 'aktif';
-                $statusDomainDetail = 'pendaftaran';
-                $statusTeksDetail = 'Aktif';
-            }
+            $metaDetail = $resolveStatusNasabah($dp);
+            $isOfflineDetail = $metaDetail['isOffline'];
+            $statusKeyDetail = $metaDetail['statusKey'];
+            $statusDomainDetail = $metaDetail['statusDomain'];
+            $statusTeksDetail = $metaDetail['statusTeks'];
         @endphp
 
         {{-- Backdrop Scrim --}}
         <div class="fixed inset-0 bg-black/40 z-40 transition-opacity" wire:click="tutupDetail"></div>
 
         {{-- Drawer Slide-over Panel --}}
-        <aside class="fixed inset-y-0 right-0 z-50 w-full max-w-[560px] bg-surface border-l border-hairline shadow-2xl flex flex-col transition-transform">
+        <aside class="fixed inset-y-0 right-0 z-50 w-full max-w-[540px] bg-surface border-l border-hairline shadow-lg flex flex-col">
             {{-- Header Drawer --}}
-            <div class="flex items-center justify-between px-5 py-4 border-b border-hairline">
-                <h3 class="text-base font-semibold text-ink">Detail Nasabah</h3>
+            <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-hairline bg-surface shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base font-semibold text-ink truncate">{{ $dp->nama }}</h3>
+                        <x-admin.status-chip :domain="$statusDomainDetail" :status="$statusKeyDetail" :teks="$statusTeksDetail" />
+                        <x-admin.status-chip domain="mode_akses" :status="$isOfflineDetail ? 'offline' : 'digital'" :teks="$isOfflineDetail ? 'Offline' : 'Digital'" />
+                    </div>
+                    <p class="text-xs text-mute mt-0.5 tabular-nums">
+                        Detail Nasabah &middot; {{ $dp->user?->no_hp ?? 'Tanpa nomor HP' }}
+                    </p>
+                </div>
                 <button
                     type="button"
                     wire:click="tutupDetail"
-                    class="flex size-8 items-center justify-center rounded-[8px] border border-hairline text-mute hover:text-ink hover:bg-surface-2 transition cursor-pointer"
+                    class="flex size-8 items-center justify-center rounded-[8px] border border-hairline text-mute hover:text-ink hover:bg-surface-2 transition cursor-pointer shrink-0"
                     aria-label="Tutup"
                 >
-                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
@@ -512,107 +545,94 @@
             {{-- Isi Drawer --}}
             <div class="p-5 overflow-y-auto flex-1 space-y-5 text-sm">
                 {{-- 1. Profil --}}
-                <div class="space-y-1">
-                    <h4 class="text-xs uppercase tracking-[0.05em] text-mute font-medium mb-1">Profil</h4>
-                    <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
+                <div class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-1">
+                    <h4 class="text-xs font-semibold text-ink mb-2">Informasi Profil</h4>
+                    <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
                         <span class="text-mute">No. HP</span>
                         <b class="font-medium text-ink tabular-nums">{{ $dp->user?->no_hp ?? '-' }}</b>
                     </div>
-                    <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
-                        <span class="text-mute">Alamat</span>
+                    <div class="flex items-start justify-between gap-4 py-1.5 border-b border-hairline text-xs sm:text-sm">
+                        <span class="text-mute shrink-0">Alamat</span>
                         <b class="font-medium text-ink text-right">{{ $dp->alamat ?? '-' }}</b>
                     </div>
-                    <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
+                    <div class="flex items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
                         <span class="text-mute">Kolektor</span>
                         <b class="font-medium text-ink">{{ $detailData['kolektor'] }}</b>
-                    </div>
-                    <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
-                        <span class="text-mute">Mode</span>
-                        <x-admin.status-chip domain="mode_akses" :status="$isOfflineDetail ? 'offline' : 'digital'" :teks="$isOfflineDetail ? 'Offline' : 'Digital'" />
-                    </div>
-                    <div class="flex items-center justify-between gap-3 py-2 border-b-0 text-sm">
-                        <span class="text-mute">Status</span>
-                        <x-admin.status-chip :domain="$statusDomainDetail" :status="$statusKeyDetail" :teks="$statusTeksDetail" />
                     </div>
                 </div>
 
                 {{-- 2. Saldo per Produk --}}
-                <div class="space-y-1">
-                    <h4 class="text-xs uppercase tracking-[0.05em] text-mute font-medium mb-1">Saldo per Produk</h4>
+                <div class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-1.5">
+                    <h4 class="text-xs font-semibold text-ink mb-1">Saldo per Produk</h4>
                     @forelse($detailData['saldoProduk'] as $sp)
-                        <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
                             <span class="text-mute">{{ $sp->produk->nama ?? 'Produk' }}</span>
                             <b class="font-medium text-ink tabular-nums">Rp {{ number_format($sp->saldo, 0, ',', '.') }}</b>
                         </div>
                     @empty
-                        <div class="py-2 text-xs text-mute border-b border-dashed border-hairline">Belum ada saldo produk.</div>
+                        <div class="py-1.5 text-xs text-mute">Belum ada saldo produk.</div>
                     @endforelse
-                    <div class="flex items-center justify-between gap-3 py-2 border-b-0 text-sm">
-                        <span class="text-mute font-medium">Total</span>
+                    <div class="flex items-center justify-between gap-3 rounded-[8px] bg-surface-2 px-3 py-2 text-sm mt-1">
+                        <span class="font-medium text-ink">Total Saldo</span>
                         <b class="font-semibold text-ink tabular-nums">Rp {{ number_format($detailData['totalSaldo'], 0, ',', '.') }}</b>
                     </div>
                 </div>
 
                 {{-- 3. Kepesertaan Paket --}}
-                <div class="space-y-1">
-                    <h4 class="text-xs uppercase tracking-[0.05em] text-mute font-medium mb-1">Kepesertaan Paket</h4>
+                <div class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-1.5">
+                    <h4 class="text-xs font-semibold text-ink mb-1">Kepesertaan Paket</h4>
                     @forelse($detailData['kepesertaan'] as $kp)
-                        <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
-                            <span class="text-mute">{{ $kp->produk->nama ?? 'Paket' }}</span>
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
+                            <span class="font-medium text-ink">{{ $kp->produk->nama ?? 'Paket' }}</span>
                             <x-admin.status-chip domain="produk" status="aktif" teks="Aktif" />
                         </div>
-                        <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
-                            <span class="text-mute">Komitmen</span>
-                            <b class="font-medium text-ink text-right text-xs">
-                                Disetujui via kolektor, {{ $kp->tanggal_mulai_ikut ? $kp->tanggal_mulai_ikut->format('d M Y') : '12 Jan 2026' }}
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs">
+                            <span class="text-mute">Mulai ikut</span>
+                            <b class="font-medium text-ink text-right tabular-nums">
+                                {{ $kp->tanggal_mulai_ikut ? $kp->tanggal_mulai_ikut->format('d M Y') : '-' }}
                             </b>
                         </div>
-                        <div class="flex items-center justify-between gap-3 py-2 border-b-0 text-sm">
-                            <span class="text-mute">Kolektor</span>
-                            <b class="font-medium text-ink">{{ $detailData['kolektor'] }}</b>
-                        </div>
                         @if($kp->status_serah_terima === 'sudah_diterima' && $kp->bukti_foto_url)
-                            <div class="flex items-center justify-between gap-3 py-2 border-t border-dashed border-hairline text-sm">
+                            <div class="flex items-center justify-between gap-3 pt-1 text-xs">
                                 <span class="text-mute">Bukti Serah Terima</span>
-                                <a href="{{ route('serah-terima.bukti', $kp) }}" target="_blank" class="text-xs font-semibold text-primary hover:underline">
+                                <a href="{{ route('serah-terima.bukti', $kp) }}" target="_blank" class="font-semibold text-primary hover:underline">
                                     Lihat Foto Bukti
                                 </a>
                             </div>
                         @endif
                     @empty
-                        <div class="flex items-center justify-between gap-3 py-2 border-b border-dashed border-hairline text-sm">
-                            <span class="text-mute">Paket Tabungan</span>
-                            <span class="text-xs text-mute">Belum ada paket aktif</span>
-                        </div>
+                        <p class="text-xs text-mute py-1">Belum ada paket tabungan aktif.</p>
                     @endforelse
                 </div>
 
                 {{-- 4. Perkembangan Saldo --}}
-                <div class="space-y-2">
-                    <h4 class="text-xs uppercase tracking-[0.05em] text-mute font-medium">Perkembangan Saldo</h4>
-                    <div class="inline-flex gap-1 rounded-[10px] border border-hairline bg-surface-2 p-[3px]">
-                        @foreach(['30 Hari', '90 Hari', 'Tahun Ini'] as $perOpt)
-                            <button
-                                type="button"
-                                wire:click="setPeriodeDetail('{{ $perOpt }}')"
-                                @class([
-                                    'h-7 rounded-[7px] px-3 text-xs font-medium transition cursor-pointer select-none',
-                                    'bg-surface font-semibold text-ink shadow-xs' => $periodeDetail === $perOpt,
-                                    'text-mute hover:text-ink' => $periodeDetail !== $perOpt,
-                                ])
-                            >
-                                {{ $perOpt }}
-                            </button>
-                        @endforeach
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-semibold text-ink">Perkembangan Saldo</h4>
+                        <div class="inline-flex gap-1 rounded-[10px] border border-hairline bg-surface-2 p-[3px]">
+                            @foreach(['30 Hari', '90 Hari', 'Tahun Ini'] as $perOpt)
+                                <button
+                                    type="button"
+                                    wire:click="setPeriodeDetail('{{ $perOpt }}')"
+                                    @class([
+                                        'h-7 rounded-[7px] px-2.5 text-xs font-medium transition cursor-pointer select-none',
+                                        'bg-surface font-semibold text-ink' => $periodeDetail === $perOpt,
+                                        'text-mute hover:text-ink' => $periodeDetail !== $perOpt,
+                                    ])
+                                >
+                                    {{ $perOpt }}
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
 
-                    <div class="bars flex items-end gap-[5px] h-[110px] pt-2 overflow-hidden rounded-[10px] bg-surface-2/60 p-2 border border-hairline/60" role="img" aria-label="Grafik perkembangan saldo {{ $periodeDetail }}">
+                    <div class="bars flex items-end gap-[5px] h-[110px] pt-2 overflow-hidden rounded-[10px] bg-surface-2/60 p-2.5 border border-hairline" role="img" aria-label="Grafik perkembangan saldo {{ $periodeDetail }}">
                         @foreach($detailData['bars'] as $i => $bar)
                             @php
                                 $isLast = $i === count($detailData['bars']) - 1;
                             @endphp
                             <div
-                                class="flex-1 rounded-t-[5px] rounded-b-[2px] transition-all duration-300 {{ $isLast ? 'bg-primary' : 'bg-primary/30' }}"
+                                class="flex-1 rounded-t-[4px] transition-all duration-300 {{ $isLast ? 'bg-primary' : 'bg-primary/30' }}"
                                 style="height: {{ $bar['pct'] }}%; min-height: 4px;"
                                 title="Rp {{ number_format($bar['val'], 0, ',', '.') }}"
                             ></div>
@@ -622,7 +642,7 @@
 
                 {{-- 5. Riwayat Transaksi --}}
                 <div class="space-y-2">
-                    <h4 class="text-xs uppercase tracking-[0.05em] text-mute font-medium">Riwayat Transaksi</h4>
+                    <h4 class="text-xs font-semibold text-ink">Riwayat Transaksi</h4>
                     @if($detailData['riwayat']->isNotEmpty())
                         <div class="rounded-[10px] border border-hairline overflow-hidden">
                             <table class="w-full text-left text-xs border-collapse">
@@ -636,8 +656,8 @@
                                 </thead>
                                 <tbody class="divide-y divide-hairline">
                                     @foreach($detailData['riwayat'] as $trx)
-                                        <tr class="hover:bg-surface-2 transition">
-                                            <td class="px-3 py-2 text-mute">{{ $trx['tanggal'] }}</td>
+                                        <tr class="hover:bg-surface-2/60 transition">
+                                            <td class="px-3 py-2 text-mute tabular-nums">{{ $trx['tanggal'] }}</td>
                                             <td class="px-3 py-2 font-medium text-ink">{{ $trx['tipe'] }}</td>
                                             <td class="px-3 py-2 text-right tabular-nums font-medium text-ink">Rp {{ number_format($trx['nominal'], 0, ',', '.') }}</td>
                                             <td class="px-3 py-2 text-right">
@@ -649,27 +669,27 @@
                             </table>
                         </div>
                     @else
-                        <p class="text-xs text-mute py-2">Belum ada riwayat transaksi.</p>
+                        <p class="text-xs text-mute py-1">Belum ada riwayat transaksi.</p>
                     @endif
                 </div>
+            </div>
 
-                {{-- Tombol Aksi Bawah --}}
-                <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-hairline">
-                    <button
-                        type="button"
-                        wire:click="bukaDaftarPaket({{ $dp->user_id }})"
-                        class="min-h-11 h-[38px] inline-flex items-center justify-center rounded-[10px] bg-primary px-4 text-xs font-semibold text-white transition hover:bg-primary-hover active:scale-95 cursor-pointer shadow-xs"
-                    >
-                        Daftarkan ke Paket
-                    </button>
-                    <button
-                        type="button"
-                        wire:click="confirmResetPin({{ $dp->user_id }})"
-                        class="min-h-11 h-[38px] inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-4 text-xs font-medium text-ink transition hover:bg-surface-2 cursor-pointer shadow-xs"
-                    >
-                        Reset PIN
-                    </button>
-                </div>
+            {{-- Footer Aksi Drawer --}}
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-hairline bg-surface shrink-0">
+                <button
+                    type="button"
+                    wire:click="confirmResetPin({{ $dp->user_id }})"
+                    class="h-[38px] inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-4 text-xs font-medium text-ink transition hover:border-hairline-strong hover:bg-surface-2 cursor-pointer"
+                >
+                    Reset PIN
+                </button>
+                <button
+                    type="button"
+                    wire:click="bukaDaftarPaket({{ $dp->user_id }})"
+                    class="btn-primary text-xs font-semibold cursor-pointer"
+                >
+                    Daftarkan ke Paket
+                </button>
             </div>
         </aside>
     @endif
@@ -720,7 +740,7 @@
                         class="w-full rounded-[10px] border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                         placeholder="Contoh: Disepakati nasabah setor harian setiap sore di toko/lokasi kerja."
                     ></textarea>
-                    <p class="mt-0.5 text-[11px] text-mute">Catatan ini akan disimpan sebagai bukti komitmen kepesertaan nasabah.</p>
+                    <p class="mt-0.5 text-xs text-mute">Catatan ini akan disimpan sebagai bukti komitmen kepesertaan nasabah.</p>
                     @error('catatanDaftar') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
                 </div>
 

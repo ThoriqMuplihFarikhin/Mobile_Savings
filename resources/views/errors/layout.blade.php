@@ -24,11 +24,12 @@
     <div class="flex min-h-[90vh] flex-col items-center justify-center p-4 sm:p-6">
         <div class="w-full max-w-md text-center">
             {{-- Brand Header --}}
-            <div class="mb-6 flex items-center justify-center gap-2">
-                <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-base font-bold text-white shadow-xs">
-                    KD
+            <div class="mb-6 flex items-center justify-center gap-2.5">
+                <x-app-logo-icon class="size-9 shrink-0" />
+                <div class="flex flex-col text-left">
+                    <span class="text-base font-bold tracking-tight leading-tight"><span class="text-ink dark:text-white">Kawal</span><span class="text-emerald-600 dark:text-emerald-400">Duit</span></span>
+                    <span class="text-[10px] font-semibold tracking-widest text-mute uppercase">Tabungan Digital</span>
                 </div>
-                <span class="text-base font-bold text-ink dark:text-white">{{ config('app.name', 'KawalDuit') }}</span>
             </div>
 
             {{-- Error Card --}}
@@ -48,7 +49,7 @@
                 @endif
 
                 {{-- Heading --}}
-                <h1 class="text-lg font-bold text-ink dark:text-white">
+                <h1 class="text-lg font-semibold text-ink dark:text-white">
                     @yield('heading')
                 </h1>
 

@@ -1,16 +1,8 @@
 <div class="space-y-5">
     {{-- Header Top-Level Tab (konsisten dengan Nasabah Binaan Kolektor) --}}
-    <div class="flex items-start justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">Paket Tabungan</h1>
-            <p class="mt-0.5 text-xs text-mute">Pantau perkembangan kepesertaan paket tabungan Anda.</p>
-        </div>
-        <a href="{{ route('nasabah.paket.pilih') }}" wire:navigate
-           class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95"
-           data-test="tombol-ikut-paket-header">
-            <flux:icon.plus class="size-3.5" aria-hidden="true" />
-            <span>+ Ikuti</span>
-        </a>
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-ink">Paket Tabungan</h1>
+        <p class="mt-0.5 text-xs text-mute">Pantau perkembangan kepesertaan paket tabungan Anda.</p>
     </div>
 
     {{-- Pesan sistem --}}
@@ -258,24 +250,13 @@
                     <x-ui.ilustrasi nama="tunas" :ukuran="96" />
                 </span>
                 <p class="mt-4 text-base font-semibold text-ink">Anda belum terdaftar dalam paket apa pun.</p>
-                <p class="mt-1 text-xs text-mute">Pilih paket tabungan untuk mulai menabung.</p>
-                <a href="{{ route('nasabah.paket.pilih') }}" wire:navigate
-                   class="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-on-primary transition hover:bg-primary-hover active:scale-95"
-                   data-test="tombol-ikut-paket">
-                    <flux:icon.plus class="size-4" />
-                    <span>Pilih Paket Sekarang</span>
-                </a>
+                <p class="mt-1 text-xs text-mute">Pendaftaran paket dilakukan oleh admin atau kolektor. Hubungi petugas untuk didaftarkan.</p>
             </div>
         @endforelse
 
-        {{-- Tombol ikuti paket baru di bagian bawah bila ada paket yang sudah diikuti --}}
         @if($kepesertaan->isNotEmpty())
-            <div class="pt-1">
-                <a href="{{ route('nasabah.paket.pilih') }}" wire:navigate
-                   class="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-white text-sm font-semibold text-primary transition hover:bg-primary-soft active:scale-[0.98] dark:bg-surface">
-                    <flux:icon.plus class="size-4" />
-                    <span>Ikuti paket baru</span>
-                </a>
+            <div class="rounded-2xl border border-hairline bg-surface-inset p-3.5 text-xs text-mute dark:bg-surface">
+                Pendaftaran paket baru dilakukan oleh admin atau kolektor.
             </div>
         @endif
     </div>

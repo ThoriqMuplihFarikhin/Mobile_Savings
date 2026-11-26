@@ -53,9 +53,6 @@ function p71IsiAntrean(User $kolektor, User $nasabah): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah P71',
         'alamat' => 'Jl. P71 No. 1',
-        'tanggal_lahir' => '1990-01-01',
-        'jenis_kelamin' => 'perempuan',
-        'pekerjaan' => 'Wiraswasta',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'pending_verifikasi',
     ]);

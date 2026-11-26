@@ -34,8 +34,6 @@ it('pendaftaran dengan format nomor lain pada nomor yang sama gagal unique', fun
             'nama' => 'Budi Santoso',
             'noHp' => '+6281234567890',
             'alamat' => 'Jalan Contoh No. 1',
-            'tanggalLahir' => '1990-01-01',
-            'jenisKelamin' => 'laki-laki',
         ])
         ->call('submit')
         ->assertHasErrors(['noHp' => 'unique']);
@@ -51,8 +49,6 @@ it('menolak nomor yang tetap tidak valid setelah normalisasi', function () {
             'nama' => 'Budi Santoso',
             'noHp' => '0211234567',
             'alamat' => 'Jalan Contoh No. 1',
-            'tanggalLahir' => '1990-01-01',
-            'jenisKelamin' => 'laki-laki',
         ])
         ->call('submit')
         ->assertHasErrors(['noHp' => 'regex']);

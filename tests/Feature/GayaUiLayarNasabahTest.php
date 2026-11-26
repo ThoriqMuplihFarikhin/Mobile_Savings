@@ -4,7 +4,6 @@ use App\Livewire\Nasabah\AjukanPenarikan;
 use App\Livewire\Nasabah\Komplain;
 use App\Livewire\Nasabah\Notifikasi;
 use App\Livewire\Nasabah\Pengaturan;
-use App\Livewire\Nasabah\PilihPaket;
 use App\Livewire\Nasabah\ProgresPaket;
 use App\Livewire\Nasabah\RiwayatPenarikan;
 use App\Livewire\Nasabah\RiwayatTabungan;
@@ -54,7 +53,6 @@ function seedGayaUiLayarNasabah(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Gaya Ui',
         'alamat' => 'Jl. Gaya No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -195,31 +193,6 @@ it('layar progres paket memakai token desain', function () {
         // §7: pita header paket tile-teal-bg + cincin progres132px dan lencana.
         ->toContain('bg-tile-teal-bg', false)
         ->toContain('data-test="progress-ring"', false);
-});
-
-it('layar ikuti paket memakai token desain dan komponen rupiah', function () {
-    $nasabah = seedGayaUiLayarNasabah()['nasabah'];
-
-    ProdukTabungan::create([
-        'nama' => 'Paket Masih Bisa Diikuti',
-        'tipe' => 'paket',
-        'persen_komisi' => 0,
-        'harga_per_hari' => 10000,
-        'periode_mulai' => now()->toDateString(),
-        'periode_selesai' => now()->addDays(29)->toDateString(),
-        'tanggal_boleh_cair' => now()->addDays(30)->toDateString(),
-        'isi_paket' => [
-            ['nama' => 'Minyak', 'jumlah' => '2 liter'],
-        ],
-        'status' => 'aktif',
-    ]);
-
-    $html = Livewire::actingAs($nasabah)->test(PilihPaket::class)->html();
-
-    expect(terlarangPada($html))->toBe([]);
-    expect($html)
-        ->toContain('data-test="rupiah"', false)
-        ->toContain('data-test="tile"', false);
 });
 
 it('layar notifikasi memakai token desain', function () {

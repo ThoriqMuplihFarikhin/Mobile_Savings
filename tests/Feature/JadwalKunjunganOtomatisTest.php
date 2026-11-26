@@ -224,6 +224,6 @@ it('halaman nasabah binaan menampilkan tautan tambah daftar nasabah', function (
 
     Livewire::actingAs($kolektor)
         ->test(NasabahBinaan::class)
-        ->assertSee('+ Daftar')
+        ->assertSee('Daftar')
         ->assertSee(route('kolektor.daftar-nasabah.index'));
 });

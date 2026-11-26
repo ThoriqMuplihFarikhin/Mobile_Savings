@@ -17,7 +17,6 @@ it('calculates total kas that should be held by kolektor', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -70,7 +69,6 @@ it('allows admin to reconcile with matching amount', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -126,7 +124,6 @@ it('requires keterangan when there is a selisih', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -172,7 +169,6 @@ it('records reconciliation with surplus and keterangan', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

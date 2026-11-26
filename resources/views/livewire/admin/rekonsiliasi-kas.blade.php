@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-5">
     {{-- Header Halaman --}}
     <x-admin.page-header
         breadcrumb="Keuangan"
@@ -6,81 +6,119 @@
         subtitle="Proses pengajuan setoran dari kolektor dan cocokkan kas fisik."
     >
         <x-slot:actions>
-            <button type="button" wire:click="openInputManual"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-white dark:bg-zinc-800 px-4 text-sm font-semibold text-zinc-800 dark:text-zinc-100 shadow-sm hover:shadow-md hover:bg-zinc-50 dark:hover:bg-zinc-700/80 transition-all cursor-pointer active:scale-[0.98]">
-                <div class="flex size-5 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                </div>
+            <a
+                href="{{ route('admin.kas-kolektor.index') }}"
+                wire:navigate
+                class="min-h-11 md:min-h-0 h-[38px] inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-3.5 text-xs font-semibold text-ink hover:border-hairline-strong hover:bg-surface-2 transition-colors"
+            >
+                Kas Kolektor
+            </a>
+            <a
+                href="{{ route('admin.tinjauan-penarikan-offline') }}"
+                wire:navigate
+                class="min-h-11 md:min-h-0 h-[38px] inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-3.5 text-xs font-semibold text-ink hover:border-hairline-strong hover:bg-surface-2 transition-colors"
+            >
+                Tinjauan Offline
+            </a>
+            <button
+                type="button"
+                wire:click="openInputManual"
+                class="min-h-11 md:min-h-0 h-[38px] inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-accent px-4 text-xs font-semibold text-accent-foreground hover:opacity-90 active:scale-[0.98] transition cursor-pointer"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
                 <span>Input Manual Setoran Kas</span>
             </button>
         </x-slot:actions>
     </x-admin.page-header>
 
-    {{-- Feedback Alerts --}}
+    {{-- Banner Notifikasi Flash --}}
     @if (session('success'))
-        <div class="flex items-center gap-3 rounded-2xl bg-primary-soft px-5 py-3.5 text-sm text-on-primary-soft shadow-sm">
-            <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-            </div>
-            <span class="font-medium">{{ session('success') }}</span>
+        <div class="flex items-center gap-2.5 rounded-[10px] border border-primary/20 bg-primary-soft px-4 py-3 text-xs font-medium text-on-primary-soft" data-test="flash-sukses">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
     @if (session('error'))
-        <div class="flex items-center gap-3 rounded-2xl bg-danger-soft px-5 py-3.5 text-sm text-danger shadow-sm">
-            <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-danger text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            </div>
-            <span class="font-medium">{{ session('error') }}</span>
+        <div class="flex items-center gap-2.5 rounded-[10px] border border-danger/20 bg-danger-soft px-4 py-3 text-xs font-medium text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text" data-test="flash-error">
+            <svg class="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>{{ session('error') }}</span>
         </div>
     @endif
 
-    {{-- Card: Menunggu Pemrosesan (Clean & Borderless) --}}
-    <div class="rounded-2xl bg-white dark:bg-surface p-6 shadow-sm shadow-zinc-950/5 transition-all">
-        <div class="flex items-center justify-between pb-4">
-            <div class="flex items-center gap-2.5">
-                <span class="flex size-2 rounded-full bg-warning-deep"></span>
-                <h2 class="text-base font-bold text-zinc-900 dark:text-white tracking-tight">Menunggu pemrosesan</h2>
+    @php
+        $mapStatus = [
+            'pending' => 'Menunggu',
+            'cocok' => 'Cocok',
+            'lebih' => 'Lebih',
+            'kurang' => 'Kurang',
+            'dibatalkan' => 'Ditolak',
+        ];
+    @endphp
+
+    {{-- Antrean Menunggu Pemrosesan --}}
+    <section class="overflow-hidden rounded-[14px] border border-hairline bg-surface transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3.5 bg-surface">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">Menunggu pemrosesan</h2>
+                <p class="text-xs text-mute mt-0.5">Pengajuan setor kantor dari kolektor yang menunggu pencocokan kas fisik.</p>
             </div>
-            @if($pendingSubmissions->count() > 0)
-                <span class="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-deep">
-                    {{ $pendingSubmissions->count() }} antrean
-                </span>
+            @if ($pendingSubmissions->count() > 0)
+                <div class="flex items-center gap-2">
+                    <span class="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning-deep tabular-nums">
+                        {{ $pendingSubmissions->count() }} antrean
+                    </span>
+                    <span class="text-xs font-semibold text-ink tabular-nums">
+                        Rp {{ number_format((float) $pendingSubmissions->sum('total_seharusnya'), 0, ',', '.') }}
+                    </span>
+                </div>
             @endif
         </div>
 
-        @if($pendingSubmissions->count() > 0)
-            <div class="space-y-3 mt-1">
-                @foreach($pendingSubmissions as $item)
-                    <div data-test="baris-pengajuan" class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-zinc-50/80 dark:bg-zinc-800/50 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80 transition-all duration-150">
+        @if ($pendingSubmissions->count() > 0)
+            <div class="divide-y divide-hairline">
+                @foreach ($pendingSubmissions as $item)
+                    <div data-test="baris-pengajuan" class="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 hover:bg-surface-2/40 transition-colors">
                         <div class="min-w-[200px] flex-1 flex items-center gap-3">
-                            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-xs uppercase">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-surface-2 text-ink font-semibold text-xs uppercase">
                                 {{ Str::substr($item->kolektor->name ?? 'K', 0, 2) }}
                             </div>
-                            <div>
-                                <p class="text-sm font-bold text-zinc-900 dark:text-white">{{ $item->kolektor->name ?? '-' }}</p>
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                                    {{ $item->tanggal_setor->isToday() ? 'Hari ini' : ($item->tanggal_setor->isYesterday() ? 'Kemarin' : $item->tanggal_setor->translatedFormat('d M')) }}
-                                    @if($item->keterangan_selisih)
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-ink truncate">{{ $item->kolektor->name ?? '-' }}</p>
+                                <p class="text-xs text-mute mt-0.5">
+                                    {{ $item->tanggal_setor->isToday() ? 'Hari ini' : ($item->tanggal_setor->isYesterday() ? 'Kemarin' : $item->tanggal_setor->translatedFormat('d M Y')) }}
+                                    @if ($item->keterangan_selisih)
                                         &middot; {{ $item->keterangan_selisih }}
                                     @endif
                                 </p>
                             </div>
                         </div>
 
-                        <div class="text-right sm:px-4">
-                            <span class="block text-[11px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Total seharusnya</span>
-                            <b class="text-base font-bold tabular-nums text-zinc-900 dark:text-white">Rp {{ number_format($item->total_seharusnya, 0, ',', '.') }}</b>
+                        <div class="text-left sm:text-right sm:px-3">
+                            <span class="block text-xs text-mute">Total seharusnya</span>
+                            <b class="text-sm font-semibold tabular-nums text-ink">
+                                Rp {{ number_format((float) $item->total_seharusnya, 0, ',', '.') }}
+                            </b>
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            <button type="button" wire:click="startProcess({{ $item->id }})"
-                                class="inline-flex h-9 items-center justify-center rounded-xl bg-primary hover:bg-primary/90 px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-all cursor-pointer active:scale-[0.97]">
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                wire:click="startProcess({{ $item->id }})"
+                                class="min-h-11 md:min-h-0 h-8 inline-flex items-center justify-center rounded-[8px] bg-accent px-3.5 text-xs font-semibold text-accent-foreground hover:opacity-90 active:scale-[0.98] transition cursor-pointer"
+                            >
                                 Proses
                             </button>
-                            <button type="button" wire:click="startReject({{ $item->id }})"
-                                class="inline-flex h-9 items-center justify-center rounded-xl bg-danger-soft hover:bg-danger/20 px-3.5 text-xs font-semibold text-danger transition-all cursor-pointer active:scale-[0.97]">
+                            <button
+                                type="button"
+                                wire:click="startReject({{ $item->id }})"
+                                class="min-h-11 md:min-h-0 h-8 inline-flex items-center justify-center rounded-[8px] bg-danger-soft px-3 text-xs font-semibold text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text hover:bg-danger hover:text-white active:scale-[0.98] transition cursor-pointer"
+                            >
                                 Tolak
                             </button>
                         </div>
@@ -88,98 +126,97 @@
                 @endforeach
             </div>
         @else
-            <div class="py-8 text-center">
-                <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 text-zinc-400 mb-2.5">
-                    <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <b class="block text-sm font-semibold text-zinc-800 dark:text-zinc-200">Tidak ada pengajuan setoran</b>
-                <span class="mt-0.5 block text-xs text-zinc-400 dark:text-zinc-500">Semua pengajuan sudah diproses.</span>
-            </div>
+            <x-admin.empty-state
+                title="Tidak ada pengajuan setoran"
+                description="Semua pengajuan setoran kantor dari kolektor sudah diproses."
+            />
         @endif
-    </div>
+    </section>
 
-    {{-- Card: Riwayat Rekonsiliasi (Clean & Borderless) --}}
-    <div class="rounded-2xl bg-white dark:bg-surface p-6 shadow-sm shadow-zinc-950/5 transition-all">
-        <div class="flex items-center justify-between pb-4">
-            <div class="flex items-center gap-2.5">
-                <span class="flex size-2 rounded-full bg-primary"></span>
-                <h2 class="text-base font-bold text-zinc-900 dark:text-white tracking-tight">Riwayat Rekonsiliasi</h2>
+    {{-- Riwayat Rekonsiliasi --}}
+    <section class="overflow-hidden rounded-[14px] border border-hairline bg-surface transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3.5 bg-surface">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">Riwayat Rekonsiliasi</h2>
+                <p class="text-xs text-mute mt-0.5">Catatan seluruh verifikasi setoran kas kolektor ke kantor.</p>
             </div>
-            <span class="text-xs text-zinc-400 dark:text-zinc-500 font-medium hidden sm:inline-block">Klik baris untuk rincian</span>
+            <span class="hidden sm:inline-block text-xs text-mute">Klik baris untuk melihat rincian</span>
         </div>
 
-        {{-- Tabel Desktop Tanpa Garis Kaku --}}
+        {{-- Tabel Desktop (>= md) --}}
         <div class="overflow-x-auto">
-            <table class="hidden md:table w-full text-left text-sm">
+            <table class="hidden md:table w-full text-left text-sm border-collapse">
                 <thead>
-                    <tr class="bg-zinc-50/80 dark:bg-zinc-800/40 text-zinc-400 dark:text-zinc-400">
-                        <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider rounded-l-xl">Tanggal</th>
-                        <th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider">Kolektor</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider">Seharusnya</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider">Diterima</th>
-                        <th class="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider">Selisih</th>
-                        <th class="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider rounded-r-xl">Status</th>
+                    <tr class="bg-surface-2 text-mute border-b border-hairline">
+                        <th class="px-4 py-2.5 text-xs font-medium">Tanggal</th>
+                        <th class="px-4 py-2.5 text-xs font-medium">Kolektor</th>
+                        <th class="px-4 py-2.5 text-right text-xs font-medium">Seharusnya</th>
+                        <th class="px-4 py-2.5 text-right text-xs font-medium">Diterima</th>
+                        <th class="px-4 py-2.5 text-right text-xs font-medium">Selisih</th>
+                        <th class="px-4 py-2.5 text-center text-xs font-medium">Status</th>
+                        <th class="px-4 py-2.5 text-right text-xs font-medium">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-100/80 dark:divide-zinc-800/60">
-                    @forelse($riwayat as $item)
-                        <tr wire:key="rekon-row-{{ $item->id }}" wire:click="bukaDetail({{ $item->id }})"
-                            class="cursor-pointer transition-colors duration-150 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50 group"
-                            title="Klik untuk melihat rincian rekonsiliasi">
-                            <td class="px-4 py-4 text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                                {{ $item->tanggal_setor->translatedFormat('d M') }}
+                <tbody class="divide-y divide-hairline">
+                    @forelse ($riwayat as $item)
+                        <tr
+                            wire:key="rekon-row-{{ $item->id }}"
+                            wire:click="bukaDetail({{ $item->id }})"
+                            class="cursor-pointer hover:bg-surface-2/40 transition-colors"
+                            title="Klik untuk melihat rincian rekonsiliasi"
+                        >
+                            <td class="px-4 py-3 text-xs text-mute whitespace-nowrap tabular-nums">
+                                {{ $item->tanggal_setor->translatedFormat('d M Y') }}
                             </td>
-                            <td class="px-4 py-4 font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-primary transition-colors">
-                                {{ $item->kolektor->name ?? '-' }}
-                            </td>
-                            <td class="px-4 py-4 text-right tabular-nums text-zinc-600 dark:text-zinc-400 font-medium">
-                                Rp {{ number_format($item->total_seharusnya, 0, ',', '.') }}
-                            </td>
-                            <td class="px-4 py-4 text-right tabular-nums text-zinc-900 dark:text-white font-semibold">
-                                @if($item->total_diterima !== null)
-                                    Rp {{ number_format($item->total_diterima, 0, ',', '.') }}
-                                @else
-                                    <span class="text-zinc-400">-</span>
+                            <td class="px-4 py-3">
+                                <div class="text-sm font-medium text-ink">{{ $item->kolektor->name ?? '-' }}</div>
+                                @if ($item->diterimaOleh)
+                                    <div class="text-xs text-mute">Oleh: {{ $item->diterimaOleh->name }}</div>
                                 @endif
                             </td>
-                            <td class="px-4 py-4 text-right tabular-nums">
-                                @if($item->selisih !== null)
-                                    @if($item->selisih > 0)
-                                        <span class="font-semibold text-warning-deep">+Rp {{ number_format($item->selisih, 0, ',', '.') }}</span>
-                                    @elseif($item->selisih < 0)
-                                        <span class="font-semibold text-danger">Rp -{{ number_format(abs($item->selisih), 0, ',', '.') }}</span>
+                            <td class="px-4 py-3 text-right tabular-nums text-body">
+                                Rp {{ number_format((float) $item->total_seharusnya, 0, ',', '.') }}
+                            </td>
+                            <td class="px-4 py-3 text-right tabular-nums font-semibold text-ink">
+                                @if ($item->total_diterima !== null)
+                                    Rp {{ number_format((float) $item->total_diterima, 0, ',', '.') }}
+                                @else
+                                    <span class="text-mute font-normal">-</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-right tabular-nums">
+                                @if ($item->selisih !== null)
+                                    @if ($item->selisih > 0)
+                                        <span class="font-semibold text-warning-deep">+Rp {{ number_format((float) $item->selisih, 0, ',', '.') }}</span>
+                                    @elseif ($item->selisih < 0)
+                                        <span class="font-semibold text-danger">Rp -{{ number_format(abs((float) $item->selisih), 0, ',', '.') }}</span>
                                     @else
-                                        <span class="text-zinc-400 font-medium">Rp 0</span>
+                                        <span class="text-mute">Rp 0</span>
                                     @endif
                                 @else
-                                    <span class="text-zinc-400">-</span>
+                                    <span class="text-mute">-</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-4 text-center whitespace-nowrap">
-                                @php
-                                    $mapStatus = [
-                                        'pending' => 'Menunggu',
-                                        'cocok' => 'Cocok',
-                                        'lebih' => 'Lebih',
-                                        'kurang' => 'Kurang',
-                                        'dibatalkan' => 'Ditolak',
-                                    ];
-                                @endphp
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
                                 <x-admin.status-chip :status="$mapStatus[$item->status] ?? ucfirst($item->status)" />
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <button
+                                    type="button"
+                                    wire:click.stop="bukaDetail({{ $item->id }})"
+                                    class="h-8 inline-flex items-center justify-center rounded-[8px] border border-hairline bg-surface px-3 text-xs font-medium text-ink hover:border-hairline-strong hover:bg-surface-2 transition-colors cursor-pointer"
+                                >
+                                    Detail
+                                </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center">
-                                <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 text-zinc-400 mb-2.5">
-                                    <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                                    </svg>
-                                </div>
-                                <b class="block text-sm font-semibold text-zinc-800 dark:text-zinc-200">Belum ada riwayat rekonsiliasi</b>
-                                <span class="mt-0.5 block text-xs text-zinc-400 dark:text-zinc-500">Semua setoran kantor yang telah diverifikasi akan tercatat di sini.</span>
+                            <td colspan="7" class="p-0">
+                                <x-admin.empty-state
+                                    title="Belum ada riwayat rekonsiliasi"
+                                    description="Semua setoran kantor yang telah diverifikasi akan tercatat di sini."
+                                />
                             </td>
                         </tr>
                     @endforelse
@@ -187,134 +224,160 @@
             </table>
         </div>
 
-        {{-- Fallback Kartu Mobile (Sleek & Clean) --}}
-        <div data-test="kartu-riwayat" class="space-y-3 md:hidden">
-            @forelse($riwayat as $item)
-                <div wire:key="rekon-card-{{ $item->id }}" wire:click="bukaDetail({{ $item->id }})"
-                    class="p-4 rounded-xl bg-zinc-50/80 dark:bg-zinc-800/50 space-y-3 cursor-pointer active:scale-[0.99] transition-all">
-                    <div class="flex items-center justify-between gap-2">
+        {{-- Daftar Kartu Mobile (< md) --}}
+        <div data-test="kartu-riwayat" class="divide-y divide-hairline md:hidden">
+            @forelse ($riwayat as $item)
+                <div
+                    wire:key="rekon-card-{{ $item->id }}"
+                    wire:click="bukaDetail({{ $item->id }})"
+                    class="p-4 space-y-3 cursor-pointer hover:bg-surface-2/40 active:scale-[0.99] transition"
+                >
+                    <div class="flex items-start justify-between gap-2">
                         <div>
-                            <p class="font-bold text-zinc-900 dark:text-white">{{ $item->kolektor->name ?? '-' }}</p>
-                            <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">{{ $item->tanggal_setor->translatedFormat('d M Y') }}</p>
+                            <p class="text-sm font-semibold text-ink">{{ $item->kolektor->name ?? '-' }}</p>
+                            <p class="text-xs text-mute mt-0.5 tabular-nums">{{ $item->tanggal_setor->translatedFormat('d M Y') }}</p>
                         </div>
-                        @php
-                            $mapStatus = [
-                                'pending' => 'Menunggu',
-                                'cocok' => 'Cocok',
-                                'lebih' => 'Lebih',
-                                'kurang' => 'Kurang',
-                                'dibatalkan' => 'Ditolak',
-                            ];
-                        @endphp
                         <x-admin.status-chip :status="$mapStatus[$item->status] ?? ucfirst($item->status)" />
                     </div>
-                    <div class="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-zinc-200/50 dark:border-zinc-700/50">
+
+                    <div class="grid grid-cols-3 gap-2 rounded-[10px] border border-hairline bg-surface-2/60 p-2.5 text-xs">
                         <div>
-                            <span class="text-zinc-400 block text-[11px]">Seharusnya:</span>
-                            <div class="font-medium tabular-nums text-zinc-700 dark:text-zinc-300 mt-0.5">Rp {{ number_format($item->total_seharusnya, 0, ',', '.') }}</div>
+                            <span class="block text-mute">Seharusnya</span>
+                            <div class="mt-0.5 font-medium tabular-nums text-body">
+                                Rp {{ number_format((float) $item->total_seharusnya, 0, ',', '.') }}
+                            </div>
                         </div>
                         <div>
-                            <span class="text-zinc-400 block text-[11px]">Diterima:</span>
-                            <div class="font-bold tabular-nums text-zinc-900 dark:text-white mt-0.5">
-                                @if($item->total_diterima !== null)
-                                    Rp {{ number_format($item->total_diterima, 0, ',', '.') }}
+                            <span class="block text-mute">Diterima</span>
+                            <div class="mt-0.5 font-semibold tabular-nums text-ink">
+                                @if ($item->total_diterima !== null)
+                                    Rp {{ number_format((float) $item->total_diterima, 0, ',', '.') }}
                                 @else
                                     -
                                 @endif
                             </div>
                         </div>
                         <div>
-                            <span class="text-zinc-400 block text-[11px]">Selisih:</span>
-                            <div class="font-bold tabular-nums mt-0.5">
-                                @if($item->selisih !== null)
-                                    @if($item->selisih > 0)
-                                        <span class="text-warning-deep">+Rp {{ number_format($item->selisih, 0, ',', '.') }}</span>
-                                    @elseif($item->selisih < 0)
-                                        <span class="text-danger">Rp -{{ number_format(abs($item->selisih), 0, ',', '.') }}</span>
+                            <span class="block text-mute">Selisih</span>
+                            <div class="mt-0.5 font-semibold tabular-nums">
+                                @if ($item->selisih !== null)
+                                    @if ($item->selisih > 0)
+                                        <span class="text-warning-deep">+Rp {{ number_format((float) $item->selisih, 0, ',', '.') }}</span>
+                                    @elseif ($item->selisih < 0)
+                                        <span class="text-danger">Rp -{{ number_format(abs((float) $item->selisih), 0, ',', '.') }}</span>
                                     @else
-                                        <span class="text-zinc-400">Rp 0</span>
+                                        <span class="text-mute">Rp 0</span>
                                     @endif
                                 @else
-                                    <span class="text-zinc-400">-</span>
+                                    <span class="text-mute">-</span>
                                 @endif
                             </div>
                         </div>
                     </div>
                 </div>
             @empty
-                <div class="py-8 text-center">
-                    <b class="block text-sm font-semibold text-zinc-800 dark:text-zinc-200">Belum ada riwayat rekonsiliasi</b>
-                    <span class="mt-0.5 block text-xs text-zinc-400 dark:text-zinc-500">Semua setoran kantor yang telah diverifikasi akan tercatat di sini.</span>
-                </div>
+                <x-admin.empty-state
+                    title="Belum ada riwayat rekonsiliasi"
+                    description="Semua setoran kantor yang telah diverifikasi akan tercatat di sini."
+                />
             @endforelse
         </div>
 
-        @if($riwayat->hasPages())
-            <div class="pt-5 mt-4 border-t border-zinc-100 dark:border-zinc-800/80">
-                {{ $riwayat->links() }}
-            </div>
-        @endif
-    </div>
+        {{-- Footer & Paginasi --}}
+        <div class="border-t border-hairline px-4 py-2.5 text-xs text-mute flex flex-wrap items-center justify-between gap-2 bg-surface">
+            <span class="tabular-nums">Menampilkan {{ $riwayat->count() }} dari {{ $riwayat->total() }} data</span>
+            @if ($riwayat->hasPages())
+                <div>{{ $riwayat->links() }}</div>
+            @else
+                <span>Halaman 1 dari 1</span>
+            @endif
+        </div>
+    </section>
 
-    {{-- Modal: Proses Setoran (Floating Elevation & Modern) --}}
+    {{-- Modal: Proses Setoran --}}
     @php
         $selectedItem = $this->selectedSubmission;
     @endphp
-    @if($processingId && $selectedItem)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Proses setoran {{ $selectedItem->kolektor->name ?? 'Kolektor' }}">
+    @if ($processingId && $selectedItem)
+        <div
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Proses setoran {{ $selectedItem->kolektor->name ?? 'Kolektor' }}"
+        >
             <div class="fixed inset-0 bg-black/45 transition-opacity cursor-pointer" wire:click="cancelProcess"></div>
 
-            <div class="relative w-full max-w-[460px] rounded-3xl bg-white dark:bg-surface p-6 shadow-2xl shadow-zinc-950/20 transition-all z-10 my-auto">
-                <div class="flex items-start justify-between gap-3">
+            <div class="relative z-10 my-auto w-full max-w-[460px] overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-lg">
+                <div class="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
                     <div>
-                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white leading-tight">
+                        <h3 class="text-base font-semibold text-ink leading-tight">
                             Proses setoran {{ $selectedItem->kolektor->name ?? 'Kolektor' }}
                         </h3>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            Total seharusnya <span class="font-bold text-zinc-900 dark:text-white tabular-nums">Rp {{ number_format($selectedItem->total_seharusnya, 0, ',', '.') }}</span>
+                        <p class="mt-1 text-xs text-mute">
+                            Total seharusnya <span class="font-semibold text-ink tabular-nums">Rp {{ number_format((float) $selectedItem->total_seharusnya, 0, ',', '.') }}</span>
                         </p>
                     </div>
-                    <button type="button" wire:click="cancelProcess" class="flex size-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer" aria-label="Tutup dialog">
-                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <button
+                        type="button"
+                        wire:click="cancelProcess"
+                        class="flex size-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline text-mute hover:bg-surface-2 hover:text-ink transition cursor-pointer"
+                        aria-label="Tutup dialog"
+                    >
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
 
-                <div class="mt-5 space-y-4">
+                <div class="p-5 space-y-4">
                     <div>
-                        <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Total Diterima (Fisik)</label>
+                        <label class="mb-1.5 block text-xs font-semibold text-ink">Total Diterima (Fisik)</label>
                         <div class="relative">
-                            <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 tabular-nums text-xs font-semibold text-zinc-400">Rp</span>
-                            <input type="number" wire:model.live="processTotalDiterima"
-                                class="h-11 w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 pl-10 pr-4 text-sm font-semibold text-zinc-900 dark:text-white ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-primary outline-none transition"
-                                placeholder="0" />
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-mute">Rp</span>
+                            <input
+                                type="number"
+                                wire:model.live="processTotalDiterima"
+                                class="h-10 w-full rounded-[10px] border border-hairline bg-surface pl-10 pr-4 text-sm font-semibold text-ink tabular-nums focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent transition"
+                                placeholder="0"
+                            />
                         </div>
-                        @error('processTotalDiterima') <p class="mt-1.5 text-xs text-danger">{{ $message }}</p> @enderror
+                        @error('processTotalDiterima') <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                     </div>
 
-                    @if($processTotalDiterima !== '' && $processTotalDiterima != $selectedItem->total_seharusnya)
-                        <div class="rounded-xl p-3.5 {{ $processTotalDiterima > $selectedItem->total_seharusnya ? 'bg-warning-soft text-warning-deep' : 'bg-danger-soft text-danger' }}">
-                            <p class="text-xs font-semibold">
-                                Selisih: Rp {{ number_format(abs($processTotalDiterima - $selectedItem->total_seharusnya), 0, ',', '.') }} ({{ $processTotalDiterima > $selectedItem->total_seharusnya ? 'Lebih' : 'Kurang' }})
+                    @if ($processTotalDiterima !== '' && $processTotalDiterima != $selectedItem->total_seharusnya)
+                        <div class="rounded-[10px] border p-3.5 {{ $processTotalDiterima > $selectedItem->total_seharusnya ? 'border-warning/25 bg-warning-soft text-warning-deep' : 'border-danger/25 bg-danger-soft text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text' }}">
+                            <p class="text-xs font-semibold tabular-nums">
+                                Selisih: Rp {{ number_format(abs((float) $processTotalDiterima - (float) $selectedItem->total_seharusnya), 0, ',', '.') }} ({{ $processTotalDiterima > $selectedItem->total_seharusnya ? 'Lebih' : 'Kurang' }})
                             </p>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Keterangan Selisih (Wajib)</label>
-                            <textarea wire:model.live="processKeterangan" rows="2"
-                                class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-primary outline-none transition"
-                                placeholder="Jelaskan penyebab selisih..."></textarea>
-                            @error('processKeterangan') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                            <label class="mb-1.5 block text-xs font-semibold text-ink">Keterangan Selisih (Wajib)</label>
+                            <textarea
+                                wire:model.live="processKeterangan"
+                                rows="2"
+                                class="w-full rounded-[10px] border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent transition"
+                                placeholder="Jelaskan penyebab selisih..."
+                            ></textarea>
+                            @error('processKeterangan') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                         </div>
                     @endif
                 </div>
 
-                <div class="mt-6 flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                    <button type="button" wire:click="cancelProcess"
-                        class="h-10 rounded-xl px-4 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+                <div class="flex items-center justify-end gap-2 border-t border-hairline bg-surface px-5 py-3.5">
+                    <button
+                        type="button"
+                        wire:click="cancelProcess"
+                        class="min-h-11 md:min-h-0 h-9 rounded-[8px] border border-hairline bg-surface px-4 text-xs font-medium text-ink hover:border-hairline-strong hover:bg-surface-2 transition cursor-pointer"
+                    >
                         Batal
                     </button>
-                    <button type="button" wire:click="processSubmission({{ $selectedItem->id }})" wire:loading.attr="disabled"
+                    <button
+                        type="button"
+                        wire:click="processSubmission({{ $selectedItem->id }})"
+                        wire:loading.attr="disabled"
                         wire:confirm="Yakin mengonfirmasi dan menyimpan hasil rekonsiliasi kas ini?"
-                        class="h-10 rounded-xl bg-primary hover:bg-primary/90 px-5 text-xs font-semibold text-primary-foreground shadow-sm transition cursor-pointer disabled:opacity-50">
+                        class="min-h-11 md:min-h-0 h-9 rounded-[8px] bg-accent px-4 text-xs font-semibold text-accent-foreground hover:opacity-90 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+                    >
                         Konfirmasi &amp; Simpan
                     </button>
                 </div>
@@ -323,43 +386,61 @@
     @endif
 
     {{-- Modal: Tolak Pengajuan --}}
-    @if($rejectingId)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Tolak pengajuan?">
+    @if ($rejectingId)
+        <div
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tolak pengajuan?"
+        >
             <div class="fixed inset-0 bg-black/45 transition-opacity cursor-pointer" wire:click="cancelReject"></div>
 
-            <div class="relative w-full max-w-[460px] rounded-3xl bg-white dark:bg-surface p-6 shadow-2xl shadow-zinc-950/20 transition-all z-10 my-auto">
-                <div class="flex items-start justify-between gap-3">
+            <div class="relative z-10 my-auto w-full max-w-[460px] overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-lg">
+                <div class="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
                     <div>
-                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white leading-tight">
-                            Tolak pengajuan?
-                        </h3>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <h3 class="text-base font-semibold text-ink leading-tight">Tolak pengajuan?</h3>
+                        <p class="mt-1 text-xs text-mute">
                             Menolak pengajuan akan mengembalikan seluruh setoran terkait ke status belum disetor.
                         </p>
                     </div>
-                    <button type="button" wire:click="cancelReject" class="flex size-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer" aria-label="Tutup dialog">
-                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <button
+                        type="button"
+                        wire:click="cancelReject"
+                        class="flex size-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline text-mute hover:bg-surface-2 hover:text-ink transition cursor-pointer"
+                        aria-label="Tutup dialog"
+                    >
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
 
-                <div class="mt-5 space-y-3">
-                    <div>
-                        <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Alasan Penolakan (Wajib)</label>
-                        <textarea wire:model="rejectAlasan" rows="3"
-                            class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-danger outline-none transition"
-                            placeholder="Jelaskan alasan penolakan..."></textarea>
-                        @error('rejectAlasan') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
-                    </div>
+                <div class="p-5">
+                    <label class="mb-1.5 block text-xs font-semibold text-ink">Alasan Penolakan (Wajib)</label>
+                    <textarea
+                        wire:model="rejectAlasan"
+                        rows="3"
+                        class="w-full rounded-[10px] border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-mute focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger transition"
+                        placeholder="Jelaskan alasan penolakan..."
+                    ></textarea>
+                    @error('rejectAlasan') <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="mt-6 flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                    <button type="button" wire:click="cancelReject"
-                        class="h-10 rounded-xl px-4 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+                <div class="flex items-center justify-end gap-2 border-t border-hairline bg-surface px-5 py-3.5">
+                    <button
+                        type="button"
+                        wire:click="cancelReject"
+                        class="min-h-11 md:min-h-0 h-9 rounded-[8px] border border-hairline bg-surface px-4 text-xs font-medium text-ink hover:border-hairline-strong hover:bg-surface-2 transition cursor-pointer"
+                    >
                         Batal
                     </button>
-                    <button type="button" wire:click="rejectSubmission" wire:loading.attr="disabled"
+                    <button
+                        type="button"
+                        wire:click="rejectSubmission"
+                        wire:loading.attr="disabled"
                         wire:confirm="Yakin menolak pengajuan setoran ini?"
-                        class="h-10 rounded-xl bg-danger hover:bg-danger/90 px-5 text-xs font-semibold text-white shadow-sm transition cursor-pointer disabled:opacity-50">
+                        class="min-h-11 md:min-h-0 h-9 rounded-[8px] bg-danger px-4 text-xs font-semibold text-white hover:opacity-90 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+                    >
                         Tolak Pengajuan
                     </button>
                 </div>
@@ -368,58 +449,68 @@
     @endif
 
     {{-- Modal: Input Manual Setoran Kas --}}
-    @if($showManualModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Input Manual Setoran Kas">
+    @if ($showManualModal)
+        <div
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Input Manual Setoran Kas"
+        >
             <div class="fixed inset-0 bg-black/45 transition-opacity cursor-pointer" wire:click="closeInputManual"></div>
 
-            <div class="relative w-full max-w-[500px] rounded-3xl bg-white dark:bg-surface p-6 shadow-2xl shadow-zinc-950/20 transition-all z-10 my-auto">
-                <div class="flex items-start justify-between gap-3">
+            <div class="relative z-10 my-auto w-full max-w-[500px] overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-lg">
+                <div class="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
                     <div>
-                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white leading-tight">
-                            Input Manual Setoran Kas
-                        </h3>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            Catat setoran kas kolektor yang diserahkan langsung ke kantor.
-                        </p>
+                        <h3 class="text-base font-semibold text-ink leading-tight">Input Manual Setoran Kas</h3>
+                        <p class="mt-1 text-xs text-mute">Catat setoran kas kolektor yang diserahkan langsung ke kantor.</p>
                     </div>
-                    <button type="button" wire:click="closeInputManual" class="flex size-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer" aria-label="Tutup dialog">
-                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <button
+                        type="button"
+                        wire:click="closeInputManual"
+                        class="flex size-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline text-mute hover:bg-surface-2 hover:text-ink transition cursor-pointer"
+                        aria-label="Tutup dialog"
+                    >
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
 
-                <div class="mt-5 space-y-4">
+                <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
                     <div>
-                        <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Kolektor</label>
-                        <select wire:model.live="kolektorId"
-                            class="h-11 w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 px-4 text-sm font-medium text-zinc-900 dark:text-white ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-primary outline-none transition">
+                        <label class="mb-1.5 block text-xs font-semibold text-ink">Kolektor</label>
+                        <select
+                            wire:model.live="kolektorId"
+                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3.5 text-sm font-medium text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent transition cursor-pointer"
+                        >
                             <option value="">Pilih Kolektor</option>
-                            @foreach($kolektorList as $k)
+                            @foreach ($kolektorList as $k)
                                 <option value="{{ $k->id }}">{{ $k->name }} ({{ $k->no_hp }})</option>
                             @endforeach
                         </select>
-                        @error('kolektorId') <p class="mt-1.5 text-xs text-danger">{{ $message }}</p> @enderror
+                        @error('kolektorId') <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                     </div>
 
-                    @if($showForm && $kolektorId)
-                        <div class="rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/60 p-4 space-y-2.5">
+                    @if ($showForm && $kolektorId)
+                        <div class="rounded-[12px] border border-hairline bg-canvas/60 p-4 space-y-2">
                             <div class="flex justify-between text-xs">
-                                <span class="text-zinc-500 dark:text-zinc-400">Setoran Masuk</span>
-                                <span class="tabular-nums font-semibold text-zinc-900 dark:text-white">Rp {{ number_format($totalSetoranMasuk, 0, ',', '.') }}</span>
+                                <span class="text-mute">Setoran Masuk</span>
+                                <span class="tabular-nums font-semibold text-ink">Rp {{ number_format($totalSetoranMasuk, 0, ',', '.') }}</span>
                             </div>
                             <div class="flex justify-between text-xs">
-                                <span class="text-zinc-500 dark:text-zinc-400">Penarikan Tunai</span>
-                                <span class="tabular-nums font-semibold text-zinc-900 dark:text-white">Rp {{ number_format($totalPenarikanTunai, 0, ',', '.') }}</span>
+                                <span class="text-mute">Penarikan Tunai</span>
+                                <span class="tabular-nums font-semibold text-ink">Rp {{ number_format($totalPenarikanTunai, 0, ',', '.') }}</span>
                             </div>
-                            <div class="flex justify-between border-t border-zinc-200/60 dark:border-zinc-700/60 pt-2 font-bold text-sm">
-                                <span class="text-zinc-800 dark:text-zinc-200">Total Seharusnya</span>
-                                <span class="tabular-nums text-primary font-bold">Rp {{ number_format($totalSeharusnya, 0, ',', '.') }}</span>
+                            <div class="flex justify-between border-t border-hairline pt-2 text-sm font-semibold">
+                                <span class="text-ink">Total Seharusnya</span>
+                                <span class="tabular-nums text-primary">Rp {{ number_format($totalSeharusnya, 0, ',', '.') }}</span>
                             </div>
                         </div>
 
-                        @if(($rincianLangsung['belum']['jumlah'] ?? 0) + ($rincianLangsung['sesuai']['jumlah'] ?? 0) + ($rincianLangsung['bermasalah']['jumlah'] ?? 0) > 0)
-                            <div class="rounded-2xl bg-warning-soft p-4 space-y-1.5 text-xs text-warning-deep border border-warning-deep/20">
-                                <p class="font-bold">Rincian penarikan offline langsung kolektor ini</p>
-                                <p class="font-mono text-xs">
+                        @if (($rincianLangsung['belum']['jumlah'] ?? 0) + ($rincianLangsung['sesuai']['jumlah'] ?? 0) + ($rincianLangsung['bermasalah']['jumlah'] ?? 0) > 0)
+                            <div class="rounded-[12px] border border-warning/25 bg-warning-soft p-3.5 space-y-1 text-xs text-warning-deep">
+                                <p class="font-semibold">Rincian penarikan offline langsung kolektor ini</p>
+                                <p class="tabular-nums">
                                     belum ditinjau {{ $rincianLangsung['belum']['jumlah'] }} (Rp {{ number_format($rincianLangsung['belum']['nominal'], 0, ',', '.') }})
                                     &middot; sesuai {{ $rincianLangsung['sesuai']['jumlah'] }} (Rp {{ number_format($rincianLangsung['sesuai']['nominal'], 0, ',', '.') }})
                                     &middot; bermasalah {{ $rincianLangsung['bermasalah']['jumlah'] }} (Rp {{ number_format($rincianLangsung['bermasalah']['nominal'], 0, ',', '.') }})
@@ -427,46 +518,61 @@
                             </div>
                         @endif
 
-                        @if($detailTransaksi->count() > 0)
+                        @if ($detailTransaksi->count() > 0)
                             <div>
-                                <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Total Diterima (Fisik)</label>
+                                <label class="mb-1.5 block text-xs font-semibold text-ink">Total Diterima (Fisik)</label>
                                 <div class="relative">
-                                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 tabular-nums text-xs font-semibold text-zinc-400">Rp</span>
-                                    <input type="number" wire:model="totalDiterima"
-                                        class="h-11 w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 pl-10 pr-4 text-sm font-semibold text-zinc-900 dark:text-white ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-primary outline-none transition"
-                                        placeholder="0" />
+                                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-mute">Rp</span>
+                                    <input
+                                        type="number"
+                                        wire:model="totalDiterima"
+                                        class="h-10 w-full rounded-[10px] border border-hairline bg-surface pl-10 pr-4 text-sm font-semibold text-ink tabular-nums focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent transition"
+                                        placeholder="0"
+                                    />
                                 </div>
-                                @error('totalDiterima') <p class="mt-1.5 text-xs text-danger">{{ $message }}</p> @enderror
+                                @error('totalDiterima') <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                             </div>
 
-                            @if($totalDiterima && $totalDiterima != $totalSeharusnya)
-                                <div class="rounded-xl p-3.5 {{ $totalDiterima > $totalSeharusnya ? 'bg-warning-soft text-warning-deep' : 'bg-danger-soft text-danger' }}">
-                                    <p class="text-xs font-semibold">
-                                        Selisih: Rp {{ number_format(abs($totalDiterima - $totalSeharusnya), 0, ',', '.') }} ({{ $totalDiterima > $totalSeharusnya ? 'Lebih' : 'Kurang' }})
+                            @if ($totalDiterima && $totalDiterima != $totalSeharusnya)
+                                <div class="rounded-[10px] border p-3.5 {{ $totalDiterima > $totalSeharusnya ? 'border-warning/25 bg-warning-soft text-warning-deep' : 'border-danger/25 bg-danger-soft text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text' }}">
+                                    <p class="text-xs font-semibold tabular-nums">
+                                        Selisih: Rp {{ number_format(abs((float) $totalDiterima - $totalSeharusnya), 0, ',', '.') }} ({{ $totalDiterima > $totalSeharusnya ? 'Lebih' : 'Kurang' }})
                                     </p>
                                 </div>
                                 <div>
-                                    <label class="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Keterangan Selisih (Wajib)</label>
-                                    <textarea wire:model="keterangan" rows="2"
-                                        class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-800/80 px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 ring-1 ring-zinc-200/80 dark:ring-zinc-700/80 focus:ring-2 focus:ring-primary outline-none transition"
-                                        placeholder="Jelaskan penyebab selisih..."></textarea>
-                                    @error('keterangan') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+                                    <label class="mb-1.5 block text-xs font-semibold text-ink">Keterangan Selisih (Wajib)</label>
+                                    <textarea
+                                        wire:model="keterangan"
+                                        rows="2"
+                                        class="w-full rounded-[10px] border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent transition"
+                                        placeholder="Jelaskan penyebab selisih..."
+                                    ></textarea>
+                                    @error('keterangan') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                 </div>
                             @endif
                         @else
-                            <p class="text-xs text-zinc-400 py-2 text-center">Tidak ada transaksi yang perlu disetor untuk kolektor ini.</p>
+                            <p class="rounded-[10px] border border-hairline bg-surface-2 px-3.5 py-3 text-xs text-mute text-center">
+                                Tidak ada transaksi yang perlu disetor untuk kolektor ini.
+                            </p>
                         @endif
                     @endif
                 </div>
 
-                <div class="mt-6 flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                    <button type="button" wire:click="closeInputManual"
-                        class="h-10 rounded-xl px-4 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+                <div class="flex items-center justify-end gap-2 border-t border-hairline bg-surface px-5 py-3.5">
+                    <button
+                        type="button"
+                        wire:click="closeInputManual"
+                        class="min-h-11 md:min-h-0 h-9 rounded-[8px] border border-hairline bg-surface px-4 text-xs font-medium text-ink hover:border-hairline-strong hover:bg-surface-2 transition cursor-pointer"
+                    >
                         Batal
                     </button>
-                    @if($showForm && $kolektorId && $detailTransaksi->count() > 0)
-                        <button type="button" wire:click="submit" wire:loading.attr="disabled"
-                            class="h-10 rounded-xl bg-primary hover:bg-primary/90 px-5 text-xs font-semibold text-primary-foreground shadow-sm transition cursor-pointer disabled:opacity-50">
+                    @if ($showForm && $kolektorId && $detailTransaksi->count() > 0)
+                        <button
+                            type="button"
+                            wire:click="submit"
+                            wire:loading.attr="disabled"
+                            class="min-h-11 md:min-h-0 h-9 rounded-[8px] bg-accent px-4 text-xs font-semibold text-accent-foreground hover:opacity-90 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+                        >
                             Simpan Rekonsiliasi
                         </button>
                     @endif
@@ -475,119 +581,115 @@
         </div>
     @endif
 
-    {{-- Drawer Slide-over: Detail Rekonsiliasi Kas (Clean & Borderless) --}}
-    @if($detailId && $detailSetoran)
+    {{-- Drawer Slide-over: Detail Rekonsiliasi Kas --}}
+    @if ($detailId && $detailSetoran)
         <div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Detail Rekonsiliasi Kas">
-            <div class="fixed inset-0 bg-black/45 transition-opacity cursor-pointer" wire:click="tutupDetail"></div>
+            <div class="fixed inset-0 bg-black/40 transition-opacity cursor-pointer" wire:click="tutupDetail"></div>
 
-            <div class="relative z-10 flex h-full w-full max-w-[480px] flex-col bg-white dark:bg-surface shadow-2xl shadow-zinc-950/20 transition-all">
+            <aside class="relative z-10 flex h-full w-full max-w-[500px] flex-col border-l border-hairline bg-surface shadow-lg">
                 {{-- Header Drawer --}}
-                <div class="flex items-center justify-between px-6 py-5 border-b border-zinc-100 dark:border-zinc-800/80">
-                    <div>
-                        <div class="flex items-center gap-2.5">
-                            <h3 class="text-base font-bold text-zinc-900 dark:text-white">Detail Rekonsiliasi Kas</h3>
-                            @php
-                                $mapStatus = [
-                                    'pending' => 'Menunggu',
-                                    'cocok' => 'Cocok',
-                                    'lebih' => 'Lebih',
-                                    'kurang' => 'Kurang',
-                                    'dibatalkan' => 'Ditolak',
-                                ];
-                            @endphp
+                <div class="flex items-start justify-between gap-3 border-b border-hairline bg-surface px-5 py-4 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base font-semibold text-ink">Detail Rekonsiliasi Kas</h3>
                             <x-admin.status-chip :status="$mapStatus[$detailSetoran->status] ?? ucfirst($detailSetoran->status)" />
                         </div>
-                        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+                        <p class="mt-0.5 text-xs text-mute tabular-nums">
                             Setoran Kantor #{{ $detailSetoran->id }} &middot; {{ $detailSetoran->tanggal_setor->translatedFormat('d F Y') }}
                         </p>
                     </div>
-                    <button type="button" wire:click="tutupDetail"
-                        class="flex size-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
-                        aria-label="Tutup panel detail">
-                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <button
+                        type="button"
+                        wire:click="tutupDetail"
+                        class="flex size-8 shrink-0 items-center justify-center rounded-[8px] border border-hairline text-mute hover:bg-surface-2 hover:text-ink transition cursor-pointer"
+                        aria-label="Tutup panel detail"
+                    >
+                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
-                {{-- Content Drawer --}}
-                <div class="flex-1 overflow-y-auto p-6 space-y-5">
-                    {{-- Kolektor & Penerima --}}
-                    <div class="rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/60 p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-zinc-400">Kolektor Penyetor</span>
-                            <span class="text-xs font-bold text-zinc-900 dark:text-white">{{ $detailSetoran->kolektor->name ?? '-' }}</span>
+                {{-- Isi Drawer --}}
+                <div class="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
+                    {{-- 1. Kolektor & Verifikator --}}
+                    <div class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-1">
+                        <h4 class="text-xs font-semibold text-ink mb-2">Informasi Setoran</h4>
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
+                            <span class="text-mute">Kolektor Penyetor</span>
+                            <b class="font-medium text-ink text-right">{{ $detailSetoran->kolektor->name ?? '-' }}</b>
                         </div>
-                        <div class="flex items-center justify-between border-t border-zinc-200/50 dark:border-zinc-700/50 pt-2.5">
-                            <span class="text-xs text-zinc-400">Kontak Kolektor</span>
-                            <span class="text-xs font-mono text-zinc-700 dark:text-zinc-300">{{ $detailSetoran->kolektor->no_hp ?? '-' }}</span>
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
+                            <span class="text-mute">Kontak Kolektor</span>
+                            <b class="font-medium text-ink tabular-nums text-right">{{ $detailSetoran->kolektor->no_hp ?? '-' }}</b>
                         </div>
-                        <div class="flex items-center justify-between border-t border-zinc-200/50 dark:border-zinc-700/50 pt-2.5">
-                            <span class="text-xs text-zinc-400">Diterima / Diverifikasi Oleh</span>
-                            <span class="text-xs font-semibold text-zinc-900 dark:text-white">{{ $detailSetoran->diterimaOleh->name ?? 'Admin Kantor' }}</span>
-                        </div>
-                    </div>
-
-                    {{-- Ringkasan Finansial --}}
-                    <div class="rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/60 p-4 space-y-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Ringkasan Kas</h4>
-                        <div class="space-y-2 text-sm">
-                            <div class="flex justify-between">
-                                <span class="text-xs text-zinc-500 dark:text-zinc-400">Total Seharusnya</span>
-                                <span class="font-bold tabular-nums text-zinc-900 dark:text-white">Rp {{ number_format($detailSetoran->total_seharusnya, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-xs text-zinc-500 dark:text-zinc-400">Total Diterima Fisik</span>
-                                <span class="font-bold tabular-nums text-zinc-900 dark:text-white">
-                                    @if($detailSetoran->total_diterima !== null)
-                                        Rp {{ number_format($detailSetoran->total_diterima, 0, ',', '.') }}
-                                    @else
-                                        -
-                                    @endif
-                                </span>
-                            </div>
-                            <div class="flex justify-between border-t border-zinc-200/50 dark:border-zinc-700/50 pt-2.5">
-                                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Selisih Kas</span>
-                                <span class="font-bold tabular-nums">
-                                    @if($detailSetoran->selisih !== null)
-                                        @if($detailSetoran->selisih > 0)
-                                            <span class="text-warning-deep">+Rp {{ number_format($detailSetoran->selisih, 0, ',', '.') }} (Lebih)</span>
-                                        @elseif($detailSetoran->selisih < 0)
-                                            <span class="text-danger">Rp -{{ number_format(abs($detailSetoran->selisih), 0, ',', '.') }} (Kurang)</span>
-                                        @else
-                                            <span class="text-primary font-semibold">Rp 0 (Cocok)</span>
-                                        @endif
-                                    @else
-                                        -
-                                    @endif
-                                </span>
-                            </div>
-                            @if($detailSetoran->keterangan_selisih)
-                                <div class="rounded-xl bg-white dark:bg-surface p-3 text-xs text-zinc-800 dark:text-zinc-200 mt-2">
-                                    <span class="font-semibold text-zinc-400 block mb-0.5">Catatan / Keterangan:</span>
-                                    {{ $detailSetoran->keterangan_selisih }}
-                                </div>
-                            @endif
+                        <div class="flex items-center justify-between gap-3 pt-1.5 text-xs sm:text-sm">
+                            <span class="text-mute">Diterima / Diverifikasi Oleh</span>
+                            <b class="font-medium text-ink text-right">{{ $detailSetoran->diterimaOleh->name ?? 'Admin Kantor' }}</b>
                         </div>
                     </div>
 
-                    {{-- Daftar Transaksi Setoran Nasabah Terkait --}}
-                    @if($detailSetoran->transaksiSetorans && $detailSetoran->transaksiSetorans->count() > 0)
-                        <div class="space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Rincian Setoran Nasabah</h4>
-                                <span class="text-xs font-medium text-zinc-400">{{ $detailSetoran->transaksiSetorans->count() }} transaksi</span>
+                    {{-- 2. Ringkasan Finansial --}}
+                    <div class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-1.5">
+                        <h4 class="text-xs font-semibold text-ink mb-1">Ringkasan Kas</h4>
+                        <div class="flex items-center justify-between gap-3 py-1.5 border-b border-hairline text-xs sm:text-sm">
+                            <span class="text-mute">Total Seharusnya</span>
+                            <b class="font-medium text-ink tabular-nums">Rp {{ number_format((float) $detailSetoran->total_seharusnya, 0, ',', '.') }}</b>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
+                            <span class="text-mute">Total Diterima Fisik</span>
+                            <b class="font-semibold text-ink tabular-nums">
+                                @if ($detailSetoran->total_diterima !== null)
+                                    Rp {{ number_format((float) $detailSetoran->total_diterima, 0, ',', '.') }}
+                                @else
+                                    -
+                                @endif
+                            </b>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 rounded-[8px] bg-surface-2 px-3 py-2 text-xs sm:text-sm">
+                            <span class="font-medium text-ink">Selisih Kas</span>
+                            <b class="font-semibold tabular-nums">
+                                @if ($detailSetoran->selisih !== null)
+                                    @if ($detailSetoran->selisih > 0)
+                                        <span class="text-warning-deep">+Rp {{ number_format((float) $detailSetoran->selisih, 0, ',', '.') }} (Lebih)</span>
+                                    @elseif ($detailSetoran->selisih < 0)
+                                        <span class="text-danger">Rp -{{ number_format(abs((float) $detailSetoran->selisih), 0, ',', '.') }} (Kurang)</span>
+                                    @else
+                                        <span class="text-primary">Rp 0 (Cocok)</span>
+                                    @endif
+                                @else
+                                    <span class="text-mute">-</span>
+                                @endif
+                            </b>
+                        </div>
+
+                        @if ($detailSetoran->keterangan_selisih)
+                            <div class="pt-2 text-xs space-y-1">
+                                <span class="block text-mute">Catatan / Keterangan</span>
+                                <p class="rounded-[8px] bg-surface-2 p-2.5 text-ink">{{ $detailSetoran->keterangan_selisih }}</p>
                             </div>
-                            <div class="rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/60 divide-y divide-zinc-200/50 dark:divide-zinc-700/50 overflow-hidden">
-                                @foreach($detailSetoran->transaksiSetorans as $trx)
-                                    <div class="p-3.5 text-xs flex items-center justify-between hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80 transition">
-                                        <div>
-                                            <p class="font-bold text-zinc-900 dark:text-white">{{ $trx->nasabah->name ?? 'Nasabah' }}</p>
-                                            <p class="text-[11px] text-zinc-400 mt-0.5">{{ $trx->produk->nama ?? 'Tabungan' }} &middot; {{ $trx->tanggal_input_sistem ? $trx->tanggal_input_sistem->format('H:i') : '-' }}</p>
+                        @endif
+                    </div>
+
+                    {{-- 3. Daftar Transaksi Setoran Nasabah Terkait --}}
+                    @if ($detailSetoran->transaksiSetorans && $detailSetoran->transaksiSetorans->count() > 0)
+                        <div class="rounded-[12px] border border-hairline bg-canvas/50 overflow-hidden">
+                            <div class="flex items-center justify-between px-4 py-3 border-b border-hairline bg-surface">
+                                <h4 class="text-xs font-semibold text-ink">Rincian Setoran Nasabah</h4>
+                                <span class="text-xs text-mute tabular-nums">{{ $detailSetoran->transaksiSetorans->count() }} transaksi</span>
+                            </div>
+                            <div class="divide-y divide-hairline">
+                                @foreach ($detailSetoran->transaksiSetorans as $trx)
+                                    <div class="px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-ink truncate">{{ $trx->nasabah->name ?? 'Nasabah' }}</p>
+                                            <p class="text-mute mt-0.5 tabular-nums">
+                                                {{ $trx->produk->nama ?? 'Tabungan' }} &middot; {{ $trx->tanggal_input_sistem ? $trx->tanggal_input_sistem->format('H:i') : '-' }}
+                                            </p>
                                         </div>
-                                        <div class="text-right">
-                                            <p class="font-bold tabular-nums text-zinc-900 dark:text-white">Rp {{ number_format($trx->nominal, 0, ',', '.') }}</p>
-                                            <span class="text-[10px] uppercase font-semibold text-zinc-400">{{ $trx->sumber_input }}</span>
+                                        <div class="text-right shrink-0">
+                                            <p class="font-semibold tabular-nums text-ink">Rp {{ number_format((float) $trx->nominal, 0, ',', '.') }}</p>
+                                            <span class="text-[11px] text-mute">{{ $trx->sumber_input === 'susulan' ? 'Susulan' : 'Real-time' }}</span>
                                         </div>
                                     </div>
                                 @endforeach
@@ -597,13 +699,16 @@
                 </div>
 
                 {{-- Footer Drawer --}}
-                <div class="border-t border-zinc-100 dark:border-zinc-800/80 p-5 flex justify-end">
-                    <button type="button" wire:click="tutupDetail"
-                        class="h-10 w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition cursor-pointer">
+                <div class="border-t border-hairline bg-surface px-5 py-3.5 flex justify-end shrink-0">
+                    <button
+                        type="button"
+                        wire:click="tutupDetail"
+                        class="min-h-11 md:min-h-0 h-9 w-full md:w-auto inline-flex items-center justify-center rounded-[8px] border border-hairline bg-surface px-4 text-xs font-medium text-ink hover:border-hairline-strong hover:bg-surface-2 transition cursor-pointer"
+                    >
                         Tutup
                     </button>
                 </div>
-            </div>
+            </aside>
         </div>
     @endif
 </div>

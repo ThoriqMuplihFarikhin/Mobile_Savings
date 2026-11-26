@@ -15,7 +15,6 @@ it('membuka modal popup edit nasabah dan mengisi datanya', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Modal Test',
         'alamat' => 'Jl. Modal No. 10',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -43,7 +42,6 @@ it('membuka modal popup pendaftaran paket dan mendaftarkan nasabah ke paket', fu
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Paket Popup',
         'alamat' => 'Jl. Mawar No. 4',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

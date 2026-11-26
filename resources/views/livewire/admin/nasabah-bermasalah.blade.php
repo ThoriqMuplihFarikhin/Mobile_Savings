@@ -119,15 +119,15 @@
 
                     <div class="grid grid-cols-2 gap-2 rounded-[10px] bg-surface-2/60 p-2.5 text-xs">
                         <div>
-                            <span class="text-mute block text-[11px]">Tunggakan</span>
+                            <span class="text-mute block text-xs">Tunggakan</span>
                             <span class="font-semibold text-danger tabular-nums">{{ (int) $item->tunggakan }} hari</span>
                         </div>
                         <div>
-                            <span class="text-mute block text-[11px]">Seharusnya</span>
+                            <span class="text-mute block text-xs">Seharusnya</span>
                             <span class="font-medium text-ink tabular-nums">Rp {{ number_format($item->total_seharusnya_terkumpul, 0, ',', '.') }}</span>
                         </div>
                         <div class="col-span-2 pt-1 border-t border-hairline/60 flex justify-between">
-                            <span class="text-mute text-[11px]">Aktual Terkumpul</span>
+                            <span class="text-mute text-xs">Aktual Terkumpul</span>
                             <span class="font-semibold text-ink tabular-nums">Rp {{ number_format($item->total_aktual_terkumpul, 0, ',', '.') }}</span>
                         </div>
                     </div>

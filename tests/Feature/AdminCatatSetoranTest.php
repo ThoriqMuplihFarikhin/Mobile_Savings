@@ -4,6 +4,7 @@ use App\Actions\Setoran\CatatSetoranAction;
 use App\Jobs\KirimNotifikasiWhatsApp;
 use App\Livewire\Admin\InputSetoran as AdminInputSetoran;
 use App\Livewire\Admin\KasKolektor;
+use App\Models\KepesertaanPaket;
 use App\Models\LogAktivitas;
 use App\Models\LogNotifikasi;
 use App\Models\NasabahProfil;
@@ -25,7 +26,6 @@ function seedAdminSetoranP35(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Setoran P35',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -160,4 +160,46 @@ it('mengeluarkan setoran dengan input_by bukan kolektor dari scope belumDisetor'
     ]);
 
     expect(TransaksiSetoran::belumDisetor()->count())->toBe(0);
+});
+
+it('memfilter pilihan produk tabungan sesuai tabungan yang diikuti nasabah dan memilih otomatis jika hanya satu', function () {
+    $data = seedAdminSetoranP35();
+
+    $paketDiikuti = ProdukTabungan::create([
+        'nama' => 'Paket Diikuti Nasabah',
+        'tipe' => 'paket',
+        'persen_komisi' => 0,
+        'harga_per_hari' => 10000,
+        'status' => 'aktif',
+    ]);
+
+    $paketTidakDiikuti = ProdukTabungan::create([
+        'nama' => 'Paket Belum Diikuti',
+        'tipe' => 'paket',
+        'persen_komisi' => 0,
+        'harga_per_hari' => 15000,
+        'status' => 'aktif',
+    ]);
+
+    KepesertaanPaket::create([
+        'nasabah_id' => $data['nasabah']->id,
+        'produk_id' => $paketDiikuti->id,
+        'tanggal_mulai_ikut' => now()->toDateString(),
+        'status_serah_terima' => 'belum',
+    ]);
+
+    SaldoProduk::create([
+        'nasabah_id' => $data['nasabah']->id,
+        'produk_id' => $paketDiikuti->id,
+        'saldo' => 50000,
+    ]);
+
+    $this->actingAs($data['admin']);
+
+    Livewire::test(AdminInputSetoran::class)
+        ->call('pilihNasabah', $data['nasabah']->id)
+        ->assertSet('produkId', (string) $paketDiikuti->id)
+        ->assertSee('Paket Diikuti Nasabah')
+        ->assertSee('Produk Setoran P35')
+        ->assertDontSee('Paket Belum Diikuti');
 });

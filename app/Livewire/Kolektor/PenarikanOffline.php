@@ -9,10 +9,12 @@ use App\Livewire\Concerns\ValidatesKolektorNasabah;
 use App\Models\KolektorNasabah;
 use App\Models\NasabahProfil;
 use App\Models\ProdukTabungan;
+use App\Models\SaldoProduk;
 use App\Models\TransaksiPenarikan;
 use App\Models\User;
 use App\Support\BuktiPenarikan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -27,13 +29,13 @@ class PenarikanOffline extends Component
         return 'kolektor';
     }
 
-    public $nasabahId = '';
+    public string $nasabahId = '';
 
-    public $produkId = '';
+    public string $produkId = '';
 
-    public $nominal = '';
+    public string $nominal = '';
 
-    public $lokasi = 'kantor';
+    public string $lokasi = 'kantor';
 
     public string $catatan = '';
 
@@ -43,21 +45,21 @@ class PenarikanOffline extends Component
     /** Jenis bukti: `tanda_tangan` (kanvas) atau `foto`. */
     public string $buktiJenis = 'tanda_tangan';
 
-    public $nasabahList = [];
+    public mixed $nasabahList = [];
 
-    public $produkList = [];
+    public mixed $produkList = [];
 
-    public $selectedNasabah = null;
+    public ?NasabahProfil $selectedNasabah = null;
 
-    public $persenKomisi = 0;
+    public int $persenKomisi = 0;
 
-    public $nominalKomisi = 0;
+    public string $nominalKomisi = '0.00';
 
-    public $nominalDiterima = 0;
+    public string $nominalDiterima = '0';
 
-    public $jumlahMenungguVerifikasi = 0;
+    public int $jumlahMenungguVerifikasi = 0;
 
-    public function mount()
+    public function mount(): void
     {
         $kolektorId = Auth::id();
 
@@ -110,7 +112,7 @@ class PenarikanOffline extends Component
             ->get();
     }
 
-    public function updatedNasabahId()
+    public function updatedNasabahId(): void
     {
         if ($this->nasabahId && ! $this->isNasabahBinaan((int) $this->nasabahId)) {
             $this->nasabahId = '';
@@ -132,7 +134,7 @@ class PenarikanOffline extends Component
         }
     }
 
-    public function updatedProdukId()
+    public function updatedProdukId(): void
     {
         if ($this->nasabahId && ! $this->isNasabahBinaan((int) $this->nasabahId)) {
             return;
@@ -140,14 +142,14 @@ class PenarikanOffline extends Component
 
         if ($this->produkId) {
             $produk = ProdukTabungan::find($this->produkId);
-            $this->persenKomisi = $produk->persen_komisi ?? 0;
+            $this->persenKomisi = (int) ($produk->persen_komisi ?? 0);
         } else {
             $this->persenKomisi = 0;
         }
         $this->hitungKomisi();
     }
 
-    public function updatedNominal()
+    public function updatedNominal(): void
     {
         $this->hitungKomisi();
     }
@@ -165,13 +167,13 @@ class PenarikanOffline extends Component
         }
 
         $saldoObj = $this->selectedNasabah->user->saldoProduks->firstWhere('produk_id', (int) $this->produkId);
-        if ($saldoObj && (float) $saldoObj->saldo > 0) {
+        if ($saldoObj instanceof SaldoProduk && (float) $saldoObj->saldo > 0) {
             $this->nominal = (string) $saldoObj->saldo;
             $this->hitungKomisi();
         }
     }
 
-    public function hitungKomisi()
+    public function hitungKomisi(): void
     {
         $teks = trim((string) $this->nominal);
 
@@ -252,7 +254,7 @@ class PenarikanOffline extends Component
         return 'Penarikan ini akan menunggu persetujuan admin: '.CatatPenarikanOfflineLangsungAction::alasanManusia($alasan).'.';
     }
 
-    public function submit(CatatPenarikanOfflineLangsungAction $action)
+    public function submit(CatatPenarikanOfflineLangsungAction $action): void
     {
         $this->validate([
             'nasabahId' => 'required|exists:users,id',
@@ -318,8 +320,8 @@ class PenarikanOffline extends Component
             $this->reset(['nasabahId', 'produkId', 'nominal', 'lokasi', 'catatan', 'buktiBase64', 'buktiJenis']);
             $this->selectedNasabah = null;
             $this->persenKomisi = 0;
-            $this->nominalKomisi = 0;
-            $this->nominalDiterima = 0;
+            $this->nominalKomisi = '0.00';
+            $this->nominalDiterima = '0';
             $this->loadProduk();
 
             if ($hasil['langsung']) {
@@ -334,7 +336,7 @@ class PenarikanOffline extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.kolektor.penarikan-offline');
     }

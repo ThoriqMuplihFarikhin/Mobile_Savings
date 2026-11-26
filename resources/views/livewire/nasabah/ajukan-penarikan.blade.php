@@ -113,23 +113,41 @@
 
             {{-- 2. Pemilihan Produk Tabungan --}}
             <div>
-                <label class="mb-1.5 block text-xs font-medium text-body" for="produk-tabungan">
-                    Produk tabungan
-                </label>
-                <select id="produk-tabungan" wire:model.live="produkId"
-                    class="w-full rounded-2xl border border-hairline-strong bg-white px-3.5 py-3 text-xs text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-surface">
-                    <option value="">-- Pilih produk tabungan --</option>
-                    @foreach($produkList as $produk)
-                        @php
-                            $saldoItem = optional($saldoList->firstWhere('produk_id', $produk->id))->saldo ?? 0;
-                        @endphp
-                        <option value="{{ $produk->id }}">
-                            {{ $produk->nama }}{{ $produk->status !== 'aktif' ? ' (nonaktif)' : '' }} · Rp {{ number_format($saldoItem, 0, ',', '.') }}
-                        </option>
-                    @endforeach
-                </select>
+                <p class="mb-1.5 block text-xs font-medium text-body">Produk tabungan</p>
+                @if($saldoList->count() > 0)
+                    <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        @foreach($saldoList as $saldo)
+                            @php
+                                $produk = $saldo->produk;
+                                $terpilih = (string) $produkId === (string) $saldo->produk_id;
+                            @endphp
+                            <button type="button" wire:click="$set('produkId', '{{ $saldo->produk_id }}')"
+                                class="flex items-center justify-between gap-2 rounded-2xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $terpilih ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline bg-white text-ink hover:border-hairline-strong dark:bg-surface' }}">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="truncate text-sm font-semibold">{{ $produk->nama ?? '-' }}</p>
+                                        @if(($produk->tipe ?? null) === 'paket')
+                                            <span class="rounded-full bg-white/60 px-1.5 py-0.5 text-xs text-primary dark:bg-surface">Paket</span>
+                                        @endif
+                                        @if(($produk->status ?? null) === 'nonaktif')
+                                            <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">(nonaktif)</span>
+                                        @endif
+                                    </div>
+                                    <p class="mt-0.5 text-xs opacity-75">Saldo saat ini</p>
+                                </div>
+                                <span class="shrink-0 text-sm font-semibold">
+                                    <x-ui.rupiah :nilai="$saldo->saldo" />
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="rounded-2xl border border-hairline bg-surface-inset px-3.5 py-3 text-sm text-mute dark:bg-surface">
+                        Anda belum memiliki rekening tabungan terdaftar.
+                    </p>
+                @endif
                 @error('produkId')
-                    <p class="mt-1 flex items-center gap-1 text-xs text-danger dark:text-dark-danger-text">
+                    <p class="mt-1.5 flex items-center gap-1 text-xs text-danger dark:text-dark-danger-text">
                         <flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />
                         <span>{{ $message }}</span>
                     </p>
@@ -243,7 +261,7 @@
             {{-- 7. Tombol Aksi Bawah & Alasan Nonaktif --}}
             @php
                 $alasanNonaktif = match (true) {
-                    empty($produkId) => 'Pilih produk tabungan terlebih dahulu.',
+                    empty($produkId) => 'Pilih rekening tabungan terlebih dahulu.',
                     empty($nominal) || (float) $nominal <= 0 => 'Isi nominal penarikan.',
                     $saldoTerpilih !== null && (float) $nominal > (float) $saldoTerpilih => 'Saldo produk belum mencukupi.',
                     $selectedProduk && (int) $nominalMinimal > 0 && (float) $nominal < (int) $nominalMinimal && (float) $nominal !== (float) $saldoTerpilih => 'Nominal di bawah minimal penarikan.',
@@ -302,7 +320,7 @@
                             <h2 id="judul-konfirmasi-penarikan" class="text-base font-semibold tracking-tight text-ink dark:text-zinc-100">Konfirmasi penarikan</h2>
                             <p class="mt-0.5 text-xs text-mute dark:text-zinc-400">Periksa rincian lalu masukkan PIN Anda.</p>
                         </div>
-                        <button wire:click="tutupKonfirmasi" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400" aria-label="Tutup">
+                        <button wire:click="tutupKonfirmasi" class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400" aria-label="Tutup">
                             <flux:icon.x-mark class="size-4" />
                         </button>
                     </div>

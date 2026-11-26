@@ -270,3 +270,31 @@ it('mengabaikan seksi laporan yang tidak dikenal', function () {
 
     expect($tes->get('seksi'))->toBe('keuangan');
 });
+
+it('mendukung pencarian per tab lompat ke mutasi nasabah dan preset periode kustom', function () {
+    ['admin' => $admin, 'kolektorA' => $kolektorA, 'kolektorB' => $kolektorB, 'nasabah' => $nasabah, 'paket' => $paket] = p62Fixture();
+    $nasabahLain = User::factory()->nasabah()->create(['name' => 'Nasabah Cadangan']);
+
+    $this->actingAs($admin);
+
+    Livewire::test(Laporan::class)
+        ->call('setFilterPeriode', '7_hari')
+        ->assertSet('presetPeriode', '7_hari')
+        ->call('setFilterPeriode', 'kustom')
+        ->assertSet('presetPeriode', 'kustom')
+        ->call('pilihSeksi', 'kolektor')
+        ->set('search', 'Kolektor A')
+        ->assertSee('Kolektor A')
+        ->assertDontSee('Kolektor B')
+        ->call('pilihSeksi', 'nasabah')
+        ->assertSet('search', '')
+        ->set('search', $nasabah->name)
+        ->assertSee($nasabah->name)
+        ->assertDontSee($nasabahLain->name)
+        ->call('bukaMutasi', $nasabah->id)
+        ->assertSet('seksi', 'mutasi')
+        ->assertSet('mutasiNasabahId', $nasabah->id)
+        ->assertSet('search', '')
+        ->assertSee('Cetak Rekap')
+        ->assertSee('Detail Nasabah');
+});

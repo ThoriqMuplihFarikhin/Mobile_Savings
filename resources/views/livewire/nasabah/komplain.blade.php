@@ -100,7 +100,7 @@
                         <option value="">Tidak ada transaksi terkait</option>
                         @foreach($riwayatTransaksi as $trx)
                             <option value="{{ $trx->id }}">
-                                {{ $trx->tanggal_transaksi->translatedFormat('d M Y') }} — {{ $trx->produk->nama ?? '-' }} — Rp {{ number_format($trx->nominal, 0, ',', '.') }}
+                                {{ $trx->tanggal_transaksi->translatedFormat('d M Y') }} · {{ $trx->produk->nama ?? '-' }} · Rp {{ number_format($trx->nominal, 0, ',', '.') }}
                             </option>
                         @endforeach
                     </select>

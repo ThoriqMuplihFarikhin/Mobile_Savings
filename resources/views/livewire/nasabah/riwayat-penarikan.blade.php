@@ -19,7 +19,7 @@
             Tabungan
         </a>
         <a href="{{ route('nasabah.riwayat.index') }}" wire:navigate
-           class="flex-1 rounded-full py-2 text-center text-xs font-semibold bg-white text-primary shadow-xs dark:bg-surface dark:text-primary-soft">
+           class="flex-1 rounded-full py-2 text-center text-xs font-semibold bg-surface text-primary shadow-xs dark:text-primary-soft">
             Penarikan
         </a>
     </div>
@@ -47,13 +47,13 @@
     @endphp
     @if($penarikan->isNotEmpty())
         <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="rounded-2xl border border-hairline bg-surface p-3.5 shadow-xs">
                 <span class="text-xs text-mute">Selesai ditarik</span>
                 <p class="mt-1 text-base font-semibold text-primary">
                     <x-ui.rupiah :nilai="$totalDitarik" />
                 </p>
             </div>
-            <div class="rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="rounded-2xl border border-hairline bg-surface p-3.5 shadow-xs">
                 <span class="text-xs text-mute">Sedang diajukan</span>
                 <p class="mt-1 text-base font-semibold text-info">
                     <x-ui.rupiah :nilai="$totalDiajukan" />
@@ -135,8 +135,8 @@
                                 Alasan pembatalan (opsional)
                             </label>
                             <input type="text" id="alasan-batal-{{ $item->id }}"
-                                wire:model.defer="alasanBatal"
-                                class="w-full rounded-xl border border-hairline-strong bg-white px-3 py-2 text-xs text-ink placeholder:text-mute focus:border-danger focus:outline-none focus:ring-2 focus:ring-danger/20 dark:bg-surface"
+                                wire:model="alasanBatal"
+                                class="w-full rounded-xl border border-hairline-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-mute focus:border-danger focus:outline-none focus:ring-2 focus:ring-danger/20"
                                 placeholder="Contoh: dana tidak jadi dipakai" />
                             <div class="flex items-center gap-2">
                                 <button type="button"

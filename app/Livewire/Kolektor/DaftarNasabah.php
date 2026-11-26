@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -25,23 +26,17 @@ class DaftarNasabah extends Component
         return 'kolektor';
     }
 
-    public $showForm = false;
+    public bool $showForm = false;
 
     public bool $modeOffline = false;
 
-    public $nama = '';
+    public string $nama = '';
 
     public string $noHp = '';
 
-    public $alamat = '';
+    public string $alamat = '';
 
-    public $tanggalLahir = '';
-
-    public $jenisKelamin = 'laki-laki';
-
-    public $pekerjaan = '';
-
-    public function render()
+    public function render(): View
     {
         $nasabahList = NasabahProfil::where('didaftarkan_oleh', Auth::id())
             ->with('user')
@@ -51,22 +46,28 @@ class DaftarNasabah extends Component
         return view('livewire.kolektor.daftar-nasabah', compact('nasabahList'));
     }
 
-    public function toggleForm()
+    public function updatedModeOffline(bool $value): void
     {
-        $this->showForm = ! $this->showForm;
-        $this->reset(['nama', 'noHp', 'alamat', 'tanggalLahir', 'jenisKelamin', 'pekerjaan', 'modeOffline']);
+        if ($value) {
+            $this->noHp = '';
+            $this->resetValidation('noHp');
+        }
     }
 
-    public function submit()
+    public function toggleForm(): void
+    {
+        $this->showForm = ! $this->showForm;
+        $this->reset(['nama', 'noHp', 'alamat', 'modeOffline']);
+        $this->resetValidation();
+    }
+
+    public function submit(): void
     {
         $modeOffline = $this->modeOffline;
 
         $aturan = [
             'nama' => 'required|string|min:3',
             'alamat' => 'required|string|min:5',
-            'tanggalLahir' => 'required|date|before:today',
-            'jenisKelamin' => 'required|in:laki-laki,perempuan',
-            'pekerjaan' => 'nullable|string',
         ];
 
         if ($modeOffline) {
@@ -95,9 +96,6 @@ class DaftarNasabah extends Component
             $user->nasabahProfil()->create([
                 'nama' => $this->nama,
                 'alamat' => $this->alamat,
-                'tanggal_lahir' => $this->tanggalLahir,
-                'jenis_kelamin' => $this->jenisKelamin,
-                'pekerjaan' => $this->pekerjaan ?: null,
                 'didaftarkan_oleh' => Auth::id(),
                 'status_pendaftaran' => 'pending_verifikasi',
             ]);
@@ -113,7 +111,8 @@ class DaftarNasabah extends Component
         ]);
 
         $this->showForm = false;
-        $this->reset(['nama', 'noHp', 'alamat', 'tanggalLahir', 'jenisKelamin', 'pekerjaan', 'modeOffline']);
+        $this->reset(['nama', 'noHp', 'alamat', 'modeOffline']);
+        $this->resetValidation();
 
         if ($modeOffline) {
             session()->flash('success', 'Nasabah offline berhasil didaftarkan! Nomor HP dikosongkan dan akun ditandai mode offline tanpa PIN awal. Menunggu verifikasi dari admin.');

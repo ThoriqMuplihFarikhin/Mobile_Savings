@@ -25,9 +25,9 @@ mobile/
 
 | Flavor   | applicationId         | Nama aplikasi  | Start path     | Aksen  |
 |----------|-----------------------|----------------|----------------|--------|
-| nasabah  | `id.tabungan.nasabah` | Tabungan       | `/login`       | hijau  |
-| kolektor | `id.tabungan.kolektor`| Tabungan Kolektor | `/login/kolektor` | biru |
-| admin    | `id.tabungan.admin`   | Tabungan Admin | `/login/admin` | gelap  |
+| nasabah  | `id.tabungan.nasabah` | KawalDuit       | `/login`       | hijau  |
+| kolektor | `id.tabungan.kolektor`| KawalDuit Kolektor | `/login/kolektor` | biru |
+| admin    | `id.tabungan.admin`   | KawalDuit Admin | `/login/admin` | gelap  |
 
 `applicationId` berbeda agar ketiganya bisa terpasang bersamaan di satu perangkat.
 

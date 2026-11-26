@@ -21,7 +21,6 @@ function seedHarianPaket(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Harian',
         'alamat' => 'Jl. Harian No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

@@ -6,7 +6,7 @@
 
         <div class="relative flex items-center gap-3.5">
             @if(auth()->user()->foto_profil_path)
-                <img src="{{ asset('storage/'.auth()->user()->foto_profil_path) }}" alt="Foto Profil"
+                <img src="{{ asset('storage/'.auth()->user()->foto_profil_path) }}" alt="Foto Profil" width="56" height="56"
                      class="size-14 rounded-full border-2 border-white/20 object-cover shadow-xs" />
             @else
                 <div class="flex size-14 shrink-0 items-center justify-center rounded-full bg-info-soft text-lg font-semibold text-info" aria-hidden="true">

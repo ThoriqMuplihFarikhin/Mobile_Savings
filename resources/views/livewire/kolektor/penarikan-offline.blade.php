@@ -125,37 +125,44 @@
                 @error('nasabahId') <p class="mt-1.5 flex items-center gap-1 text-xs text-danger-deep"><flux:icon.exclamation-circle class="size-3.5 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
             </div>
 
-            {{-- Saldo Saat Ini --}}
+            {{-- 2. Pilih Produk Tabungan --}}
             @if($selectedNasabah)
-                <div class="rounded-xl border border-hairline bg-inset p-3.5">
-                    <span class="text-xs font-medium text-mute block mb-1.5">Saldo rekening nasabah</span>
+                <div>
+                    <label class="mb-1.5 block text-xs font-semibold text-mute">2. PRODUK TABUNGAN</label>
                     @if($selectedNasabah->user->saldoProduks->count() > 0)
-                        <div class="space-y-1.5">
-                            @foreach($selectedNasabah->user->saldoProduks as $s)
-                                <div class="flex items-center justify-between gap-3 text-xs">
-                                    <span class="text-body">{{ $s->produk->nama }}</span>
-                                    <span class="font-semibold text-ink"><x-ui.rupiah :nilai="$s->saldo" /></span>
-                                </div>
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            @foreach($selectedNasabah->user->saldoProduks as $saldo)
+                                @php
+                                    $terpilih = (int) $produkId === $saldo->produk_id;
+                                @endphp
+                                <button type="button" wire:click="$set('produkId', {{ $saldo->produk_id }})"
+                                    class="flex items-center justify-between gap-2 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $terpilih ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline bg-inset text-ink hover:border-hairline-strong' }}">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <p class="truncate text-sm font-semibold">{{ $saldo->produk->nama }}</p>
+                                            @if($saldo->produk->tipe === 'paket')
+                                                <span class="rounded-full bg-white/60 px-1.5 py-0.5 text-xs text-primary dark:bg-surface">Paket</span>
+                                            @endif
+                                            @if($saldo->produk->status === 'nonaktif')
+                                                <span class="rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-deep">(nonaktif)</span>
+                                            @endif
+                                        </div>
+                                        <p class="mt-0.5 text-xs opacity-75">Saldo saat ini</p>
+                                    </div>
+                                    <span class="shrink-0 text-sm font-semibold">
+                                        <x-ui.rupiah :nilai="$saldo->saldo" />
+                                    </span>
+                                </button>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-xs text-mute">Nasabah belum memiliki saldo tersimpan.</p>
+                        <p class="rounded-xl border border-hairline bg-inset px-3.5 py-3 text-sm text-mute">
+                            Nasabah ini belum memiliki rekening tabungan terdaftar.
+                        </p>
                     @endif
+                    @error('produkId') <p class="mt-1.5 flex items-center gap-1 text-xs text-danger-deep"><flux:icon.exclamation-circle class="size-3.5 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
                 </div>
             @endif
-
-            {{-- 2. Pilih Produk Tabungan --}}
-            <div>
-                <label class="mb-1.5 block text-xs font-semibold text-mute">2. PRODUK TABUNGAN</label>
-                <select wire:model.live="produkId"
-                    class="w-full rounded-xl border border-hairline-strong bg-white px-3.5 py-3 text-sm text-ink focus:border-primary focus:outline-none dark:bg-surface">
-                    <option value="">-- Pilih produk tabungan --</option>
-                    @foreach($produkList as $produk)
-                        <option value="{{ $produk->id }}">{{ $produk->nama }} ({{ $produk->tipe === 'paket' ? 'Paket' : 'Bebas' }}){{ $produk->status !== 'aktif' ? ' (nonaktif)' : '' }}</option>
-                    @endforeach
-                </select>
-                @error('produkId') <p class="mt-1.5 flex items-center gap-1 text-xs text-danger-deep"><flux:icon.exclamation-circle class="size-3.5 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
-            </div>
 
             {{-- 3. Nominal Penarikan --}}
             <div>
@@ -267,7 +274,7 @@
                             <button type="button" x-on:click="hapusTandaTangan()"
                                 class="font-semibold text-primary hover:underline">Hapus</button>
                         </div>
-                        <div class="overflow-hidden rounded-xl border border-hairline bg-white dark:bg-surface">
+                        <div class="overflow-hidden rounded-xl border border-hairline bg-surface">
                             <canvas id="canvas-bukti-penarikan"
                                 style="width:100%;height:130px;display:block;"
                                 class="touch-none"></canvas>
@@ -281,7 +288,7 @@
                             <span class="text-xs font-semibold text-ink">Ambil / pilih foto bukti</span>
                             <span class="mt-0.5 text-xs text-subtle">Buku tabungan dicoret atau penyerahan uang (maks. 1,5 MB)</span>
                         </label>
-                        <img x-show="$wire.buktiBase64" :src="$wire.buktiBase64" alt="Preview bukti"
+                        <img x-show="$wire.buktiBase64" :src="$wire.buktiBase64" alt="Preview bukti" width="960" height="384"
                             class="h-32 w-full rounded-xl border border-hairline bg-white object-contain">
                     </div>
 

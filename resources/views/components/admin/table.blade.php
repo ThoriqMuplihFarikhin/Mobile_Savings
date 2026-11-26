@@ -9,7 +9,7 @@
     'pagination' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-[14px] border border-hairline bg-surface shadow-xs transition-colors']) }}>
+<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-[14px] border border-hairline bg-surface transition-colors']) }}>
     @if(isset($toolbar))
         {{ $toolbar }}
     @endif

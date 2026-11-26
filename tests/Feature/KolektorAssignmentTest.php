@@ -18,7 +18,6 @@ it('allows admin to assign nasabah to kolektor', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -47,7 +46,6 @@ it('allows admin to remove nasabah assignment', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -82,7 +80,6 @@ it('allows kolektor deactivation with unsettled cash and logs it (D12)', functio
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -141,4 +138,35 @@ it('allows kolektor deactivation when no unsettled cash', function () {
         'id' => $kolektor->id,
         'status_akun' => 'terkunci',
     ]);
+});
+
+it('filters available nasabah by name or phone in assign modal', function () {
+    $admin = User::factory()->admin()->create();
+    $kolektor = User::factory()->kolektor()->create();
+    $budi = User::factory()->nasabah()->create(['name' => 'Budi Santoso', 'no_hp' => '08111111111']);
+    $siti = User::factory()->nasabah()->create(['name' => 'Siti Aminah', 'no_hp' => '08222222222']);
+
+    NasabahProfil::create([
+        'user_id' => $budi->id,
+        'nama' => 'Budi Santoso',
+        'alamat' => 'Jl. Melati No. 1',
+        'didaftarkan_oleh' => $admin->id,
+        'status_pendaftaran' => 'aktif',
+    ]);
+    NasabahProfil::create([
+        'user_id' => $siti->id,
+        'nama' => 'Siti Aminah',
+        'alamat' => 'Jl. Mawar No. 2',
+        'didaftarkan_oleh' => $admin->id,
+        'status_pendaftaran' => 'aktif',
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(KelolaKolektor::class)
+        ->call('toggleAssign', $kolektor->id)
+        ->set('assignSearch', 'Budi')
+        ->assertViewHas('availableNasabah', fn (array $items) => count($items) === 1 && $items[0]->user_id === $budi->id)
+        ->set('assignSearch', '08222222222')
+        ->assertViewHas('availableNasabah', fn (array $items) => count($items) === 1 && $items[0]->user_id === $siti->id);
 });

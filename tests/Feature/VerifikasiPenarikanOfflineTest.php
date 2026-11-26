@@ -20,7 +20,6 @@ function createOfflineApprovedPenarikan(User $kolektor, User $nasabah): Transaks
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -185,7 +184,6 @@ it('rejects verification from kolektor not assigned to nasabah', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor2->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -240,7 +238,6 @@ it('rejects verification for pending withdrawal', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -294,7 +291,6 @@ it('rejects verification for kantor withdrawal', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -348,7 +344,6 @@ it('blocks admin from marking rumah_kolektor offline withdrawal as complete', fu
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -392,7 +387,6 @@ it('allows admin to mark kantor offline withdrawal as complete', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

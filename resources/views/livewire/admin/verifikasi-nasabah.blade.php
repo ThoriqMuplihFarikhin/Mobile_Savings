@@ -61,14 +61,11 @@
                             <td class="px-4 py-3">
                                 <div class="font-medium text-ink">{{ $item->nama }}</div>
                                 <div class="text-xs text-mute mt-0.5">
-                                    {{ $item->jenis_kelamin }} &middot; {{ $item->pekerjaan ?? '-' }}
-                                    @if($item->tanggal_lahir)
-                                        &middot; <span class="tabular-nums">Lahir: {{ $item->tanggal_lahir->format('d/m/Y') }}</span>
-                                    @endif
+                                    {{ $isOffline ? 'Offline' : 'Digital' }}
                                 </div>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-xs text-body tabular-nums">
-                                {{ $item->user?->no_hp ?? '— (offline)' }}
+                                {{ $item->user?->no_hp ?? '- (offline)' }}
                             </td>
                             <td class="max-w-[220px] truncate px-4 py-3 text-xs text-mute">
                                 {{ $item->alamat }}
@@ -129,7 +126,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-sm font-semibold text-ink">{{ $item->nama }}</p>
-                            <p class="text-xs text-mute mt-0.5">{{ $item->user?->no_hp ?? '— (offline)' }}</p>
+                            <p class="text-xs text-mute mt-0.5">{{ $item->user?->no_hp ?? '- (offline)' }}</p>
                         </div>
                         <x-admin.status-chip
                             domain="mode_akses"
@@ -147,14 +144,9 @@
                             <span class="text-mute block">Didaftarkan Oleh</span>
                             <span class="text-ink font-medium">{{ $item->didaftarkanOleh->name ?? '-' }}</span>
                         </div>
-                        <div class="col-span-2">
-                            <span class="text-mute block">Profil</span>
-                            <span class="text-ink font-medium">
-                                {{ $item->jenis_kelamin }} &middot; {{ $item->pekerjaan ?? '-' }}
-                                @if ($item->tanggal_lahir)
-                                    &middot; Lahir: {{ $item->tanggal_lahir->format('d/m/Y') }}
-                                @endif
-                            </span>
+                        <div>
+                            <span class="text-mute block">Mode Akses</span>
+                            <span class="text-ink font-medium">{{ $item->user?->isOffline() ? 'Offline' : 'Digital' }}</span>
                         </div>
                     </div>
 

@@ -38,29 +38,29 @@
     {{-- 3. Card Pencapaian (Gamification) --}}
     <div class="rounded-[20px] border border-hairline-warm bg-white p-4 shadow-[0_1px_2px_rgba(20,83,45,.06)] dark:border-hairline/60 dark:bg-surface">
         <h2 class="mb-3 text-sm font-semibold text-ink dark:text-zinc-100">Pencapaian</h2>
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5 dark:bg-zinc-800">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs">
-                    <flux:icon.fire class="size-5" />
+        <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
+                <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs sm:size-11">
+                    <flux:icon.fire class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold text-ink dark:text-zinc-100 tabular-nums">{{ $streakTepatWaktu }} hari</span>
-                <span class="text-xs text-mute">tepat waktu</span>
+                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $streakTepatWaktu }} hari</span>
+                <span class="text-xs leading-tight text-mute sm:text-xs">tepat waktu</span>
             </div>
 
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5 dark:bg-zinc-800">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs">
-                    <flux:icon.star class="size-5" />
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
+                <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs sm:size-11">
+                    <flux:icon.star class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold text-ink dark:text-zinc-100 tabular-nums">{{ $totalKunjunganLancar }}</span>
-                <span class="text-xs text-mute">kunjungan lancar</span>
+                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $totalKunjunganLancar }}</span>
+                <span class="text-xs leading-tight text-mute sm:text-xs">kunjungan lancar</span>
             </div>
 
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5 dark:bg-zinc-800">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-inset text-mute shadow-xs dark:bg-zinc-700">
-                    <flux:icon.users class="size-5" />
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
+                <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-inset text-mute shadow-xs dark:bg-zinc-700 sm:size-11">
+                    <flux:icon.users class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold text-ink dark:text-zinc-100 tabular-nums">{{ $totalNasabahBinaan }}</span>
-                <span class="text-xs text-mute">nasabah binaan</span>
+                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $totalNasabahBinaan }}</span>
+                <span class="text-xs leading-tight text-mute sm:text-xs">nasabah binaan</span>
             </div>
         </div>
     </div>
@@ -69,7 +69,7 @@
     <div class="divide-y divide-hairline overflow-hidden rounded-[20px] border border-hairline-warm bg-white shadow-[0_1px_2px_rgba(20,83,45,.06)] dark:border-hairline/60 dark:bg-surface">
         {{-- Edit Profil --}}
         <a href="{{ route('profile.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-on-primary-soft" aria-hidden="true">
                 <flux:icon.user class="size-5" />
             </div>
@@ -93,16 +93,18 @@
             </div>
             <button @click="$store.textSize.toggle()" type="button" role="switch"
                     :aria-checked="$store.textSize?.isBig ? 'true' : 'false'" aria-label="Teks besar"
-                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                    :class="$store.textSize?.isBig ? 'bg-primary' : 'bg-hairline-strong'">
-                <span class="pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out"
-                      :class="$store.textSize?.isBig ? 'translate-x-5' : 'translate-x-0'"></span>
+                    class="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out"
+                      :class="$store.textSize?.isBig ? 'bg-primary' : 'bg-hairline-strong'">
+                    <span class="pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out"
+                          :class="$store.textSize?.isBig ? 'translate-x-5' : 'translate-x-0'"></span>
+                </span>
             </button>
         </div>
 
         {{-- Serah Terima Paket --}}
         <a href="{{ route('serah-terima.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-on-primary-soft" aria-hidden="true">
                 <flux:icon.gift class="size-5" />
             </div>
@@ -115,7 +117,7 @@
 
         {{-- Mode Gelap --}}
         <a href="{{ route('appearance.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-inset text-mute" aria-hidden="true">
                 <flux:icon.moon class="size-5" />
             </div>
@@ -128,7 +130,7 @@
 
         {{-- Ganti PIN --}}
         <a href="{{ route('security.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tile-teal-bg text-tile-teal-fg" aria-hidden="true">
                 <flux:icon.shield-check class="size-5" />
             </div>
@@ -141,7 +143,7 @@
 
         {{-- Riwayat Absensi --}}
         <a href="{{ route('kolektor.riwayat-absensi.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info" aria-hidden="true">
                 <flux:icon.clock class="size-5" />
             </div>
@@ -154,7 +156,7 @@
 
         {{-- Ajukan Izin / Cuti --}}
         <a href="{{ route('kolektor.izin.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning-deep" aria-hidden="true">
                 <flux:icon.document-text class="size-5" />
             </div>
@@ -167,7 +169,7 @@
 
         {{-- Verifikasi Penarikan --}}
         <a href="{{ route('kolektor.verifikasi-penarikan.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tile-teal-bg text-tile-teal-fg" aria-hidden="true">
                 <flux:icon.check-badge class="size-5" />
             </div>
@@ -180,7 +182,7 @@
 
         {{-- Penarikan Offline --}}
         <a href="{{ route('kolektor.penarikan-offline.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info" aria-hidden="true">
                 <flux:icon.arrow-down-tray class="size-5" />
             </div>
@@ -204,13 +206,15 @@
             </div>
             <button wire:click="toggleNotifikasiWa" type="button" role="switch"
                     aria-checked="{{ $notifikasiWaAktif ? 'true' : 'false' }}" aria-label="Notifikasi WhatsApp"
-                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 {{ $notifikasiWaAktif ? 'bg-primary' : 'bg-hairline-strong' }}">
-                <span class="pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out {{ $notifikasiWaAktif ? 'translate-x-5' : 'translate-x-0' }}"></span>
+                    class="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out {{ $notifikasiWaAktif ? 'bg-primary' : 'bg-hairline-strong' }}">
+                    <span class="pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out {{ $notifikasiWaAktif ? 'translate-x-5' : 'translate-x-0' }}"></span>
+                </span>
             </button>
         </div>
         {{-- Keluar Akun --}}
         <button wire:click="logout" wire:confirm="Yakin ingin keluar dari akun?" type="button"
-                class="group flex min-h-14 w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-inset">
+                class="group flex min-h-14 w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-inset focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
             <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-inset text-body" aria-hidden="true">
                 <flux:icon.arrow-right-start-on-rectangle class="size-5" />
             </div>

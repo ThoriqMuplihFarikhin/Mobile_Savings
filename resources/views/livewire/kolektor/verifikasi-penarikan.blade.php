@@ -98,7 +98,7 @@
                         <p class="text-xs text-mute dark:text-zinc-400">Minta nasabah mengetik PIN 6 angka</p>
                     </div>
                     <button type="button" wire:click="tutupModal" aria-label="Tutup"
-                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>

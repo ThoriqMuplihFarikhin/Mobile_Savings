@@ -56,3 +56,42 @@ it('menampilkan log aktivitas dengan tabel desktop dan kartu mobile', function (
         ->assertSee('Lilis Suryani')
         ->assertDontSee('Siti Aminah');
 });
+
+it('dapat memfilter berdasarkan tanggal membuka drawer detail dan mereset filter log', function () {
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+
+    $logHariIni = App\Models\LogAktivitas::create([
+        'user_id' => $admin->id,
+        'aksi' => 'rekon',
+        'entitas_terkait' => 'setoran_kolektor_kantor',
+        'entitas_id' => 99,
+        'detail' => ['kolektor_nama' => 'Kolektor Hari Ini', 'diterima' => 150000],
+        'ip_address' => '127.0.0.1',
+        'timestamp' => now(),
+    ]);
+
+    App\Models\LogAktivitas::create([
+        'user_id' => $admin->id,
+        'aksi' => 'setor',
+        'entitas_terkait' => 'transaksi_setoran',
+        'entitas_id' => 100,
+        'detail' => ['nasabah_nama' => 'Nasabah Kemarin', 'nominal' => 25000],
+        'ip_address' => '127.0.0.1',
+        'timestamp' => now()->subDay(),
+    ]);
+
+    Livewire::test(LogAktivitas::class)
+        ->set('tanggalFilter', now()->toDateString())
+        ->assertSee('Kolektor Hari Ini')
+        ->assertDontSee('Nasabah Kemarin')
+        ->call('showDetail', $logHariIni->id)
+        ->assertSee('Detail Log Aktivitas')
+        ->assertSee('setoran_kolektor_kantor #99')
+        ->call('tutupDetail')
+        ->assertDontSee('Metadata Kejadian')
+        ->call('resetFilter')
+        ->assertSet('tanggalFilter', '')
+        ->assertSee('Kolektor Hari Ini')
+        ->assertSee('Nasabah Kemarin');
+});

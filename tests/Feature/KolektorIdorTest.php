@@ -23,7 +23,6 @@ it('rejects kolektor input setoran for nasabah not assigned to them via IDOR', f
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor2->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -51,7 +50,6 @@ it('allows kolektor input setoran for their own assigned nasabah', function () {
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -80,7 +78,6 @@ it('rejects kolektor penarikan offline for nasabah not assigned to them via IDOR
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor2->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -108,7 +105,6 @@ it('allows kolektor penarikan offline for their own assigned nasabah', function 
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Test',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -137,7 +133,6 @@ function seedJadwalIdor(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Jadwal',
         'alamat' => 'Jl. Jadwal No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektor2->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -243,7 +238,6 @@ it('prevents kolektor A from viewing or opening modal for penarikan of nasabah o
         'user_id' => $nasabahB->id,
         'nama' => 'Nasabah Rahasia B',
         'alamat' => 'Jl. Rahasia No. 9',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $kolektorB->id,
         'status_pendaftaran' => 'aktif',
     ]);
@@ -347,7 +341,6 @@ it('prevents kolektor A from viewing kepesertaan paket of nasabah owned by kolek
         'user_id' => $nasabahB->id,
         'nama' => 'Nasabah Paket B',
         'alamat' => 'Jl. Paket No. 5',
-        'jenis_kelamin' => 'perempuan',
         'didaftarkan_oleh' => $kolektorB->id,
         'status_pendaftaran' => 'aktif',
     ]);

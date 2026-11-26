@@ -6,13 +6,12 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-surface">
             <flux:sidebar.header>
-                <div class="flex items-center gap-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
+                <div class="flex items-center gap-2.5">
+                    <x-app-logo-icon class="size-8 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-sm font-bold tracking-tight leading-tight"><span class="text-zinc-800 dark:text-zinc-200">Kawal</span><span class="text-primary">Duit</span></span>
+                        <span class="block text-[10px] font-semibold tracking-widest text-zinc-400 dark:text-zinc-500 uppercase">Tabungan Digital</span>
                     </div>
-                    <span class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">KawalDuit</span>
                     <x-peran-chip />
                 </div>
                 <flux:sidebar.collapse class="lg:hidden" />
@@ -66,9 +65,6 @@
                         <flux:sidebar.item icon="package" href="/nasabah/progres-paket" :current="request()->routeIs('nasabah.progres-paket.*')" wire:navigate>
                             {{ __('Progres Paket') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="circle-plus" href="/nasabah/pilih-paket" :current="request()->routeIs('nasabah.paket.pilih')" wire:navigate>
-                            {{ __('Ikuti Paket') }}
-                        </flux:sidebar.item>
                         <flux:sidebar.item icon="arrow-down-to-line" href="/nasabah/penarikan" :current="request()->routeIs('nasabah.penarikan.*')" wire:navigate>
                             {{ __('Penarikan') }}
                         </flux:sidebar.item>
@@ -112,6 +108,11 @@
         <!-- Mobile User Menu -->
         <flux:header class="lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="menu" inset="left" />
+
+            <div class="flex items-center gap-2">
+                <x-app-logo-icon class="size-6 shrink-0" />
+                <span class="text-sm font-semibold tracking-tight"><span class="text-zinc-800 dark:text-zinc-200">Kawal</span><span class="text-brand-700 dark:text-brand-300">Duit</span></span>
+            </div>
 
             <flux:spacer />
 

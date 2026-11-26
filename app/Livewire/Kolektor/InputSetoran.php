@@ -6,6 +6,7 @@ use App\Actions\Setoran\CatatSetoranAction;
 use App\Actions\Tabungan\HitungTunggakanAction;
 use App\Livewire\Concerns\AuthorizesRole;
 use App\Livewire\Concerns\ValidatesKolektorNasabah;
+use App\Models\AbsensiKolektor;
 use App\Models\KolektorNasabah;
 use App\Models\NasabahProfil;
 use App\Models\ProdukTabungan;
@@ -186,6 +187,17 @@ class InputSetoran extends Component
 
     public function submit()
     {
+        $sudahAbsenMasuk = AbsensiKolektor::where('kolektor_id', Auth::id())
+            ->whereDate('tanggal', today())
+            ->whereNotNull('waktu_masuk')
+            ->exists();
+
+        if (! $sudahAbsenMasuk) {
+            session()->flash('error', 'Anda harus absen masuk hari ini sebelum mencatat setoran.');
+
+            return;
+        }
+
         $produk = ProdukTabungan::whereKey($this->produkId)->first();
         $minimalSetor = max(1000, (int) ($produk->minimal_setor ?? 0));
 
@@ -291,6 +303,11 @@ class InputSetoran extends Component
                 ->find($this->lastSetoranId)
             : null;
 
-        return view('livewire.kolektor.input-setoran', compact('riwayatHariIni', 'totalBelumDisetor', 'lastSetoran'));
+        $sudahAbsenHariIni = AbsensiKolektor::where('kolektor_id', Auth::id())
+            ->whereDate('tanggal', today())
+            ->whereNotNull('waktu_masuk')
+            ->exists();
+
+        return view('livewire.kolektor.input-setoran', compact('riwayatHariIni', 'totalBelumDisetor', 'lastSetoran', 'sudahAbsenHariIni'));
     }
 }

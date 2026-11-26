@@ -158,8 +158,6 @@ it('pesanan flash pin awal registrasi tidak tersimpan di log aktivitas', functio
         ->set('nama', 'Nasabah Baru')
         ->set('noHp', '081234567777')
         ->set('alamat', 'Jalan Registrasi 1')
-        ->set('tanggalLahir', '1995-05-05')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 

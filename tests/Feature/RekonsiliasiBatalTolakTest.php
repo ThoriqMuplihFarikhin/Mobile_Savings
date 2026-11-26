@@ -23,7 +23,6 @@ function seedRekonRbt(): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah Rekon Rbt',
         'alamat' => 'Jl. Test No. 1',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

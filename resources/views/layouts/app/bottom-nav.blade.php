@@ -33,7 +33,7 @@
                 $isActive = request()->routeIs($item['active']);
             @endphp
             <a wire:key="nav-item-{{ $loop->index }}" href="{{ $item['url'] }}" wire:navigate
-               class="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 text-xs transition-colors duration-150 {{ $isActive ? 'font-medium text-primary' : 'font-normal text-mute hover:text-ink' }}"
+               class="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 px-1 text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $isActive ? 'font-medium text-primary' : 'font-normal text-mute hover:text-ink' }}"
                @if($isActive) aria-current="page" @endif>
                 <span class="shrink-0 transition-transform duration-150 {{ $isActive ? 'scale-105' : '' }}" aria-hidden="true">{!! $item['icon'] !!}</span>
                 <span class="truncate">{{ $item['label'] }}</span>

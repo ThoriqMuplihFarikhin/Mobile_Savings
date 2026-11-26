@@ -24,8 +24,6 @@ it('membatalkan pembuatan user saat profil gagal dibuat pada pendaftaran kolekto
             ->set('nama', 'Nasabah Rollback')
             ->set('noHp', '081234567897')
             ->set('alamat', 'Jl. Rollback No. 1')
-            ->set('tanggalLahir', '1990-01-01')
-            ->set('jenisKelamin', 'laki-laki')
             ->call('submit');
     } catch (Throwable) {
         // exception model memang diizinkan menerus; yang diuji adalah rollback
@@ -45,8 +43,6 @@ it('membatalkan pembuatan user saat profil gagal dibuat pada registrasi admin', 
             ->set('nama', 'Nasabah Rollback Admin')
             ->set('noHp', '081234567898')
             ->set('alamat', 'Jl. Rollback Admin No. 1')
-            ->set('tanggalLahir', '1991-02-02')
-            ->set('jenisKelamin', 'perempuan')
             ->call('submit');
     } catch (Throwable) {
         // exception model memang diizinkan menerus; yang diuji adalah rollback

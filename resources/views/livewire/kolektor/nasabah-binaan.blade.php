@@ -6,50 +6,58 @@
             <p class="mt-0.5 text-xs text-mute">Daftar nasabah tabungan yang Anda tangani di lapangan.</p>
         </div>
         <a href="{{ route('kolektor.daftar-nasabah.index') }}" wire:navigate
-           class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95">
-            <flux:icon.plus class="size-3.5" aria-hidden="true" />
-            <span>+ Daftar</span>
+           class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
+            <flux:icon.plus class="size-4" aria-hidden="true" />
+            <span>Daftar</span>
         </a>
     </div>
 
-    {{-- Summary Cards (st4 style: compact 2x2 grid matching prototype) --}}
-    <div class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
-        <div class="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-3 shadow-xs dark:bg-surface">
-            <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium text-mute">Total binaan</span>
-                <flux:icon.users class="size-3.5 shrink-0 text-mute" aria-hidden="true" />
+    {{-- Summary Cards --}}
+    <div class="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div class="min-w-0 rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="flex items-center gap-2">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset text-mute">
+                    <flux:icon.users class="size-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 truncate text-xs font-medium text-mute">Total binaan</span>
             </div>
-            <p class="mt-1 text-base font-semibold tracking-tight tabular-nums text-ink sm:text-lg">
+            <p class="mt-2 text-lg font-semibold tracking-tight tabular-nums text-ink">
                 {{ $totalNasabah }}
             </p>
         </div>
 
-        <div class="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-3 shadow-xs dark:bg-surface">
-            <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium text-mute">Saldo dikelola</span>
-                <flux:icon.wallet class="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <div class="min-w-0 rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="flex items-center gap-2">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                    <flux:icon.wallet class="size-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 truncate text-xs font-medium text-mute">Saldo dikelola</span>
             </div>
-            <p class="mt-1 text-base font-semibold tracking-tight text-ink tabular-nums sm:text-lg truncate">
+            <p class="mt-2 truncate text-lg font-semibold tracking-tight tabular-nums text-ink">
                 <x-ui.rupiah :nilai="$totalSaldoDikelola" />
             </p>
         </div>
 
-        <div class="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-3 shadow-xs dark:bg-surface">
-            <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium text-mute">Ada tunggakan</span>
-                <flux:icon.exclamation-triangle class="size-3.5 shrink-0 {{ $totalNasabahTunggakan > 0 ? 'text-warning-deep' : 'text-mute' }}" aria-hidden="true" />
+        <div class="min-w-0 rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="flex items-center gap-2">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg {{ $totalNasabahTunggakan > 0 ? 'bg-warning-soft text-warning-deep' : 'bg-inset text-mute' }}">
+                    <flux:icon.exclamation-triangle class="size-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 truncate text-xs font-medium text-mute">Tunggakan</span>
             </div>
-            <p class="mt-1 text-base font-semibold tracking-tight tabular-nums sm:text-lg {{ $totalNasabahTunggakan > 0 ? 'text-warning-deep' : 'text-ink' }}">
+            <p class="mt-2 text-lg font-semibold tracking-tight tabular-nums {{ $totalNasabahTunggakan > 0 ? 'text-warning-deep' : 'text-ink' }}">
                 {{ $totalNasabahTunggakan }}
             </p>
         </div>
 
-        <div class="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-3 shadow-xs dark:bg-surface">
-            <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-medium text-mute">Binaan offline</span>
-                <flux:icon.signal-slash class="size-3.5 shrink-0 text-mute" aria-hidden="true" />
+        <div class="min-w-0 rounded-2xl border border-hairline bg-white p-3.5 shadow-xs dark:bg-surface">
+            <div class="flex items-center gap-2">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset text-mute">
+                    <flux:icon.signal-slash class="size-4" aria-hidden="true" />
+                </span>
+                <span class="min-w-0 truncate text-xs font-medium text-mute">Binaan offline</span>
             </div>
-            <p class="mt-1 text-base font-semibold tracking-tight tabular-nums text-ink sm:text-lg">
+            <p class="mt-2 text-lg font-semibold tracking-tight tabular-nums text-ink">
                 {{ $totalNasabahOffline }}
             </p>
         </div>
@@ -63,33 +71,34 @@
                    placeholder="Cari nama nasabah, alamat, atau no HP..."
                    class="w-full border-none bg-transparent p-0 text-sm text-ink placeholder:text-subtle focus:outline-none">
             @if($search)
-                <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="text-mute hover:text-ink">
+                <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mute transition hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <flux:icon.x-mark class="size-4" />
                 </button>
             @endif
         </div>
 
         {{-- Single Unified Filter Chips Bar --}}
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
             <button type="button" wire:click="$set('filterTunggakan', 'semua'); $set('filterMode', 'semua')"
-                class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $filterTunggakan === 'semua' && $filterMode === 'semua' ? 'border border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
+                class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $filterTunggakan === 'semua' && $filterMode === 'semua' ? 'border border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
                 Semua ({{ $totalNasabah }})
             </button>
 
             <button type="button" wire:click="$set('filterTunggakan', 'tunggakan'); $set('filterMode', 'semua')"
-                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $filterTunggakan === 'tunggakan' ? 'border border-warning bg-warning-soft text-warning-deep shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
-                <flux:icon.exclamation-triangle class="size-3.5" aria-hidden="true" />
-                Ada tunggakan ({{ $totalNasabahTunggakan }})
+                class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $filterTunggakan === 'tunggakan' ? 'border border-warning bg-warning-soft text-warning-deep shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
+                <flux:icon.exclamation-triangle class="size-4" aria-hidden="true" />
+                Tunggakan ({{ $totalNasabahTunggakan }})
             </button>
 
             <button type="button" wire:click="$set('filterTunggakan', 'semua'); $set('filterMode', 'offline')"
-                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $filterMode === 'offline' ? 'border border-hairline-strong bg-inset text-ink shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
-                <flux:icon.signal-slash class="size-3.5" aria-hidden="true" />
+                class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $filterMode === 'offline' ? 'border border-hairline-strong bg-inset text-ink shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
+                <flux:icon.signal-slash class="size-4" aria-hidden="true" />
                 Offline ({{ $totalNasabahOffline }})
             </button>
 
             <button type="button" wire:click="$set('filterTunggakan', 'semua'); $set('filterMode', 'digital')"
-                class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $filterMode === 'digital' ? 'border border-info bg-info-soft text-info shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
+                class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $filterMode === 'digital' ? 'border border-info bg-info-soft text-info shadow-xs' : 'border border-hairline bg-white text-body hover:bg-inset dark:bg-surface' }}">
                 Digital
             </button>
         </div>
@@ -103,7 +112,7 @@
                 $totalSaldoNasabah = $userNasabah ? $userNasabah->saldoProduks->sum('saldo') : 0;
                 $tunggakanActive = $userNasabah ? $userNasabah->kepesertaanPakets->whereNull('keputusan_akhir')->first() : null;
             @endphp
-            <div class="rounded-2xl border border-hairline bg-white p-4.5 shadow-xs transition hover:border-hairline-strong dark:bg-surface">
+            <div wire:key="nasabah-{{ $profil->user_id }}" x-data="{ detailBuka: false }" class="rounded-2xl border border-hairline bg-white p-4.5 shadow-xs transition hover:border-hairline-strong dark:bg-surface">
                 {{-- Header Nasabah: Identitas & Status --}}
                 <div class="flex items-start gap-3.5">
                     <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-on-primary-soft" aria-hidden="true">
@@ -111,119 +120,146 @@
                     </div>
 
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="truncate text-base font-semibold text-ink">
-                                {{ $profil->nama }}
-                            </h2>
-                            <x-ui.status-chip domain="pendaftaran" status="{{ $profil->status_pendaftaran }}" />
-                            @if($userNasabah && $userNasabah->isOffline())
-                                <span class="inline-flex items-center gap-1 rounded-full bg-inset px-2.5 py-0.5 text-xs font-medium text-body">
-                                    <flux:icon.signal-slash class="size-3" aria-hidden="true" />
-                                    Mode Offline
-                                </span>
-                            @endif
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="truncate text-base font-semibold text-ink">
+                                        {{ $profil->nama }}
+                                    </h2>
+                                    <x-ui.status-chip domain="pendaftaran" status="{{ $profil->status_pendaftaran }}" />
+                                    @if($userNasabah && $userNasabah->isOffline())
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-inset px-2.5 py-0.5 text-xs font-medium text-body">
+                                            <flux:icon.signal-slash class="size-3" aria-hidden="true" />
+                                            Mode Offline
+                                        </span>
+                                    @endif
+                                </div>
+                                <div class="mt-1 flex items-center gap-2 text-sm text-mute">
+                                    <span>Total saldo</span>
+                                    <span class="font-semibold tabular-nums text-primary">
+                                        <x-ui.rupiah :nilai="$totalSaldoNasabah" />
+                                    </span>
+                                </div>
+                            </div>
+
+                            <button type="button"
+                                @click="detailBuka = !detailBuka"
+                                :aria-expanded="detailBuka.toString()"
+                                aria-controls="detail-nasabah-{{ $profil->user_id }}"
+                                class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                <span x-text="detailBuka ? 'Tutup' : 'Detail'">Detail</span>
+                                <flux:icon.chevron-down class="size-4 transition-transform" ::class="detailBuka ? 'rotate-180' : ''" aria-hidden="true" />
+                            </button>
                         </div>
 
-                        <p class="mt-1 flex items-center gap-1.5 text-xs text-mute">
-                            <flux:icon.map-pin class="size-3.5 shrink-0" aria-hidden="true" />
-                            <span class="truncate">{{ $profil->alamat ?? 'Alamat belum diisi' }}</span>
-                        </p>
-
-                        @if($userNasabah && $userNasabah->no_hp)
-                            <div class="mt-1.5 flex items-center gap-2.5">
-                                <a href="tel:{{ $userNasabah->no_hp }}" class="inline-flex items-center gap-1 text-xs text-mute hover:text-primary">
-                                    <flux:icon.device-phone-mobile class="size-3.5" aria-hidden="true" />
-                                    <span class="tabular-nums">{{ $userNasabah->no_hp }}</span>
-                                </a>
-                                @php
-                                    $cleanHp = preg_replace('/[^0-9]/', '', $userNasabah->no_hp);
-                                    if (str_starts_with($cleanHp, '0')) {
-                                        $cleanHp = '62' . substr($cleanHp, 1);
-                                    }
-                                @endphp
-                                <a href="https://wa.me/{{ $cleanHp }}" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white">
-                                    <flux:icon.chat-bubble-left-right class="size-3" aria-hidden="true" />
-                                    WA
-                                </a>
+                        @if($tunggakanActive && $tunggakanActive->tunggakan > 0)
+                            <div class="mt-2 flex items-center justify-between gap-3 rounded-lg border border-warning-soft bg-warning-soft px-3 py-2 text-sm">
+                                <span class="flex items-center gap-1.5 font-medium text-warning-deep">
+                                    <flux:icon.exclamation-triangle class="size-4 shrink-0" aria-hidden="true" />
+                                    Tunggakan {{ $tunggakanActive->produk->nama ?? 'Paket' }}
+                                </span>
+                                <span class="shrink-0 font-semibold tabular-nums text-warning-deep">
+                                    {{ $tunggakanActive->tunggakan }} hari
+                                </span>
                             </div>
                         @endif
                     </div>
                 </div>
 
-                {{-- Box Rincian Saldo & Produk --}}
-                <div class="mt-3.5 rounded-xl border border-hairline bg-inset p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-mute">Total saldo tabungan</span>
-                        <span class="text-base font-semibold text-primary tabular-nums">
-                            <x-ui.rupiah :nilai="$totalSaldoNasabah" />
-                        </span>
-                    </div>
-
-                    @if($tunggakanActive && $tunggakanActive->tunggakan > 0)
-                        <div class="flex items-center justify-between rounded-lg border border-warning-soft bg-warning-soft px-3 py-2 text-xs">
-                            <span class="flex items-center gap-1.5 font-semibold text-warning-deep">
-                                <flux:icon.exclamation-triangle class="size-3.5 shrink-0" aria-hidden="true" />
-                                Tunggakan {{ $tunggakanActive->produk->nama ?? 'Paket' }}
-                            </span>
-                            <span class="font-semibold tabular-nums text-warning-deep">
-                                {{ $tunggakanActive->tunggakan }} hari
-                            </span>
-                        </div>
-                    @endif
-
-                    @if($userNasabah && $userNasabah->saldoProduks->count() > 0)
-                        <div class="flex flex-wrap gap-1.5 border-t border-hairline pt-2">
-                            @foreach($userNasabah->saldoProduks as $sp)
-                                <span class="rounded-lg border border-hairline bg-white px-2.5 py-1 text-xs text-body dark:bg-surface">
-                                    {{ $sp->produk->nama }}: <strong class="font-semibold text-ink"><x-ui.rupiah :nilai="$sp->saldo" /></strong>
-                                </span>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-
-                {{-- Baris Pengaturan Hari Kunjungan --}}
-                <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-hairline pt-3">
-                    <span class="text-xs text-mute shrink-0">Hari kunjungan:</span>
-                    <div class="flex items-center gap-1">
-                        @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $index => $namaHari)
-                            @php
-                                $nomorHari = $index + 1;
-                                $terpilih = in_array($nomorHari, $hariKunjungan[$profil->user_id] ?? [], true);
-                            @endphp
-                            <button type="button"
-                                    wire:click="toggleHariKunjungan({{ $profil->user_id }}, {{ $nomorHari }})"
-                                    title="{{ $namaHari }}"
-                                    aria-label="{{ $namaHari }}"
-                                    aria-pressed="{{ $terpilih ? 'true' : 'false' }}"
-                                    class="flex size-8 items-center justify-center rounded-full text-xs font-semibold transition active:scale-90 {{ $terpilih ? 'bg-primary text-on-primary shadow-xs' : 'bg-inset text-mute hover:bg-hairline hover:text-ink' }}">
-                                {{ substr($namaHari, 0, 1) }}
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Baris Tombol Aksi --}}
-                <div class="mt-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3">
-                    <button type="button"
-                            wire:click="bukaDaftarPaket({{ $profil->user_id }})"
-                            class="inline-flex h-10 items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-inset active:scale-95 dark:bg-surface">
-                        <flux:icon.plus class="size-3.5" aria-hidden="true" />
-                        Daftar paket
-                    </button>
-
-                    <a href="{{ route('kolektor.penarikan-offline.index', ['nasabah_id' => $profil->user_id]) }}" wire:navigate
-                       class="inline-flex h-10 items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 text-xs font-semibold text-ink transition hover:bg-inset active:scale-95 dark:bg-surface">
-                        <flux:icon.arrow-down class="size-3.5" aria-hidden="true" />
-                        Tarik tunai
-                    </a>
-
+                <div class="mt-3">
                     <a href="{{ route('kolektor.setoran.index', ['nasabah_id' => $profil->user_id]) }}" wire:navigate
-                       class="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95">
-                        <flux:icon.plus-circle class="size-3.5" aria-hidden="true" />
+                       class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
+                        <flux:icon.plus-circle class="size-4" aria-hidden="true" />
                         Input setoran
                     </a>
+                </div>
+
+                <div id="detail-nasabah-{{ $profil->user_id }}" x-show="detailBuka" x-transition.opacity.duration.150ms style="display: none;">
+                    <div class="mt-3.5 space-y-3 border-t border-hairline pt-3.5">
+                        <div class="space-y-2">
+                            <p class="flex items-start gap-2 text-sm text-mute">
+                                <flux:icon.map-pin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                <span>{{ $profil->alamat ?? 'Alamat belum diisi' }}</span>
+                            </p>
+
+                            @if($userNasabah && $userNasabah->no_hp)
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a href="tel:{{ $userNasabah->no_hp }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-medium text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-surface">
+                                        <flux:icon.device-phone-mobile class="size-4" aria-hidden="true" />
+                                        <span class="tabular-nums">{{ $userNasabah->no_hp }}</span>
+                                    </a>
+                                    @php
+                                        $cleanHp = preg_replace('/[^0-9]/', '', $userNasabah->no_hp);
+                                        if (str_starts_with($cleanHp, '0')) {
+                                            $cleanHp = '62' . substr($cleanHp, 1);
+                                        }
+                                    @endphp
+                                    <a href="https://wa.me/{{ $cleanHp }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                        <flux:icon.chat-bubble-left-right class="size-4" aria-hidden="true" />
+                                        WA
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="rounded-xl border border-hairline bg-inset p-3.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="text-sm text-mute">Total saldo tabungan</span>
+                                <span class="text-base font-semibold text-primary tabular-nums">
+                                    <x-ui.rupiah :nilai="$totalSaldoNasabah" />
+                                </span>
+                            </div>
+
+                            @if($userNasabah && $userNasabah->saldoProduks->count() > 0)
+                                <div class="mt-2.5 space-y-1.5 border-t border-hairline pt-2.5">
+                                    @foreach($userNasabah->saldoProduks as $sp)
+                                        <div class="flex items-center justify-between gap-3 text-sm">
+                                            <span class="min-w-0 truncate text-body">{{ $sp->produk->nama }}</span>
+                                            <span class="shrink-0 font-semibold tabular-nums text-ink">
+                                                <x-ui.rupiah :nilai="$sp->saldo" />
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+
+                        <div>
+                            <p class="mb-2 text-sm text-mute">Hari kunjungan</p>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                @foreach ([['label' => 'Sen', 'nama' => 'Senin'], ['label' => 'Sel', 'nama' => 'Selasa'], ['label' => 'Rab', 'nama' => 'Rabu'], ['label' => 'Kam', 'nama' => 'Kamis'], ['label' => 'Jum', 'nama' => 'Jumat'], ['label' => 'Sab', 'nama' => 'Sabtu'], ['label' => 'Min', 'nama' => 'Minggu']] as $index => $hari)
+                                    @php
+                                        $nomorHari = $index + 1;
+                                        $terpilih = in_array($nomorHari, $hariKunjungan[$profil->user_id] ?? [], true);
+                                    @endphp
+                                    <button type="button"
+                                            wire:click="toggleHariKunjungan({{ $profil->user_id }}, {{ $nomorHari }})"
+                                            title="{{ $hari['nama'] }}"
+                                            aria-label="{{ $hari['nama'] }}"
+                                            aria-pressed="{{ $terpilih ? 'true' : 'false' }}"
+                                            class="inline-flex min-h-10 min-w-11 items-center justify-center rounded-full px-2.5 text-sm font-semibold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $terpilih ? 'bg-primary text-on-primary shadow-xs' : 'bg-inset text-mute hover:bg-hairline hover:text-ink' }}">
+                                        {{ $hari['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button"
+                                    wire:click="bukaDaftarPaket({{ $profil->user_id }})"
+                                    class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-2 text-sm font-medium text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-surface">
+                                <flux:icon.plus class="size-4" aria-hidden="true" />
+                                Daftar paket
+                            </button>
+
+                            <a href="{{ route('kolektor.penarikan-offline.index', ['nasabah_id' => $profil->user_id]) }}" wire:navigate
+                               class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-2 text-sm font-medium text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-surface">
+                                <flux:icon.arrow-down class="size-4" aria-hidden="true" />
+                                Tarik tunai
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         @empty
@@ -250,22 +286,22 @@
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
                     <div>
                         <h3 id="modal-paket-title" class="text-base font-semibold text-ink dark:text-zinc-100">Daftarkan ke paket</h3>
-                        <p class="mt-0.5 text-xs text-mute dark:text-zinc-400">Pendaftaran dicatat atas nama kolektor dengan komitmen wajib (D16).</p>
+                        <p class="mt-0.5 text-sm text-mute dark:text-zinc-400">Pendaftaran dicatat atas nama kolektor dengan komitmen wajib (D16).</p>
                     </div>
                     <button type="button" wire:click="tutupDaftarPaket" aria-label="Tutup"
-                            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
 
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label for="produkDaftarId" class="mb-1.5 block text-xs font-medium text-body dark:text-zinc-300">Pilih paket tabungan</label>
+                        <label for="produkDaftarId" class="mb-1.5 block text-sm font-medium text-body dark:text-zinc-300">Pilih paket tabungan</label>
                         <select id="produkDaftarId" wire:model.live="produkDaftarId"
                             class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-3 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
-                            <option value="0">— Pilih paket —</option>
+                            <option value="0">Pilih paket</option>
                             @foreach($paketTerbuka as $paket)
-                                <option value="{{ $paket->id }}">{{ $paket->nama }} — Rp {{ number_format((float) ($paket->harga_per_hari ?? 0), 0, ',', '.') }}/hari</option>
+                                <option value="{{ $paket->id }}">{{ $paket->nama }} (Rp {{ number_format((float) ($paket->harga_per_hari ?? 0), 0, ',', '.') }}/hari)</option>
                             @endforeach
                         </select>
                         @error('produkDaftarId') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
@@ -278,14 +314,14 @@
                     </div>
 
                     <div>
-                        <label for="catatanDaftar" class="mb-1.5 block text-xs font-medium text-body dark:text-zinc-300">Catatan pendaftaran</label>
+                        <label for="catatanDaftar" class="mb-1.5 block text-sm font-medium text-body dark:text-zinc-300">Catatan pendaftaran</label>
                         <textarea id="catatanDaftar" wire:model="catatanDaftar" rows="2" placeholder="Contoh: nasabah setuju saat kunjungan, membaca komitmen."
                             class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700 dark:placeholder:text-zinc-500"></textarea>
                         @error('catatanDaftar') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
                     </div>
 
-                    <label class="flex items-start gap-2 text-xs text-body dark:text-zinc-300 cursor-pointer">
-                        <input type="checkbox" wire:model="setujuDaftar" class="mt-0.5 size-4 shrink-0 rounded border-hairline-strong text-primary focus:ring-primary" />
+                    <label class="flex cursor-pointer items-start gap-2.5 text-sm text-body dark:text-zinc-300">
+                        <input type="checkbox" wire:model="setujuDaftar" class="mt-0.5 size-5 shrink-0 rounded border-hairline-strong text-primary focus:ring-primary" />
                         <span>Nasabah telah membaca, memahami, dan menyetujui komitmen paket ini (D16).</span>
                     </label>
                     @error('setujuDaftar') <p class="flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
@@ -300,11 +336,11 @@
 
                 <div class="mt-6 flex justify-end gap-2.5">
                     <button type="button" wire:click="tutupDaftarPaket"
-                        class="inline-flex h-11 min-h-[44px] items-center rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-ink transition hover:bg-surface-inset active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                        class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-surface-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
                         Batal
                     </button>
                     <button type="button" wire:click="daftarkanKePaket" wire:loading.attr="disabled"
-                        class="inline-flex h-11 min-h-[44px] items-center rounded-full bg-primary px-5 text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover active:scale-95 disabled:opacity-50">
+                        class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:opacity-50">
                         Daftarkan
                     </button>
                 </div>

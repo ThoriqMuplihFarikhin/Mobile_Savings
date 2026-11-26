@@ -81,8 +81,6 @@ it('assign nasabah tanpa kolektor terpilih menampilkan pesan bukan error', funct
         'user_id' => User::factory()->nasabah()->create()->id,
         'nama' => 'Nasabah P44',
         'alamat' => 'Jl. P44 No. 1',
-        'tanggal_lahir' => '1990-01-01',
-        'jenis_kelamin' => 'laki-laki',
         'didaftarkan_oleh' => $admin->id,
         'status_pendaftaran' => 'aktif',
     ]);

@@ -8,10 +8,15 @@
        (!('td-theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches))) {
     document.documentElement.classList.add('dark');
   }
+  try {
+    if (localStorage.getItem('td-text-size') === 'big') {
+      document.documentElement.classList.add('big');
+    }
+  } catch (e) {}
 </script>
 
 <title>
-    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}{{ auth()->check() ? ' · '.\App\Support\PortalLogin::labelPortal(auth()->user()->role) : '' }}
+    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'KawalDuit') : config('app.name', 'KawalDuit') }}{{ auth()->check() ? ' · '.\App\Support\PortalLogin::labelPortal(auth()->user()->role) : '' }}
 </title>
 
 <link rel="icon" href="/favicon.ico" sizes="any">

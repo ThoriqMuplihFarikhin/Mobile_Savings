@@ -50,6 +50,8 @@ class KelolaKolektor extends Component
 
     public string $assignNasabahId = '';
 
+    public string $assignSearch = '';
+
     public bool $tampilKonfirmasiResetPin = false;
 
     public ?int $resetPinId = null;
@@ -269,6 +271,12 @@ class KelolaKolektor extends Component
         $this->showAssign = true;
         $this->selectedKolektor = $kolektor;
         $this->assignNasabahId = '';
+        $this->assignSearch = '';
+        $this->searchNasabah();
+    }
+
+    public function updatedAssignSearch(): void
+    {
         $this->searchNasabah();
     }
 
@@ -285,9 +293,19 @@ class KelolaKolektor extends Component
             ->pluck('nasabah_id')
             ->toArray();
 
+        $term = trim($this->assignSearch);
+
         $this->availableNasabah = NasabahProfil::where('status_pendaftaran', 'aktif')
             ->whereNotIn('user_id', $assignedIds)
+            ->when($term !== '', function ($query) use ($term): void {
+                $like = '%'.$term.'%';
+                $query->where(function ($q) use ($like): void {
+                    $q->where('nama', 'like', $like)
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like)->orWhere('no_hp', 'like', $like));
+                });
+            })
             ->with('user')
+            ->orderBy('nama')
             ->get()
             ->all();
     }
@@ -316,6 +334,7 @@ class KelolaKolektor extends Component
         }
 
         $this->assignNasabahId = '';
+        $this->assignSearch = '';
         $this->searchNasabah();
 
         session()->flash('success', 'Nasabah berhasil ditugaskan ke kolektor!');

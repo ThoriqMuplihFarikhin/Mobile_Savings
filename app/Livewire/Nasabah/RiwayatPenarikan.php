@@ -7,6 +7,7 @@ use App\Livewire\Concerns\AuthorizesRole;
 use App\Models\TransaksiPenarikan;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -45,7 +46,7 @@ class RiwayatPenarikan extends Component
         session()->flash('success', 'Pengajuan penarikan berhasil dibatalkan.');
     }
 
-    public function render()
+    public function render(): View
     {
         $penarikan = TransaksiPenarikan::with('produk')
             ->where('nasabah_id', Auth::id())

@@ -1,6 +1,6 @@
 <?php
 
-test('halaman login nasabah memuat form dengan field yang benar dan komponen baru', function () {
+test('halaman login nasabah memakai kartu terpusat hangat dan terpisah dari kolektor', function () {
     $response = $this->get(route('login'));
 
     $response->assertOk()
@@ -9,16 +9,20 @@ test('halaman login nasabah memuat form dengan field yang benar dan komponen bar
         ->assertSee('name="password"', false)
         ->assertSee('name="remember"', false)
         ->assertSee('data-test="label-portal"', false)
-        ->assertSee('Portal Nasabah')
+        ->assertSee('>Portal Nasabah</span>', false)
+        ->assertSee('bg-canvas-warm', false)
+        ->assertSee('Kawal')
+        ->assertSee('Tabungan Digital')
         ->assertSee('data-test="login-button"', false)
         ->assertSee('Masuk')
-        ->assertSee('auth-jar-fill', false)
-        ->assertSee('auth-coin-1', false)
-        ->assertSee('Saya Nasabah')
-        ->assertSee('Saya Kolektor');
+        ->assertSee('auth-orbit-slow', false)
+        ->assertDontSee('auth-bg-kolektor', false)
+        ->assertDontSee('min-[900px]:grid-cols-2', false)
+        ->assertDontSee('Saya Nasabah')
+        ->assertDontSee('Saya Kolektor');
 });
 
-test('halaman login kolektor memuat form dengan field yang benar dan aksen kolektor', function () {
+test('halaman login kolektor memakai split screen biru kobalt dan terpisah dari nasabah', function () {
     $response = $this->get(route('login.kolektor'));
 
     $response->assertOk()
@@ -27,27 +31,29 @@ test('halaman login kolektor memuat form dengan field yang benar dan aksen kolek
         ->assertSee('name="password"', false)
         ->assertSee('name="remember"', false)
         ->assertSee('data-test="label-portal"', false)
-        ->assertSee('Portal Kolektor')
+        ->assertSee('>Portal Kolektor</span>', false)
+        ->assertSee('auth-bg-kolektor', false)
+        ->assertSee('min-[900px]:grid-cols-2', false)
+        ->assertSee('Akses Petugas Lapangan')
+        ->assertSee('Selamat bekerja')
         ->assertSee('data-test="login-button"', false)
-        ->assertSee('auth-jar-fill', false)
-        ->assertSee('Saya Nasabah')
-        ->assertSee('Saya Kolektor');
+        ->assertSee('auth-orbit-slow', false)
+        ->assertDontSee('Saya Nasabah')
+        ->assertDontSee('Saya Kolektor');
 });
 
-test('portal aktif pada pemilih portal tidak menautkan dirinya sendiri', function () {
-    // Pada portal Nasabah: 'Saya Nasabah' adalah span, 'Saya Kolektor' adalah tautan
-    $nasabah = $this->get(route('login'))->assertOk();
-    $nasabahContent = $nasabah->getContent();
+test('portal nasabah, kolektor, dan admin masing-masing memiliki tautan portal lain', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('data-test="tautan-portal-lain"', false)
+        ->assertSee(route('login.kolektor'), false)
+        ->assertSee(route('login.admin'), false);
 
-    expect($nasabahContent)->toContain('href="'.route('login.kolektor').'"')
-        ->and($nasabahContent)->toContain('Saya Nasabah</span>');
-
-    // Pada portal Kolektor: 'Saya Kolektor' adalah span, 'Saya Nasabah' adalah tautan
-    $kolektor = $this->get(route('login.kolektor'))->assertOk();
-    $kolektorContent = $kolektor->getContent();
-
-    expect($kolektorContent)->toContain('href="'.route('login').'"')
-        ->and($kolektorContent)->toContain('Saya Kolektor</span>');
+    $this->get(route('login.kolektor'))
+        ->assertOk()
+        ->assertSee('data-test="tautan-portal-lain"', false)
+        ->assertSee(route('login'), false)
+        ->assertSee(route('login.admin'), false);
 });
 
 test('pesan locked dan idle_expired tampil pada halaman login nasabah dan kolektor', function () {
@@ -76,4 +82,32 @@ test('portal admin tidak memuat komponen desain baru dan mempertahankan tampilan
         ->assertDontSee('Saya Nasabah')
         ->assertDontSee('Saya Kolektor')
         ->assertDontSee('min-[900px]:grid-cols-2', false);
+});
+
+test('portal nasabah dan kolektor memiliki heading kontras gelap serta animasi responsif dan pin', function () {
+    foreach (['login', 'login.kolektor'] as $rute) {
+        $html = $this->get(route($rute))->assertOk()->getContent();
+
+        expect($html)
+            ->toContain('text-ink', 'Selamat')
+            ->toContain('auth-enter-panel')
+            ->toContain('auth-enter-lead')
+            ->toContain('auth-pin-shake')
+            ->toContain('auth-pin-checking');
+    }
+});
+
+test('modal bantuan login teleport ke body dan tombol whatsapp memakai warna primary konsisten', function () {
+    config(['services.admin_wa' => '6281234567890']);
+
+    foreach (['login', 'login.kolektor'] as $rute) {
+        $html = $this->get(route($rute))->assertOk()->getContent();
+
+        expect($html)
+            ->toContain('x-teleport="body"')
+            ->toContain('Butuh Bantuan Masuk?')
+            ->toContain('Hubungi WhatsApp Admin')
+            ->toContain('bg-primary')
+            ->not->toContain('#25D366');
+    }
 });

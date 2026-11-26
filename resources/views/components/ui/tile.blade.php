@@ -6,8 +6,8 @@
 @php
     /**
      * DESIGN.md §2 "Ubin kategori": latar dan warna ikon mengikuti tabel pemetaan,
-     * radius 14px (§6 token `tile`), ukuran 40/44/56px. Ubin bukan status — status
-     * tetap lewat <x-ui.status-chip> — dan selalu berpasangan dengan label teks
+     * radius 14px (§6 token `tile`), ukuran 40/44/56px. Ubin bukan status; status
+     * tetap lewat <x-ui.status-chip> dan selalu berpasangan dengan label teks
      * yang ditulis di view pemakai, bukan di dalam komponen.
      */
     $kelasKategori = match ($kategori) {

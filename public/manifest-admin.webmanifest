@@ -1,6 +1,6 @@
 {
-    "name": "Tabungan Digital - Admin",
-    "short_name": "TD Admin",
+    "name": "KawalDuit - Admin",
+    "short_name": "KD Admin",
     "display": "standalone",
     "start_url": "/login/admin",
     "scope": "/",

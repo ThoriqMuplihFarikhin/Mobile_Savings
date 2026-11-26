@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\AuthorizesRole;
 use App\Models\LogAktivitas as LogAktivitasModel;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -25,6 +26,10 @@ class LogAktivitas extends Component
 
     public string $aksiFilter = '';
 
+    public string $tanggalFilter = '';
+
+    public ?int $selectedLogId = null;
+
     /**
      * @var array<int, string|null>
      */
@@ -34,20 +39,20 @@ class LogAktivitas extends Component
     {
         $query = LogAktivitasModel::with('user');
 
-        if ($this->search) {
+        if ($this->search !== '') {
             $searchTerm = "%{$this->search}%";
-            $query->where(function ($q) use ($searchTerm) {
+            $query->where(function ($q) use ($searchTerm): void {
                 $q->where('aksi', 'like', $searchTerm)
                     ->orWhere('entitas_terkait', 'like', $searchTerm)
                     ->orWhere('detail', 'like', $searchTerm)
                     ->orWhere('ip_address', 'like', $searchTerm)
-                    ->orWhereHas('user', function ($uq) use ($searchTerm) {
+                    ->orWhereHas('user', function ($uq) use ($searchTerm): void {
                         $uq->where('name', 'like', $searchTerm);
                     });
             });
         }
 
-        if ($this->aksiFilter) {
+        if ($this->aksiFilter !== '') {
             $aksiMap = [
                 'setor' => ['setor', 'koreksi_setoran', 'batal_setoran'],
                 'tarik' => ['tarik', 'selesai_penarikan_offline', 'kas_berkurang_penarikan_tunai', 'batalkan_penarikan'],
@@ -64,9 +69,46 @@ class LogAktivitas extends Component
             }
         }
 
+        if ($this->tanggalFilter !== '') {
+            $query->whereDate(
+                DB::raw('COALESCE(timestamp, created_at)'),
+                $this->tanggalFilter
+            );
+        }
+
         $logs = $query->latest('timestamp')->latest('id')->paginate(20);
 
-        return view('livewire.admin.log-aktivitas', compact('logs'));
+        $totalLog = LogAktivitasModel::count();
+        $logHariIni = LogAktivitasModel::whereDate(
+            DB::raw('COALESCE(timestamp, created_at)'),
+            now()->toDateString()
+        )->count();
+        $logKeuangan = LogAktivitasModel::whereIn('aksi', [
+            'setor',
+            'koreksi_setoran',
+            'batal_setoran',
+            'tarik',
+            'selesai_penarikan_offline',
+            'kas_berkurang_penarikan_tunai',
+            'batalkan_penarikan',
+            'approve_penarikan',
+            'approve_penarikan_pertama',
+            'rekon',
+            'batal_setoran_kantor',
+            'tolak_setoran_kantor',
+        ])->count();
+
+        $selectedLog = $this->selectedLogId
+            ? LogAktivitasModel::with('user')->find($this->selectedLogId)
+            : null;
+
+        return view('livewire.admin.log-aktivitas', compact(
+            'logs',
+            'totalLog',
+            'logHariIni',
+            'logKeuangan',
+            'selectedLog',
+        ));
     }
 
     public function updatedSearch(): void
@@ -77,6 +119,38 @@ class LogAktivitas extends Component
     public function updatedAksiFilter(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedTanggalFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function resetFilter(): void
+    {
+        $this->reset(['search', 'aksiFilter', 'tanggalFilter']);
+        $this->resetPage();
+    }
+
+    public function showDetail(int $id): void
+    {
+        $this->selectedLogId = $id;
+    }
+
+    public function tutupDetail(): void
+    {
+        $this->selectedLogId = null;
+    }
+
+    public function kelasBadgeAksi(string $aksi): string
+    {
+        return match ($aksi) {
+            'setor', 'verifikasi', 'verifikasi_nasabah', 'verifikasi_penarikan_offline', 'selesai_komplain' => 'bg-primary-soft text-on-primary-soft',
+            'batal_setoran', 'batalkan_penarikan', 'batal_setoran_kantor', 'tolak_setoran_kantor', 'hapus_nasabah' => 'bg-danger-soft text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text',
+            'koreksi_setoran', 'komplain', 'buat_komplain' => 'bg-warning-soft text-warning-deep',
+            'tarik', 'selesai_penarikan_offline', 'kas_berkurang_penarikan_tunai', 'approve_penarikan', 'approve_penarikan_pertama' => 'bg-info-soft text-info dark:bg-dark-info-soft dark:text-dark-info-text',
+            default => 'bg-surface-2 text-body',
+        };
     }
 
     public function formatAksi(string $aksi): string

@@ -74,8 +74,6 @@ it('generates random PIN for nasabah registered by admin', function () {
         ->set('nama', 'Nasabah Baru')
         ->set('noHp', '081234567890')
         ->set('alamat', 'Jl. Test No. 1')
-        ->set('tanggalLahir', '1990-01-01')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 
@@ -94,8 +92,6 @@ it('generates random PIN for nasabah registered by kolektor', function () {
         ->set('nama', 'Nasabah Kolektor')
         ->set('noHp', '081234567891')
         ->set('alamat', 'Jl. Test No. 2')
-        ->set('tanggalLahir', '1990-01-01')
-        ->set('jenisKelamin', 'perempuan')
         ->call('submit')
         ->assertHasNoErrors();
 

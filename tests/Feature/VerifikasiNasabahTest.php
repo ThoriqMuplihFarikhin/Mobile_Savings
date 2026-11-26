@@ -22,9 +22,6 @@ function fixtureProfilVerifikasiP31(string $statusPendaftaran): array
         'user_id' => $nasabah->id,
         'nama' => 'Nasabah P31',
         'alamat' => 'Jl. P31 No. 1',
-        'tanggal_lahir' => '1990-01-01',
-        'jenis_kelamin' => 'perempuan',
-        'pekerjaan' => 'Wiraswasta',
         'didaftarkan_oleh' => $kolektor->id,
         'status_pendaftaran' => $statusPendaftaran,
     ]);

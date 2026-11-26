@@ -60,7 +60,7 @@
     ];
 @endphp
 
-<div x-data="{ bukaMenu: false }" data-test="bottom-nav-admin"
+<div x-data="{ bukaMenu: false }" @keydown.escape.window="if (bukaMenu) { bukaMenu = false; $nextTick(() => $refs.tombolMenu?.focus()) }" data-test="bottom-nav-admin"
      class="fixed inset-x-0 bottom-0 z-40 lg:hidden">
 
     {{-- Backdrop Sheet Menu --}}
@@ -77,6 +77,11 @@
 
     {{-- Sheet menu (di atas tab bottom-nav) --}}
     <div x-show="bukaMenu"
+         x-effect="if (bukaMenu) $nextTick(() => $refs.tombolTutupSheet?.focus())"
+         id="admin-bottom-nav-sheet"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Menu admin"
          x-transition:enter="transform transition ease-out duration-250"
          x-transition:enter-start="translate-y-full"
          x-transition:enter-end="translate-y-0"
@@ -89,10 +94,10 @@
         <div class="max-h-[75vh] overflow-y-auto rounded-[20px] bg-surface p-4 shadow-2xl border border-hairline space-y-4">
             <div class="flex items-center justify-between border-b border-hairline pb-2.5">
                 <span class="text-xs font-semibold text-ink">Semua Menu Admin</span>
-                <button type="button" @click="bukaMenu = false"
-                        class="size-7 rounded-[8px] flex items-center justify-center text-mute hover:bg-surface-2 hover:text-ink cursor-pointer"
+                <button type="button" x-ref="tombolTutupSheet" @click="bukaMenu = false; $nextTick(() => $refs.tombolMenu?.focus())"
+                        class="size-11 rounded-[10px] flex items-center justify-center text-mute hover:bg-surface-2 hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         aria-label="Tutup menu">
-                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
@@ -100,11 +105,11 @@
 
             @foreach ($grupMenu as $grup => $items)
                 <div class="space-y-1.5">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-mute">{{ $grup }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.06em] text-mute">{{ $grup }}</p>
                     <div class="grid grid-cols-2 gap-1.5">
                         @foreach ($items as $m)
                             <a href="{{ $m['url'] }}" wire:navigate @click="bukaMenu = false"
-                               class="rounded-[10px] px-2.5 py-2 text-xs font-medium text-body hover:bg-surface-2 transition">
+                               class="min-h-11 flex items-center rounded-[10px] px-3 py-2.5 text-sm font-medium text-body hover:bg-surface-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                 {{ $m['label'] }}
                             </a>
                         @endforeach
@@ -115,7 +120,7 @@
             <form method="POST" action="{{ route('logout') }}" class="pt-3 border-t border-hairline">
                 @csrf
                 <button type="submit"
-                        class="w-full rounded-[10px] px-3 py-2.5 text-xs font-semibold text-danger hover:bg-danger-soft transition text-center cursor-pointer">
+                        class="w-full min-h-11 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft transition text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     Keluar Akun
                 </button>
             </form>
@@ -126,36 +131,36 @@
     <div class="px-3" style="padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem)">
         <div class="flex items-center gap-1 bg-surface border border-hairline rounded-[16px] p-1.5 shadow-lg transition-colors">
             <a href="{{ route('dashboard') }}" wire:navigate data-test="tab-beranda"
-               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 {{ $gayaTab($aktifBeranda) }}">
+               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $gayaTab($aktifBeranda) }}">
                 <span class="shrink-0">{!! $iconBeranda !!}</span>
-                <span class="whitespace-nowrap text-[11px] font-semibold">Beranda</span>
+                <span class="whitespace-nowrap text-xs font-semibold">Beranda</span>
             </a>
 
             <a href="{{ route('admin.persetujuan.index') }}" wire:navigate data-test="tab-persetujuan"
-               class="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 {{ $gayaTab($aktifPersetujuan) }}">
+               class="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $gayaTab($aktifPersetujuan) }}">
                 <span class="shrink-0">{!! $iconPersetujuan !!}</span>
-                <span class="whitespace-nowrap text-[11px] font-semibold">Persetujuan</span>
+                <span class="whitespace-nowrap text-xs font-semibold">Persetujuan</span>
                 @if ($totalAntrean > 0)
-                    <span class="absolute -top-1 right-2 min-w-[18px] h-[18px] rounded-full bg-warning-soft px-1 text-center text-[10px] font-bold leading-[18px] text-warning-deep border border-warning/20" data-test="bottom-nav-badge">{{ $totalAntrean }}</span>
+                    <span class="absolute -top-1 right-2 min-w-[18px] h-[18px] rounded-full bg-warning-soft px-1 text-center text-xs font-semibold leading-[18px] text-warning-deep border border-warning/20" data-test="bottom-nav-badge">{{ $totalAntrean }}</span>
                 @endif
             </a>
 
             <a href="{{ route('admin.rekonsiliasi.index') }}" wire:navigate data-test="tab-keuangan"
-               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 {{ $gayaTab($aktifKeuangan) }}">
+               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $gayaTab($aktifKeuangan) }}">
                 <span class="shrink-0">{!! $iconKeuangan !!}</span>
-                <span class="whitespace-nowrap text-[11px] font-semibold">Keuangan</span>
+                <span class="whitespace-nowrap text-xs font-semibold">Keuangan</span>
             </a>
 
             <a href="{{ route('admin.nasabah.index') }}" wire:navigate data-test="tab-nasabah"
-               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 {{ $gayaTab($aktifNasabah) }}">
+               class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $gayaTab($aktifNasabah) }}">
                 <span class="shrink-0">{!! $iconNasabah !!}</span>
-                <span class="whitespace-nowrap text-[11px] font-semibold">Nasabah</span>
+                <span class="whitespace-nowrap text-xs font-semibold">Nasabah</span>
             </a>
 
-            <button type="button" @click="bukaMenu = !bukaMenu" data-test="tab-menu"
-                    class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 {{ $gayaTab(false) }} cursor-pointer">
+            <button type="button" x-ref="tombolMenu" @click="bukaMenu = !bukaMenu" :aria-expanded="bukaMenu.toString()" aria-controls="admin-bottom-nav-sheet" data-test="tab-menu"
+                    class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-[10px] transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $gayaTab(false) }} cursor-pointer">
                 <span class="shrink-0">{!! $iconMenu !!}</span>
-                <span class="whitespace-nowrap text-[11px] font-semibold">Menu</span>
+                <span class="whitespace-nowrap text-xs font-semibold">Menu</span>
             </button>
         </div>
     </div>

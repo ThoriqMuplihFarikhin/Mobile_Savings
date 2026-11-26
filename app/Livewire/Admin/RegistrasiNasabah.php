@@ -35,12 +35,6 @@ class RegistrasiNasabah extends Component
 
     public string $alamat = '';
 
-    public string $tanggalLahir = '';
-
-    public string $jenisKelamin = 'laki-laki';
-
-    public string $pekerjaan = '';
-
     public function render(): View
     {
         $nasabah = User::where('role', 'nasabah')
@@ -54,7 +48,7 @@ class RegistrasiNasabah extends Component
     public function toggleForm(): void
     {
         $this->showForm = ! $this->showForm;
-        $this->reset(['nama', 'noHp', 'alamat', 'tanggalLahir', 'jenisKelamin', 'pekerjaan', 'modeOffline']);
+        $this->reset(['nama', 'noHp', 'alamat', 'modeOffline']);
     }
 
     public function submit(): void
@@ -64,9 +58,6 @@ class RegistrasiNasabah extends Component
         $aturan = [
             'nama' => 'required|string|min:3',
             'alamat' => 'required|string|min:5',
-            'tanggalLahir' => 'required|date|before:today',
-            'jenisKelamin' => 'required|in:laki-laki,perempuan',
-            'pekerjaan' => 'nullable|string',
         ];
 
         if ($modeOffline) {
@@ -97,9 +88,6 @@ class RegistrasiNasabah extends Component
             $user->nasabahProfil()->create([
                 'nama' => $this->nama,
                 'alamat' => $this->alamat,
-                'tanggal_lahir' => $this->tanggalLahir,
-                'jenis_kelamin' => $this->jenisKelamin,
-                'pekerjaan' => $this->pekerjaan,
                 'didaftarkan_oleh' => auth()->id(),
                 'status_pendaftaran' => 'aktif',
                 'diverifikasi_oleh' => auth()->id(),
@@ -116,7 +104,7 @@ class RegistrasiNasabah extends Component
         ]);
 
         $this->showForm = false;
-        $this->reset(['nama', 'noHp', 'alamat', 'tanggalLahir', 'jenisKelamin', 'pekerjaan', 'modeOffline']);
+        $this->reset(['nama', 'noHp', 'alamat', 'modeOffline']);
 
         if ($modeOffline) {
             session()->flash('success', 'Nasabah offline berhasil didaftarkan! Nasabah tidak memakai aplikasi sehingga nomor HP dikosongkan, tidak ada PIN awal yang dikirim, dan akun ditandai mode offline.');

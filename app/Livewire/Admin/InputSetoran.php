@@ -4,8 +4,10 @@ namespace App\Livewire\Admin;
 
 use App\Actions\Setoran\CatatSetoranAction;
 use App\Livewire\Concerns\AuthorizesRole;
+use App\Models\KepesertaanPaket;
 use App\Models\NasabahProfil;
 use App\Models\ProdukTabungan;
+use App\Models\SaldoProduk;
 use App\Models\TransaksiSetoran;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +49,7 @@ class InputSetoran extends Component
     /** @var array<int, array{id: int, nama: string, alamat: string}> */
     public array $nasabahList = [];
 
-    /** @var array<int, array{id: int, nama: string, minimal_setor: int}> */
+    /** @var array<int, array{id: int, nama: string, minimal_setor: int, tipe: string, harga_per_hari: int, terdaftar: bool, saldo: float}> */
     public array $produkList = [];
 
     /** @var array{id: int, nama: string, alamat: string}|null */
@@ -89,15 +91,42 @@ class InputSetoran extends Component
 
     public function loadProduk(): void
     {
-        /** @var array<int, array{id: int, nama: string, minimal_setor: int, tipe: string, harga_per_hari: int}> $daftar */
+        $nasabahId = $this->nasabahId !== '' ? (int) $this->nasabahId : null;
+        $paketAktifIds = [];
+        $saldoMap = collect();
+
+        if ($nasabahId !== null) {
+            $paketAktifIds = KepesertaanPaket::where('nasabah_id', $nasabahId)
+                ->whereNull('keputusan_akhir')
+                ->pluck('produk_id')
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+
+            $saldoMap = SaldoProduk::where('nasabah_id', $nasabahId)
+                ->pluck('saldo', 'produk_id');
+        }
+
+        /** @var array<int, array{id: int, nama: string, minimal_setor: int, tipe: string, harga_per_hari: int, terdaftar: bool, saldo: float}> $daftar */
         $daftar = [];
-        foreach (ProdukTabungan::where('status', 'aktif')->get() as $produk) {
+        foreach (ProdukTabungan::where('status', 'aktif')->orderBy('nama')->get() as $produk) {
+            $isPaket = $produk->tipe === 'paket';
+            $isIkutPaket = in_array((int) $produk->id, $paketAktifIds, true);
+            $punyaSaldo = $saldoMap->has($produk->id);
+
+            if ($nasabahId !== null && $isPaket && ! $isIkutPaket) {
+                continue;
+            }
+
+            $terdaftar = $nasabahId !== null && ($isPaket ? $isIkutPaket : $punyaSaldo);
+
             $daftar[] = [
                 'id' => (int) $produk->id,
                 'nama' => (string) $produk->nama,
                 'minimal_setor' => (int) ($produk->minimal_setor ?? 0),
                 'tipe' => (string) $produk->tipe,
                 'harga_per_hari' => (int) ($produk->harga_per_hari ?? 0),
+                'terdaftar' => $terdaftar,
+                'saldo' => (float) ($saldoMap->get($produk->id) ?? 0),
             ];
         }
 
@@ -140,21 +169,49 @@ class InputSetoran extends Component
         $this->selectedNasabah = $dipilih;
         $this->searchNasabah = '';
         $this->showSuccess = false;
+        $this->produkId = '';
         $this->loadNasabah();
+        $this->loadProduk();
+        $this->pilihProdukOtomatis();
     }
 
     public function updatedNasabahId(): void
     {
         $dipilih = collect($this->nasabahList)->firstWhere('id', (int) $this->nasabahId);
         $this->selectedNasabah = is_array($dipilih) ? $dipilih : null;
+        $this->loadProduk();
+
+        if ($this->produkId !== '' && ! collect($this->produkList)->contains(fn (array $p): bool => (string) $p['id'] === (string) $this->produkId)) {
+            $this->produkId = '';
+        }
+
+        $this->pilihProdukOtomatis();
     }
 
     public function gantiNasabah(): void
     {
         $this->nasabahId = '';
+        $this->produkId = '';
         $this->selectedNasabah = null;
         $this->searchNasabah = '';
         $this->loadNasabah();
+        $this->loadProduk();
+    }
+
+    private function pilihProdukOtomatis(): void
+    {
+        if ($this->produkId !== '' || $this->nasabahId === '') {
+            return;
+        }
+
+        $terdaftar = array_values(array_filter(
+            $this->produkList,
+            fn (array $produk): bool => (bool) ($produk['terdaftar'] ?? false)
+        ));
+
+        if (count($terdaftar) === 1) {
+            $this->produkId = (string) $terdaftar[0]['id'];
+        }
     }
 
     public function submit(): void
@@ -194,6 +251,7 @@ class InputSetoran extends Component
         $this->selectedNasabah = null;
         $this->searchNasabah = '';
         $this->loadNasabah();
+        $this->loadProduk();
 
         session()->flash('success', 'Setoran berhasil dicatat.');
 

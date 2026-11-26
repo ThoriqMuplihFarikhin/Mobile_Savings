@@ -1,6 +1,6 @@
 {
-    "name": "Tabungan Digital - Nasabah",
-    "short_name": "TD Nasabah",
+    "name": "KawalDuit - Nasabah",
+    "short_name": "KD Nasabah",
     "display": "standalone",
     "start_url": "/login",
     "scope": "/",

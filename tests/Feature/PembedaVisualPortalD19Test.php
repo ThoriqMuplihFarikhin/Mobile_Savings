@@ -140,6 +140,8 @@ it('warna aksen nasabah disatukan di aksen portal, manifest, dan flavors', funct
         ->and(PortalLogin::aksen(PortalLogin::NASABAH))->toBe('#15803d')
         ->and($manifest['theme_color'] ?? null)->toBe('#15803d')
         ->and($flavors['nasabah']['accent'] ?? null)->toBe('#15803d')
+        ->and($flavors['kolektor']['accent'] ?? null)->toBe('#2563eb')
+        ->and($flavors['admin']['accent'] ?? null)->toBe('#171717')
         ->and(PortalLogin::aksen(PortalLogin::KOLEKTOR))->toBe('#2563eb')
         ->and(PortalLogin::aksen(PortalLogin::ADMIN))->toBe('#171717');
 });

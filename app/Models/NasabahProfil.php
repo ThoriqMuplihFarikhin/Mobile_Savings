@@ -18,9 +18,6 @@ class NasabahProfil extends Model
         'nama',
         'alamat',
         'catatan_offline',
-        'tanggal_lahir',
-        'jenis_kelamin',
-        'pekerjaan',
         'didaftarkan_oleh',
         'status_pendaftaran',
         'diverifikasi_oleh',
@@ -31,7 +28,6 @@ class NasabahProfil extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_lahir' => 'date',
             'tanggal_verifikasi' => 'datetime',
             'rekap_dicetak_pada' => 'datetime',
         ];

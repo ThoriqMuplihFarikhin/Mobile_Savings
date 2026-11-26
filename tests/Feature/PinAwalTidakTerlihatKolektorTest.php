@@ -23,8 +23,6 @@ function daftarNasabahP41(User $kolektor): Testable
         ->set('nama', 'Nasabah P41')
         ->set('noHp', '081234567890')
         ->set('alamat', 'Jl. P41 No. 1')
-        ->set('tanggalLahir', '1990-01-01')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 }
@@ -135,8 +133,6 @@ it('registrasi langsung oleh admin mengirim job pin awal tanpa menampilkan pin d
         ->set('nama', 'Nasabah Admin')
         ->set('noHp', '081234567891')
         ->set('alamat', 'Jl. Admin No. 1')
-        ->set('tanggalLahir', '1995-05-05')
-        ->set('jenisKelamin', 'perempuan')
         ->call('submit')
         ->assertHasNoErrors();
 
@@ -164,8 +160,6 @@ it('fallback menampilkan pin ke admin saat whatsapp belum terkonfigurasi', funct
         ->set('nama', 'Nasabah Fallback')
         ->set('noHp', '081234567892')
         ->set('alamat', 'Jl. Fallback No. 1')
-        ->set('tanggalLahir', '1995-05-05')
-        ->set('jenisKelamin', 'laki-laki')
         ->call('submit')
         ->assertHasNoErrors();
 
