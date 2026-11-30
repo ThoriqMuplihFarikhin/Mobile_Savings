@@ -3,12 +3,12 @@
     <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <a href="{{ route('dashboard') }}" wire:navigate
-               class="flex size-10 shrink-0 items-center justify-center rounded-full border border-hairline-strong bg-white text-ink transition hover:bg-inset active:scale-95 dark:bg-surface dark:text-zinc-200"
+               class="flex size-10 shrink-0 items-center justify-center rounded-full border border-hairline-strong bg-white text-ink transition hover:bg-inset active:scale-95 dark:bg-surface"
                aria-label="Kembali ke beranda">
                 <flux:icon.arrow-left class="size-5" />
             </a>
             <div>
-                <h1 class="text-xl font-semibold tracking-tight text-ink dark:text-zinc-100">Notifikasi</h1>
+                <h1 class="text-xl font-semibold tracking-tight text-ink">Notifikasi</h1>
                 <p class="text-xs text-mute">
                     @if($unreadCount > 0)
                         {{ $unreadCount }} pesan belum dibaca
@@ -21,7 +21,7 @@
 
         @if($unreadCount > 0)
             <button type="button" wire:click="markAllRead"
-                class="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-inset active:scale-95 dark:bg-surface dark:text-zinc-200">
+                class="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-inset active:scale-95 dark:bg-surface">
                 <flux:icon.check class="size-3.5 text-primary" aria-hidden="true" />
                 <span>Tandai dibaca</span>
             </button>
@@ -57,14 +57,14 @@
 
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="truncate text-sm {{ $item->is_read ? 'text-mute font-medium' : 'font-semibold text-ink dark:text-zinc-100' }}">
+                        <p class="truncate text-sm {{ $item->is_read ? 'text-mute font-medium' : 'font-semibold text-ink' }}">
                             {{ $item->judul }}
                         </p>
                         @if(!$item->is_read)
                             <span class="size-2 shrink-0 rounded-full bg-primary" aria-label="Belum dibaca"></span>
                         @endif
                     </div>
-                    <p class="mt-0.5 text-xs leading-relaxed {{ $item->is_read ? 'text-mute' : 'text-body dark:text-zinc-300' }}">
+                    <p class="mt-0.5 text-xs leading-relaxed {{ $item->is_read ? 'text-mute' : 'text-body' }}">
                         {{ $item->pesan }}
                     </p>
                     <p class="mt-1 text-xs text-mute">
@@ -74,10 +74,10 @@
             </button>
         @empty
             <div class="rounded-[20px] border border-hairline-warm bg-white p-8 text-center shadow-[0_1px_2px_rgba(20,83,45,.06)] dark:border-hairline/60 dark:bg-surface">
-                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-inset text-mute dark:bg-zinc-800" aria-hidden="true">
+                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
                     <flux:icon.bell-slash class="size-6" />
                 </div>
-                <p class="mt-3 text-sm font-semibold text-ink dark:text-zinc-100">Belum ada notifikasi</p>
+                <p class="mt-3 text-sm font-semibold text-ink">Belum ada notifikasi</p>
                 <p class="mt-1 text-xs text-mute">Pemberitahuan aktivitas setoran, penarikan, dan jadwal akan muncul di sini.</p>
             </div>
         @endforelse

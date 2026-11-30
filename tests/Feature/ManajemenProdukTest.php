@@ -137,3 +137,66 @@ it('creates valid paket with aktif status and clears paket dates for bebas', fun
         'periode_selesai' => null,
     ]);
 });
+
+it('menyimpan batas toleransi nol pada paket dan membersihkan error saat ganti tipe', function () {
+    $admin = User::factory()->admin()->create();
+
+    Livewire::actingAs($admin)->test(ManajemenProduk::class)
+        ->call('toggleForm')
+        ->set('tipe', 'bebas')
+        ->set('nama', '')
+        ->call('save')
+        ->assertHasErrors(['nama', 'persen_komisi'])
+        ->set('tipe', 'paket')
+        ->assertHasNoErrors()
+        ->set('nama', 'Paket Toleransi Nol')
+        ->set('harga_per_hari', 10000)
+        ->set('batas_toleransi', '0')
+        ->set('periode_mulai', now()->toDateString())
+        ->set('periode_selesai', now()->addDays(10)->toDateString())
+        ->set('tanggal_boleh_cair', now()->addDays(11)->toDateString())
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas('produk_tabungan', [
+        'nama' => 'Paket Toleransi Nol',
+        'tipe' => 'paket',
+        'minimal_setor' => null,
+        'batas_toleransi_tunggakan_hari' => 0,
+    ]);
+});
+
+it('merender wire key kalender paket dan ringkasan error validasi di drawer', function () {
+    $admin = User::factory()->admin()->create();
+
+    $component = Livewire::actingAs($admin)->test(ManajemenProduk::class)
+        ->call('toggleForm')
+        ->set('tipe', 'paket');
+
+    expect($component->html())
+        ->toContain('tgl-wrap-periode-mulai')
+        ->toContain('tgl-wrap-periode-selesai')
+        ->toContain('tgl-wrap-boleh-cair')
+        ->toContain('tgl-wrap-batas-daftar')
+        ->toContain('item-paket-0')
+        ->not->toContain('Minimal Setor (Rp)');
+
+    $component->call('save')
+        ->assertHasErrors(['nama', 'harga_per_hari', 'periode_mulai', 'periode_selesai', 'tanggal_boleh_cair']);
+
+    expect($component->html())->toContain('data-test="ringkasan-galat-produk"');
+});
+
+it('mengisi rentang periode dan tanggal cair otomatis lewat preset durasi paket', function () {
+    $admin = User::factory()->admin()->create();
+    $mulai = now()->startOfDay();
+
+    Livewire::actingAs($admin)->test(ManajemenProduk::class)
+        ->call('toggleForm')
+        ->set('tipe', 'paket')
+        ->set('periode_mulai', $mulai->toDateString())
+        ->call('terapkanDurasiPaket', 90)
+        ->assertSet('periode_mulai', $mulai->toDateString())
+        ->assertSet('periode_selesai', $mulai->copy()->addDays(89)->toDateString())
+        ->assertSet('tanggal_boleh_cair', $mulai->copy()->addDays(90)->toDateString());
+});

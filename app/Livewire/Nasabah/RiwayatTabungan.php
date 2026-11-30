@@ -3,7 +3,6 @@
 namespace App\Livewire\Nasabah;
 
 use App\Livewire\Concerns\AuthorizesRole;
-use App\Models\ProdukTabungan;
 use App\Models\TransaksiSetoran;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -55,19 +54,18 @@ class RiwayatTabungan extends Component
             ->with('produk')
             ->get()
             ->groupBy('produk_id')
-            ->map(fn ($items) => [
-                'nama' => $items->first()->produk->nama ?? '-',
+            ->map(fn ($items, $produkId) => [
+                'id' => (int) $produkId,
+                'nama' => $items->first()->produk->nama ?? 'Produk tidak tersedia',
                 'tipe' => $items->first()->produk->tipe ?? '-',
                 'total' => $items->sum('nominal'),
                 'jumlah' => $items->count(),
             ])
             ->values();
 
-        $produkList = ProdukTabungan::where('status', 'aktif')->get();
-
         $setoran7Hari = $this->agregat7Hari($this->produkFilter);
 
-        return view('livewire.nasabah.riwayat-tabungan', compact('setoran', 'produkSummary', 'produkList', 'setoran7Hari'));
+        return view('livewire.nasabah.riwayat-tabungan', compact('setoran', 'produkSummary', 'setoran7Hari'));
     }
 
     public function resetFilters()

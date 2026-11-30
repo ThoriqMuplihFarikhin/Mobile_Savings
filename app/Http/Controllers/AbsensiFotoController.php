@@ -25,6 +25,8 @@ class AbsensiFotoController extends Controller
             abort(404);
         }
 
-        return Storage::disk('local')->response($path);
+        return Storage::disk('local')->response($path, null, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

@@ -3,7 +3,7 @@
     <div class="flex items-center gap-3">
         <a href="{{ route('dashboard') }}" wire:navigate
            aria-label="Kembali ke Beranda"
-           class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-surface-inset active:scale-95">
+           class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-inset active:scale-95">
             <flux:icon.arrow-left class="size-5" />
         </a>
         <div class="min-w-0 flex-1">
@@ -12,21 +12,23 @@
         </div>
     </div>
 
-    {{-- Kartu saldo utama (hero-card §7) --}}
-    <x-ui.kartu-saldo-hero :total-saldo="$totalSaldo" label="Total saldo">
-        <p class="mt-1 text-sm text-on-hero-mute">Dari seluruh produk tabungan aktif Anda.</p>
+    {{-- Kartu saldo utama --}}
+    <x-ui.kartu-saldo-hero :total-saldo="$totalSaldo" label="Total saldo" variant="surface">
+        <p class="mt-2 text-sm text-mute">Dari seluruh produk tabungan aktif Anda.</p>
 
-        <a href="{{ route('nasabah.penarikan.index') }}" wire:navigate
-            class="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-white text-base font-medium text-on-primary-soft transition hover:bg-white/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:text-primary-deep"
-            data-test="tombol-ajukan-penarikan">
-            <flux:icon.arrow-up-tray class="size-5" />
-            Ajukan penarikan
-        </a>
-        <a href="{{ route('nasabah.riwayat-tabungan.index') }}" wire:navigate
-            class="mt-2 flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-on-hero underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            <flux:icon.clock class="size-4" />
-            Lihat riwayat setoran
-        </a>
+        <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <a href="{{ route('nasabah.penarikan.index') }}" wire:navigate
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary transition hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                data-test="tombol-ajukan-penarikan">
+                <flux:icon.arrow-up-tray class="size-4" />
+                Ajukan penarikan
+            </a>
+            <a href="{{ route('nasabah.riwayat-tabungan.index') }}" wire:navigate
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-ink transition hover:bg-inset active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <flux:icon.clock class="size-4" />
+                Riwayat setoran
+            </a>
+        </div>
     </x-ui.kartu-saldo-hero>
 
     {{-- Rincian per produk --}}
@@ -92,10 +94,10 @@
                     </div>
                 @endif
 
-                <div class="mt-3.5 pt-3 border-t border-hairline flex items-center justify-between">
+                <div class="mt-3.5 pt-3 border-t border-hairline flex items-center justify-between gap-3">
                     <span class="text-xs text-mute">Tersedia untuk ditarik</span>
                     <a href="{{ route('nasabah.penarikan.index', ['produk_id' => $item->produk_id]) }}" wire:navigate
-                       class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-inset active:scale-95"
+                       class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-xs font-medium text-ink transition hover:bg-inset active:scale-95"
                        data-test="tombol-tarik-produk">
                         <flux:icon.arrow-up-tray class="size-3.5 text-primary" />
                         Tarik
@@ -103,12 +105,12 @@
                 </div>
             </div>
         @empty
-            <div class="rounded-[20px] border border-hairline bg-surface p-8 text-center shadow-xs">
-                <span class="mx-auto flex size-32 items-center justify-center rounded-full bg-primary-soft" aria-hidden="true">
-                    <x-ui.ilustrasi nama="tunas" :ukuran="96" />
+            <div class="rounded-[20px] border border-hairline bg-surface px-5 py-10 text-center shadow-xs">
+                <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
+                    <flux:icon.wallet class="size-6" />
                 </span>
-                <h3 class="mt-4 text-base font-semibold text-ink">Belum ada tabungan aktif</h3>
-                <p class="mt-1 text-sm text-mute">Hubungi kolektor Anda untuk mulai menabung.</p>
+                <h3 class="mt-3 text-sm font-semibold text-ink">Belum ada tabungan aktif</h3>
+                <p class="mt-1 text-xs text-mute">Hubungi kolektor Anda untuk mulai menabung.</p>
             </div>
         @endforelse
     </section>

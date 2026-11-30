@@ -37,29 +37,29 @@
 
     {{-- 3. Card Pencapaian (Gamification) --}}
     <div class="rounded-[20px] border border-hairline-warm bg-white p-4 shadow-[0_1px_2px_rgba(20,83,45,.06)] dark:border-hairline/60 dark:bg-surface">
-        <h2 class="mb-3 text-sm font-semibold text-ink dark:text-zinc-100">Pencapaian</h2>
+        <h2 class="mb-3 text-sm font-semibold text-ink">Pencapaian</h2>
         <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 sm:p-2.5">
                 <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs sm:size-11">
                     <flux:icon.fire class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $streakTepatWaktu }} hari</span>
+                <span class="text-xs font-semibold tabular-nums text-ink">{{ $streakTepatWaktu }} hari</span>
                 <span class="text-xs leading-tight text-mute sm:text-xs">tepat waktu</span>
             </div>
 
-            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 sm:p-2.5">
                 <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs sm:size-11">
                     <flux:icon.star class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $totalKunjunganLancar }}</span>
+                <span class="text-xs font-semibold tabular-nums text-ink">{{ $totalKunjunganLancar }}</span>
                 <span class="text-xs leading-tight text-mute sm:text-xs">kunjungan lancar</span>
             </div>
 
-            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 dark:bg-zinc-800 sm:p-2.5">
-                <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-inset text-mute shadow-xs dark:bg-zinc-700 sm:size-11">
+            <div class="flex min-w-0 flex-col items-center rounded-xl bg-primary-soft-2 p-2 sm:p-2.5">
+                <div class="mb-1.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-inset text-mute shadow-xs sm:size-11">
                     <flux:icon.users class="size-5" aria-hidden="true" />
                 </div>
-                <span class="text-xs font-semibold tabular-nums text-ink dark:text-zinc-100">{{ $totalNasabahBinaan }}</span>
+                <span class="text-xs font-semibold tabular-nums text-ink">{{ $totalNasabahBinaan }}</span>
                 <span class="text-xs leading-tight text-mute sm:text-xs">nasabah binaan</span>
             </div>
         </div>

@@ -331,8 +331,11 @@ class PenarikanOffline extends Component
             } else {
                 session()->flash('success', 'Penarikan offline berhasil diajukan! Menunggu persetujuan admin.');
             }
-        } catch (\Exception $e) {
+        } catch (\DomainException $e) {
             session()->flash('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal memproses penarikan offline. Silakan coba lagi.');
         }
     }
 

@@ -243,6 +243,11 @@ class InputSetoran extends Component
             session()->flash('error', $e->getMessage());
 
             return;
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal menyimpan setoran. Silakan coba lagi.');
+
+            return;
         }
 
         $this->idempotencyKey = (string) Str::uuid();

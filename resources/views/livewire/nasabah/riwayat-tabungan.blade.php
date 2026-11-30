@@ -6,13 +6,13 @@
     </div>
 
     {{-- Segmented Switcher Tab --}}
-    <div class="flex rounded-full bg-surface-inset p-1 border border-hairline">
+    <div class="flex rounded-full bg-inset p-1 border border-hairline">
         <a href="{{ route('nasabah.riwayat-tabungan.index') }}" wire:navigate
-           class="flex-1 rounded-full py-2 text-center text-xs font-semibold bg-white text-primary shadow-xs dark:bg-surface dark:text-primary-soft">
+           class="flex-1 rounded-full min-h-11 inline-flex items-center justify-center py-2 text-center text-xs font-semibold bg-surface text-primary shadow-xs dark:text-primary-soft">
             Tabungan
         </a>
         <a href="{{ route('nasabah.riwayat.index') }}" wire:navigate
-           class="flex-1 rounded-full py-2 text-center text-xs font-medium text-mute hover:text-ink transition dark:hover:text-zinc-200">
+           class="flex-1 rounded-full min-h-11 inline-flex items-center justify-center py-2 text-center text-xs font-medium text-mute hover:text-ink transition">
             Penarikan
         </a>
     </div>
@@ -22,20 +22,30 @@
         $grandTotal = $produkSummary->sum('total');
         $grandCount = $produkSummary->sum('jumlah');
     @endphp
-    <x-ui.hero-card aria-labelledby="label-total-periode">
-        <p id="label-total-periode" class="text-xs font-medium text-on-hero-mute">Total terkumpul</p>
-        <p class="mt-1 text-3xl font-semibold tracking-tight text-white">
-            <x-ui.rupiah :nilai="$grandTotal" />
-        </p>
+    <section aria-labelledby="label-total-periode" class="rounded-2xl border border-hairline bg-surface p-4 shadow-xs">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <p id="label-total-periode" class="text-xs font-medium text-mute">Total terkumpul</p>
+                <p class="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                    <x-ui.rupiah :nilai="$grandTotal" />
+                </p>
+                <p class="mt-1 text-xs text-mute">Akumulasi seluruh setoran tercatat.</p>
+            </div>
+            <x-ui.tile kategori="hijau" ukuran="44" aria-hidden="true">
+                <flux:icon.wallet class="size-5" />
+            </x-ui.tile>
+        </div>
         <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span class="rounded-full bg-white/[0.16] px-2.5 py-1 font-medium text-white">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-inset px-2.5 py-1 font-medium text-mute border border-hairline">
+                <flux:icon.arrow-down-left class="size-3.5 text-primary" aria-hidden="true" />
                 {{ $grandCount }} transaksi setoran
             </span>
-            <span class="rounded-full bg-white/[0.16] px-2.5 py-1 font-medium text-white">
-                {{ $produkSummary->count() }} produk aktif
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-inset px-2.5 py-1 font-medium text-mute border border-hairline">
+                <flux:icon.squares-2x2 class="size-3.5 text-primary" aria-hidden="true" />
+                {{ $produkSummary->count() }} produk
             </span>
         </div>
-    </x-ui.hero-card>
+    </section>
 
     {{-- Grafik batang setoran 7 hari (DESIGN.md §14: padanan teks via aria-label, §15 baris aksesibilitas) --}}
     @php
@@ -75,21 +85,21 @@
     {{-- Filter chips produk tabungan (#rpf di prototipe) --}}
     <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         <button type="button" wire:click="$set('produkFilter', '')"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition {{ !$produkFilter ? 'border-primary bg-primary text-white font-semibold' : 'border-hairline bg-white text-ink hover:bg-surface-inset dark:bg-surface' }}">
+            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition {{ !$produkFilter ? 'border-primary/20 bg-primary-soft text-primary font-semibold' : 'border-hairline bg-surface text-ink hover:bg-inset' }}">
             <span>Semua produk</span>
-            <span class="rounded-full px-1.5 py-0.2 text-xs {{ !$produkFilter ? 'bg-white/20 text-white' : 'bg-surface-inset text-mute' }}">
+            <span class="rounded-full px-1.5 py-0.5 text-xs {{ !$produkFilter ? 'bg-primary/10 text-primary' : 'bg-inset text-mute' }}">
                 {{ $grandCount }}
             </span>
         </button>
 
         @foreach($produkSummary as $summary)
             @php
-                $isMatched = (string)$produkFilter === (string)($produkList->firstWhere('nama', $summary['nama'])->id ?? '');
+                $isMatched = (string) $produkFilter === (string) $summary['id'];
             @endphp
-            <button type="button" wire:click="$set('produkFilter', '{{ $produkList->firstWhere('nama', $summary['nama'])->id ?? '' }}')"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition {{ $isMatched ? 'border-primary bg-primary text-white font-semibold' : 'border-hairline bg-white text-ink hover:bg-surface-inset dark:bg-surface' }}">
+            <button type="button" wire:click="$set('produkFilter', '{{ $summary['id'] }}')"
+                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition {{ $isMatched ? 'border-primary/20 bg-primary-soft text-primary font-semibold' : 'border-hairline bg-surface text-ink hover:bg-inset' }}">
                 <span>{{ $summary['nama'] }}</span>
-                <span class="text-xs {{ $isMatched ? 'text-white/80' : 'text-mute' }}">
+                <span class="text-xs {{ $isMatched ? 'text-primary/80' : 'text-mute' }}">
                     (<x-ui.rupiah :nilai="$summary['total']" />)
                 </span>
             </button>
@@ -101,21 +111,21 @@
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <button type="button" wire:click="resetFilters"
-                    class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ !$dariTanggal && !$sampaiTanggal ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-white text-ink hover:bg-surface-inset dark:bg-surface' }}">
+                    class="inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-xs font-medium transition {{ !$dariTanggal && !$sampaiTanggal ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-surface text-ink hover:bg-inset' }}">
                     Semua
                 </button>
                 <button type="button" wire:click="filterThisMonth"
-                    class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $dariTanggal === now()->startOfMonth()->format('Y-m-d') ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-white text-ink hover:bg-surface-inset dark:bg-surface' }}">
+                    class="inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-xs font-medium transition {{ $dariTanggal === now()->startOfMonth()->format('Y-m-d') ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-surface text-ink hover:bg-inset' }}">
                     Bulan ini
                 </button>
                 <button type="button" wire:click="filterLastMonth"
-                    class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $dariTanggal === now()->subMonth()->startOfMonth()->format('Y-m-d') ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-white text-ink hover:bg-surface-inset dark:bg-surface' }}">
+                    class="inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-xs font-medium transition {{ $dariTanggal === now()->subMonth()->startOfMonth()->format('Y-m-d') ? 'bg-primary-soft text-primary font-semibold border border-primary/20' : 'border border-hairline bg-surface text-ink hover:bg-inset' }}">
                     Bulan lalu
                 </button>
             </div>
 
             <button type="button" x-on:click="showDatePicker = !showDatePicker"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-inset active:scale-95 dark:bg-surface">
+                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-hairline-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink transition hover:bg-inset active:scale-95">
                 <flux:icon.calendar class="size-3.5 text-mute" />
                 <span>Rentang</span>
             </button>
@@ -138,7 +148,7 @@
     </div>
 
     {{-- Daftar mutasi setoran --}}
-    <div class="rounded-2xl border border-hairline bg-white px-4 py-2 shadow-xs dark:bg-surface divide-y divide-hairline">
+    <div class="rounded-2xl border border-hairline bg-white px-4 py-2 shadow-xs dark:bg-surface">
         @forelse($setoran as $item)
             @php
                 $tanda = $item->status === 'dibatalkan' ? null : '+';
@@ -170,12 +180,12 @@
                 @endif
             </x-ui.baris-riwayat>
         @empty
-            <div class="p-8 text-center">
-                <span class="mx-auto flex size-32 items-center justify-center rounded-full bg-primary-soft" aria-hidden="true">
-                    <x-ui.ilustrasi nama="tunas" :ukuran="96" />
+            <div class="px-5 py-10 text-center">
+                <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
+                    <flux:icon.arrow-down-left class="size-6" />
                 </span>
-                <h3 class="mt-4 text-base font-semibold text-ink">Belum ada setoran</h3>
-                <p class="mt-1 text-xs text-mute">Setoran tabungan Anda pada periode ini belum ditemukan.</p>
+                <h3 class="mt-3 text-sm font-semibold text-ink">Belum ada setoran</h3>
+                <p class="mt-1 text-xs text-mute">Setoran pada periode ini akan muncul di sini.</p>
             </div>
         @endforelse
     </div>

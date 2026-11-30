@@ -2,12 +2,12 @@
     {{-- Top Header --}}
     <div class="flex items-center gap-3">
         <a href="{{ route('dashboard') }}" wire:navigate
-           class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white border border-hairline-strong text-ink transition hover:bg-inset active:scale-95 dark:bg-surface dark:text-zinc-200"
+           class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white border border-hairline-strong text-ink transition hover:bg-inset active:scale-95 dark:bg-surface"
            aria-label="Kembali ke beranda">
             <flux:icon.arrow-left class="size-5" />
         </a>
         <div class="min-w-0 flex-1">
-            <h1 class="text-xl font-semibold tracking-tight text-ink dark:text-zinc-100">Transaksi hari ini</h1>
+            <h1 class="text-xl font-semibold tracking-tight text-ink">Transaksi hari ini</h1>
             <p class="text-xs text-mute truncate">{{ now()->translatedFormat('l, d F Y') }}</p>
         </div>
     </div>
@@ -32,15 +32,15 @@
     {{-- Filter Tab Pills --}}
     <div class="flex gap-2">
         <button type="button" wire:click="setFilter('semua')"
-            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'semua' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline dark:bg-zinc-800 dark:text-zinc-300' }}">
+            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'semua' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline' }}">
             Semua
         </button>
         <button type="button" wire:click="setFilter('setoran')"
-            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'setoran' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline dark:bg-zinc-800 dark:text-zinc-300' }}">
+            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'setoran' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline' }}">
             Setoran
         </button>
         <button type="button" wire:click="setFilter('penarikan')"
-            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'penarikan' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline dark:bg-zinc-800 dark:text-zinc-300' }}">
+            class="rounded-full px-3.5 py-1.5 text-xs font-medium transition {{ $filter === 'penarikan' ? 'bg-primary text-on-primary' : 'bg-inset text-body hover:bg-hairline' }}">
             Penarikan
         </button>
     </div>
@@ -59,7 +59,7 @@
 
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5">
-                        <p class="truncate text-sm font-semibold text-ink dark:text-zinc-100">{{ $item['nasabah_nama'] }}</p>
+                        <p class="truncate text-sm font-semibold text-ink">{{ $item['nasabah_nama'] }}</p>
                         @if($item['status'] === 'dikoreksi')
                             <span class="rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-deep">dikoreksi</span>
                         @endif
@@ -84,10 +84,10 @@
             </div>
         @empty
             <div class="p-8 text-center">
-                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-inset text-mute dark:bg-zinc-800" aria-hidden="true">
+                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
                     <flux:icon.document-text class="size-6" />
                 </div>
-                <p class="mt-3 text-sm font-semibold text-ink dark:text-zinc-100">Belum ada transaksi</p>
+                <p class="mt-3 text-sm font-semibold text-ink">Belum ada transaksi</p>
                 <p class="mt-1 text-xs text-mute">Transaksi setoran dan penarikan hari ini akan tercatat di sini.</p>
             </div>
         @endforelse

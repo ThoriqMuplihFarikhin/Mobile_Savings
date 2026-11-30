@@ -36,6 +36,10 @@ class CatatSetoranAction
     {
         $nominal = $this->normalisasiNominal($data['nominal']);
 
+        if ((float) $nominal <= 0) {
+            throw new DomainException('Nominal setoran harus lebih dari 0.');
+        }
+
         $produkPaket = $this->produkPaket((int) $data['produk_id']);
         $kepesertaanId = null;
         if ($produkPaket) {

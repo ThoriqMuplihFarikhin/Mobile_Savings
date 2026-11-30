@@ -46,7 +46,7 @@ class StrukSetoranController extends Controller
                     ? 'Rp '.number_format((float) $setoran->nominal_asli, 0, ',', '.')
                     : null,
                 'url' => route('struk.setoran', $setoran),
-            ]);
+            ])->header('Cache-Control', 'private, no-store');
         }
 
         return view('struk-setoran', ['setoran' => $setoran]);

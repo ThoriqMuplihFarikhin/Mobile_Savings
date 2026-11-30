@@ -298,8 +298,19 @@
                 </div>
 
                 {{-- Body Drawer --}}
-                <form wire:submit="save" class="flex flex-col flex-1 overflow-hidden">
+                <form wire:submit="save" wire:key="form-produk-{{ $editId ?? 'baru' }}" class="flex flex-col flex-1 overflow-hidden">
                     <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                        @if ($errors->any())
+                            <div role="alert" class="rounded-[12px] border border-danger/30 bg-danger-soft px-4 py-3 text-xs text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text" data-test="ringkasan-galat-produk">
+                                <p class="font-semibold">Produk belum dapat disimpan. Periksa kembali isian berikut:</p>
+                                <ul class="mt-1 list-disc space-y-0.5 pl-4">
+                                    @foreach ($errors->all() as $err)
+                                        <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         {{-- 1. Identitas Produk --}}
                         <section class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-3">
                             <h4 class="text-xs font-semibold text-ink">1. Identitas produk</h4>
@@ -314,6 +325,7 @@
                                         <option value="paket">Tabungan Paket (harian tetap, hasil sembako/uang)</option>
                                         <option value="bebas">Tabungan Bebas (fleksibel, komisi %)</option>
                                     </select>
+                                    @error('tipe') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                 </div>
 
                                 <div class="sm:col-span-2">
@@ -333,24 +345,28 @@
                                         <input
                                             type="number"
                                             wire:model="persen_komisi"
-                                            step="0.01"
+                                            step="any"
+                                            min="0"
+                                            max="100"
                                             class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs text-ink tabular-nums placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                                             placeholder="5.00"
                                         />
                                         @error('persen_komisi') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                     </div>
-                                @endif
 
-                                <div @class(['sm:col-span-2' => $tipe !== 'bebas'])>
-                                    <label class="mb-1 block text-xs font-medium text-ink">Minimal Setor (Rp)</label>
-                                    <input
-                                        type="number"
-                                        wire:model="minimal_setor"
-                                        class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs text-ink tabular-nums placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                                        placeholder="10000"
-                                    />
-                                    @error('minimal_setor') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
-                                </div>
+                                    <div>
+                                        <label class="mb-1 block text-xs font-medium text-ink">Minimal Setor (Rp)</label>
+                                        <input
+                                            type="number"
+                                            wire:model="minimal_setor"
+                                            step="any"
+                                            min="0"
+                                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs text-ink tabular-nums placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                                            placeholder="10000"
+                                        />
+                                        @error('minimal_setor') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
+                                    </div>
+                                @endif
                             </div>
 
                             @if ($tipe === 'paket' && $editId && $jumlahPesertaEdit > 0)
@@ -361,6 +377,7 @@
                         </section>
 
                         @if ($tipe === 'paket')
+                            <div wire:key="seksi-paket-{{ $editId ?? 'baru' }}" class="space-y-4">
                             {{-- 2. Skema Cicilan & Kalender Periode --}}
                             <section class="rounded-[12px] border border-hairline bg-canvas/50 p-4 space-y-3">
                                 <div class="flex items-center justify-between gap-2">
@@ -378,6 +395,8 @@
                                         <input
                                             type="number"
                                             wire:model.live="harga_per_hari"
+                                            step="any"
+                                            min="1"
                                             class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs font-semibold tabular-nums text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                                             placeholder="5500"
                                         />
@@ -389,59 +408,98 @@
                                         <input
                                             type="number"
                                             wire:model="batas_toleransi"
+                                            min="0"
                                             class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs text-ink tabular-nums placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                                             placeholder="3"
                                         />
                                         @error('batas_toleransi') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                     </div>
+                                </div>
 
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-ink">Periode mulai</label>
-                                        <x-ui.tanggal
-                                            wire:model.live="periode_mulai"
-                                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                                        />
-                                        @error('periode_mulai') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
+                                {{-- Rentang Periode Tabungan --}}
+                                <div class="rounded-[10px] border border-hairline bg-surface p-3 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-medium text-mute">Rentang periode setoran</span>
+                                        <div class="flex flex-wrap items-center gap-1">
+                                            @foreach ([30 => '30 hr', 90 => '90 hr', 180 => '180 hr', 365 => '1 thn'] as $hariPreset => $labelPreset)
+                                                <button
+                                                    type="button"
+                                                    wire:click="terapkanDurasiPaket({{ $hariPreset }})"
+                                                    @class([
+                                                        'rounded-md border px-2 py-0.5 text-[11px] font-medium transition cursor-pointer',
+                                                        'border-primary/40 bg-primary-soft text-on-primary-soft' => $ringkasHarga['totalHari'] === $hariPreset,
+                                                        'border-hairline bg-canvas text-mute hover:border-hairline-strong hover:text-ink' => $ringkasHarga['totalHari'] !== $hariPreset,
+                                                    ])
+                                                >
+                                                    {{ $labelPreset }}
+                                                </button>
+                                            @endforeach
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-ink">Periode selesai</label>
-                                        <x-ui.tanggal
-                                            wire:model.live="periode_selesai"
-                                            :min="$periode_mulai"
-                                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
-                                        />
-                                        @error('periode_selesai') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
-                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div wire:key="tgl-wrap-periode-mulai">
+                                            <label class="mb-1 block text-xs font-medium text-ink">Periode mulai</label>
+                                            <x-ui.tanggal
+                                                wire:model.live="periode_mulai"
+                                                :nilai="$periode_mulai"
+                                                class="h-10 rounded-[10px] border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums shadow-none focus:border-ink focus:ring-1 focus:ring-accent"
+                                            />
+                                            @error('periode_mulai') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
+                                        </div>
 
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-ink">Tanggal boleh cair (jatuh tempo)</label>
+                                        <div wire:key="tgl-wrap-periode-selesai">
+                                            <label class="mb-1 block text-xs font-medium text-ink">Periode selesai</label>
+                                            <x-ui.tanggal
+                                                wire:model.live="periode_selesai"
+                                                :nilai="$periode_selesai"
+                                                :min="$periode_mulai"
+                                                class="h-10 rounded-[10px] border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums shadow-none focus:border-ink focus:ring-1 focus:ring-accent"
+                                            />
+                                            @error('periode_selesai') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Jatuh Tempo & Batas Pendaftaran --}}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div wire:key="tgl-wrap-boleh-cair">
+                                        <div class="mb-1 flex items-center justify-between gap-2">
+                                            <label class="text-xs font-medium text-ink">Tanggal boleh cair</label>
+                                            <span class="text-[11px] text-mute">Jatuh tempo</span>
+                                        </div>
                                         <x-ui.tanggal
                                             wire:model="tanggal_boleh_cair"
-                                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                                            :nilai="$tanggal_boleh_cair"
+                                            :min="$periode_selesai ?: $periode_mulai"
+                                            class="h-10 rounded-[10px] border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums shadow-none focus:border-ink focus:ring-1 focus:ring-accent"
                                         />
                                         @error('tanggal_boleh_cair') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                     </div>
 
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-ink">Batas daftar hingga (opsional)</label>
+                                    <div wire:key="tgl-wrap-batas-daftar">
+                                        <div class="mb-1 flex items-center justify-between gap-2">
+                                            <label class="text-xs font-medium text-ink">Batas daftar hingga</label>
+                                            <span class="text-[11px] text-mute">Opsional</span>
+                                        </div>
                                         <x-ui.tanggal
                                             wire:model="batas_daftar_hingga"
-                                            :max="now()->addYears(1)->toDateString()"
+                                            :nilai="$batas_daftar_hingga"
+                                            :max="now()->addYears(5)->toDateString()"
                                             placeholder="Tanpa batas"
-                                            class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                                            class="h-10 rounded-[10px] border-hairline bg-surface px-3 pr-9 text-xs font-medium tabular-nums shadow-none focus:border-ink focus:ring-1 focus:ring-accent"
                                         />
                                         @error('batas_daftar_hingga') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                     </div>
                                 </div>
 
-                                <div class="space-y-2 border-t border-hairline pt-3">
-                                    <label class="flex items-center gap-2.5 text-xs text-ink cursor-pointer">
-                                        <input type="checkbox" wire:model="boleh_cair_saat_target" class="size-4 rounded border-hairline accent-primary" />
+                                <div class="grid grid-cols-1 gap-2 border-t border-hairline pt-3">
+                                    <label class="flex items-center gap-2.5 rounded-[10px] border border-hairline bg-surface px-3 py-2 text-xs text-ink transition hover:border-hairline-strong cursor-pointer">
+                                        <input type="checkbox" wire:model="boleh_cair_saat_target" class="size-4 shrink-0 rounded border-hairline accent-primary" />
                                         <span>Boleh cair lebih awal bila target tabungan sudah tercapai 100%</span>
                                     </label>
-                                    <label class="flex items-center gap-2.5 text-xs text-ink cursor-pointer">
-                                        <input type="checkbox" wire:model="tampilkan_harga_ke_nasabah" class="size-4 rounded border-hairline accent-primary" />
+                                    <label class="flex items-center gap-2.5 rounded-[10px] border border-hairline bg-surface px-3 py-2 text-xs text-ink transition hover:border-hairline-strong cursor-pointer">
+                                        <input type="checkbox" wire:model="tampilkan_harga_ke_nasabah" class="size-4 shrink-0 rounded border-hairline accent-primary" />
                                         <span>Tampilkan estimasi harga barang ke nasabah (bawaan: dirahasiakan)</span>
                                     </label>
                                 </div>
@@ -456,6 +514,8 @@
                                     <input
                                         type="number"
                                         wire:model.live="uang_tunai"
+                                        step="any"
+                                        min="0"
                                         class="h-10 w-full rounded-[10px] border border-hairline bg-surface px-3 text-xs font-semibold tabular-nums text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
                                         placeholder="500000"
                                     />
@@ -472,7 +532,7 @@
                                     <label class="block sm:hidden text-xs font-medium text-ink">Daftar barang sembako</label>
 
                                     @foreach ($isiPaketItems as $index => $item)
-                                        <div class="grid grid-cols-12 gap-2 items-start">
+                                        <div wire:key="item-paket-{{ $index }}" class="grid grid-cols-12 gap-2 items-start">
                                             <div class="col-span-12 sm:col-span-5">
                                                 <input
                                                     type="text"
@@ -481,6 +541,7 @@
                                                     placeholder="Nama barang"
                                                     aria-label="Nama barang"
                                                 />
+                                                @error('isiPaketItems.'.$index.'.nama') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                             </div>
                                             <div class="col-span-5 sm:col-span-2">
                                                 <input
@@ -490,10 +551,12 @@
                                                     placeholder="5 kg"
                                                     aria-label="Takaran"
                                                 />
+                                                @error('isiPaketItems.'.$index.'.jumlah') <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p> @enderror
                                             </div>
                                             <div class="col-span-4 sm:col-span-3">
                                                 <input
                                                     type="number"
+                                                    step="any"
                                                     min="0"
                                                     wire:model.live="isiPaketItems.{{ $index }}.harga"
                                                     class="h-9 w-full rounded-[8px] border border-hairline bg-surface px-2.5 text-xs tabular-nums text-ink placeholder:text-mute focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent"
@@ -580,10 +643,16 @@
                                     </b>
                                 </div>
                             </section>
+                            </div>
                         @endif
                     </div>
 
                     {{-- Footer Drawer --}}
+                    @if ($errors->any())
+                        <div class="border-t border-danger/25 bg-danger-soft px-5 py-2 text-xs font-medium text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text shrink-0">
+                            Terdapat {{ $errors->count() }} isian yang belum valid &mdash; gulir ke atas untuk melihat rinciannya.
+                        </div>
+                    @endif
                     <div class="flex items-center justify-end gap-2 border-t border-hairline bg-surface px-5 py-3.5 shrink-0">
                         <button
                             type="button"

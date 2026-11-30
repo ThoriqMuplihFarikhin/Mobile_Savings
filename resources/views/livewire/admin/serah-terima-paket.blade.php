@@ -305,42 +305,58 @@
                                 ? collect($item->produk->isi_paket)->pluck('nama')->filter()->implode(', ')
                                 : (string) $item->produk->isi_paket)
                             : null;
+                        $namaNasabah = $item->nasabah?->name ?? '-';
+                        $inisial = collect(explode(' ', $namaNasabah))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
                     @endphp
-                    <div class="p-4 space-y-3 bg-surface">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="text-sm font-semibold text-ink">{{ $item->nasabah?->name ?? '-' }}</div>
-                                @if (!empty($item->nasabah?->no_hp))
-                                    <div class="text-xs text-mute tabular-nums">{{ $item->nasabah->no_hp }}</div>
-                                @endif
-                                <div class="mt-1 text-xs font-medium text-body">{{ $item->produk?->nama ?? '-' }}</div>
+                    <article class="space-y-4 p-4">
+                        <div class="flex items-start gap-3">
+                            <div class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-sm font-bold text-on-primary-soft" aria-hidden="true">
+                                {{ $inisial ?: '?' }}
                             </div>
-
-                            @if ($filter === 'siap')
-                                <x-admin.status-chip status="Boleh" teks="Boleh cair" />
-                            @elseif ($filter === 'sudah')
-                                <x-admin.status-chip status="Selesai" />
-                            @endif
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-ink">{{ $namaNasabah }}</p>
+                                        @if (!empty($item->nasabah?->no_hp))
+                                            <p class="text-xs text-mute tabular-nums">{{ $item->nasabah->no_hp }}</p>
+                                        @endif
+                                    </div>
+                                    @if ($filter === 'siap')
+                                        <x-admin.status-chip status="Boleh" teks="Boleh cair" />
+                                    @elseif ($filter === 'sudah')
+                                        <x-admin.status-chip status="Selesai" />
+                                    @endif
+                                </div>
+                                <p class="mt-1 text-xs font-medium text-body">{{ $item->produk?->nama ?? '-' }}</p>
+                            </div>
                         </div>
 
                         @if ($isiPaketTeks || !empty($item->produk?->uang_tunai))
-                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-mute">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-inset/50 px-3 py-2 text-xs text-mute">
                                 @if ($isiPaketTeks)
-                                    <span>{{ $isiPaketTeks }}</span>
+                                    <span class="min-w-0 flex-1">{{ $isiPaketTeks }}</span>
                                 @endif
                                 @if (!empty($item->produk?->uang_tunai))
-                                    <span class="font-semibold text-ink tabular-nums">
+                                    <span class="shrink-0 font-semibold text-ink tabular-nums">
                                         Rp {{ number_format((float) $item->produk->uang_tunai, 0, ',', '.') }}
                                     </span>
                                 @endif
                             </div>
                         @endif
 
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-body border-t border-hairline/70 pt-2.5">
-                            <span class="text-mute">Metode pengambilan</span>
-                            <span class="font-medium text-ink">
-                                {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'Diantar kolektor' : ($item->metode_pengambilan === 'ambil_sendiri' ? 'Ambil di kantor' : 'Belum dipilih') }}
-                            </span>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="rounded-xl border border-hairline/70 bg-surface px-3 py-2.5">
+                                <p class="text-mute">Metode</p>
+                                <p class="mt-1 font-medium text-ink">
+                                    {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'Diantar kolektor' : ($item->metode_pengambilan === 'ambil_sendiri' ? 'Ambil di kantor' : 'Belum dipilih') }}
+                                </p>
+                            </div>
+                            <div class="rounded-xl border border-hairline/70 bg-surface px-3 py-2.5">
+                                <p class="text-mute">Terkumpul</p>
+                                <p class="mt-1 font-semibold text-ink tabular-nums">
+                                    Rp {{ number_format((float) $item->setoran()->where('status', '!=', 'dibatalkan')->sum('nominal'), 0, ',', '.') }}
+                                </p>
+                            </div>
                         </div>
 
                         @if ($filter === 'belum')
@@ -348,49 +364,57 @@
                                 $st = $item->statusPencairan(false);
                             @endphp
                             @if ($item->metode_pengambilan === null)
-                                <div class="rounded-[10px] border border-warning/20 bg-warning-soft/50 p-3 text-xs text-warning-deep space-y-0.5">
-                                    <div class="font-semibold">Belum memilih metode pengambilan</div>
-                                    <p class="text-mute">Hubungi nasabah untuk memastikan opsi antar atau ambil sendiri.</p>
+                                <div class="rounded-[12px] border border-warning/20 bg-warning-soft/40 px-3.5 py-3 text-xs text-warning-deep">
+                                    <p class="font-semibold">Belum memilih metode pengambilan</p>
+                                    <p class="mt-0.5 text-mute">Hubungi nasabah untuk memastikan opsi antar atau ambil sendiri.</p>
                                 </div>
                             @elseif ($st['kode'] === 'ada_tunggakan')
-                                <div class="rounded-[10px] border border-danger/20 bg-danger-soft/60 p-3 text-xs text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text space-y-0.5">
-                                    <div class="font-semibold">Ada tunggakan ({{ $item->tunggakan_hari ?? 0 }} hari)</div>
-                                    <p class="tabular-nums">Kurang Rp {{ number_format($item->tunggakan_nominal ?? 0, 0, ',', '.') }}</p>
+                                <div class="rounded-[12px] border border-danger/20 bg-danger-soft/50 px-3.5 py-3 text-xs text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text">
+                                    <p class="font-semibold">Ada tunggakan ({{ $item->tunggakan_hari ?? 0 }} hari)</p>
+                                    <p class="mt-0.5 tabular-nums">Kurang Rp {{ number_format($item->tunggakan_nominal ?? 0, 0, ',', '.') }}</p>
                                 </div>
                             @elseif ($st['kode'] === 'belum_waktunya')
-                                <div class="rounded-[10px] border border-hairline bg-surface-2 p-3 text-xs space-y-0.5">
-                                    <div class="font-semibold text-ink">Belum jatuh tempo</div>
-                                    <p class="text-mute tabular-nums">
+                                <div class="rounded-[12px] border border-hairline bg-surface-2 px-3.5 py-3 text-xs">
+                                    <p class="font-semibold text-ink">Belum jatuh tempo</p>
+                                    <p class="mt-0.5 text-mute tabular-nums">
                                         Jadwal cair: {{ $item->produk?->tanggal_boleh_cair ? \Carbon\Carbon::parse($item->produk->tanggal_boleh_cair)->translatedFormat('d M Y') : 'Belum tiba' }}
                                     </p>
                                 </div>
                             @else
-                                <div class="text-xs text-mute">
+                                <div class="rounded-[12px] border border-hairline bg-surface-2 px-3.5 py-3 text-xs text-mute">
                                     {{ $st['alasan'] ?? 'Lunasi tunggakan sebelum mencairkan paket.' }}
                                 </div>
                             @endif
                         @elseif ($filter === 'sudah')
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-mute">
-                                <span>Diterima oleh <b class="font-medium text-ink">{{ $item->diterima_oleh ?? '-' }}</b></span>
-                                <span class="tabular-nums">{{ $item->tanggal_serah_terima?->translatedFormat('d M Y') }}</span>
+                            <div class="rounded-[12px] border border-hairline bg-surface-2 px-3.5 py-3 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-mute">Diterima oleh</span>
+                                    <span class="font-medium text-ink">{{ $item->diterima_oleh ?? '-' }}</span>
+                                </div>
+                                <div class="mt-1.5 flex items-center justify-between gap-2 border-t border-hairline/70 pt-1.5">
+                                    <span class="text-mute">Tanggal serah</span>
+                                    <span class="font-medium text-ink tabular-nums">{{ $item->tanggal_serah_terima?->translatedFormat('d M Y') }}</span>
+                                </div>
                             </div>
                         @endif
 
-                        <div class="pt-1">
+                        <div class="pt-0.5">
                             @if ($filter === 'siap')
                                 <button
                                     type="button"
                                     wire:click="bukaKonfirmasi({{ $item->id }})"
-                                    class="min-h-11 w-full inline-flex items-center justify-center rounded-[10px] bg-accent px-4 text-xs font-semibold text-accent-foreground transition hover:opacity-90 active:scale-[0.99] cursor-pointer"
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-accent px-4 text-sm font-semibold text-accent-foreground transition hover:opacity-95 active:scale-[0.99]"
                                 >
+                                    <flux:icon.check-circle class="size-4" aria-hidden="true" />
                                     Serah terima
                                 </button>
                             @elseif ($filter === 'sudah')
                                 <button
                                     type="button"
                                     wire:click="bukaBukti({{ $item->id }})"
-                                    class="min-h-11 w-full inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-4 text-xs font-semibold text-ink transition hover:border-hairline-strong hover:bg-surface-2 active:scale-[0.99] cursor-pointer"
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-hairline bg-surface px-4 text-sm font-semibold text-ink transition hover:border-hairline-strong hover:bg-surface-2 active:scale-[0.99]"
                                 >
+                                    <flux:icon.photo class="size-4" aria-hidden="true" />
                                     Lihat bukti
                                 </button>
                             @elseif ($filter === 'belum' && !empty($item->nasabah?->no_hp))
@@ -402,13 +426,14 @@
                                     href="https://wa.me/{{ $waNumber }}?text={{ $waMsg }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="min-h-11 w-full inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface px-4 text-xs font-semibold text-ink transition hover:border-hairline-strong hover:bg-surface-2"
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-hairline bg-surface px-4 text-sm font-semibold text-ink transition hover:border-hairline-strong hover:bg-surface-2"
                                 >
+                                    <flux:icon.chat-bubble-left-right class="size-4" aria-hidden="true" />
                                     Hubungi via WhatsApp
                                 </a>
                             @endif
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         @else

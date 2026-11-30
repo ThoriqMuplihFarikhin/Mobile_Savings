@@ -47,14 +47,18 @@
                     default => 0,
                 };
             @endphp
-            <article class="rounded-[24px] border border-hairline bg-white p-5 shadow-xs dark:bg-surface" data-test="kartu-progres-paket">
-                {{-- Baris utama: Cincin progres di kiri + Info paket di kanan --}}
+            <article
+                class="rounded-[20px] border border-hairline bg-white p-5 shadow-xs dark:bg-surface"
+                data-test="kartu-progres-paket"
+                x-data="{ buka: {{ $bolehPilihMetode ? 'true' : 'false' }} }"
+            >
+                {{-- Ringkasan utama (selalu terlihat) --}}
                 <div class="flex items-start gap-3.5">
                     <div class="shrink-0 pt-0.5">
                         <x-ui.progress-ring :persen="$persentase" :ukuran="72" :lebar="8" :label="'Capaian paket '.$persentase.' persen'" />
                     </div>
                     <div class="min-w-0 flex-1">
-                        <h2 class="truncate text-base font-semibold text-ink leading-tight">{{ $item->produk->nama ?? '-' }}</h2>
+                        <h2 class="truncate text-base font-semibold leading-tight text-ink">{{ $item->produk->nama ?? '-' }}</h2>
                         <p class="mt-1 text-xs text-mute">
                             Terkumpul <span class="font-semibold text-ink"><x-ui.rupiah :nilai="$item->total_aktual_terkumpul" /></span>
                             @if ($targetAkhir)
@@ -79,183 +83,204 @@
                     </div>
                 </div>
 
-                {{-- Tahapan Paket (x-ui.stepper) --}}
-                <div class="mt-4 pt-3.5 border-t border-hairline">
-                    <p class="text-xs font-medium text-mute mb-2.5">Tahapan Paket:</p>
-                    <x-ui.stepper :tahap="$tahapList" :saat-ini="$saatIniTahap" />
-                </div>
+                <button
+                    type="button"
+                    class="mt-4 inline-flex min-h-11 w-full items-center justify-between rounded-xl border border-hairline bg-inset/40 px-3.5 text-xs font-medium text-ink transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    @click="buka = !buka"
+                    :aria-expanded="buka.toString()"
+                    aria-controls="detail-paket-{{ $item->id }}"
+                >
+                    <span x-text="buka ? 'Sembunyikan detail paket' : 'Lihat detail paket'">Lihat detail paket</span>
+                    <flux:icon.chevron-down class="size-4 text-mute transition-transform duration-200" ::class="buka ? 'rotate-180' : ''" aria-hidden="true" />
+                </button>
 
-                {{-- Komitmen notice hanya untuk paket yang masih berjalan --}}
-                @if (!$isSudahDiterima && $item->keputusan_akhir === null)
-                    <div class="mt-3.5 flex items-start gap-2 rounded-2xl bg-surface-inset p-3 text-xs text-body border border-hairline">
-                        <flux:icon.information-circle class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                        <div>
-                            <span class="font-medium text-ink">Anda terikat komitmen paket ini.</span>
-                            <span class="text-mute">Pengambilan diproses setelah jatuh tempo.</span>
-                        </div>
+                <div
+                    id="detail-paket-{{ $item->id }}"
+                    x-show="buka"
+                    x-transition.opacity.duration.150ms
+                    class="mt-3.5 space-y-3.5"
+                >
+                    {{-- Tahapan Paket --}}
+                    <div class="rounded-xl bg-inset/50 px-3.5 py-3">
+                        <p class="mb-2.5 text-xs font-medium text-mute">Tahapan paket</p>
+                        <x-ui.stepper :tahap="$tahapList" :saat-ini="$saatIniTahap" />
                     </div>
-                @endif
 
-                {{-- Tunggakan hanya jika ada masalah --}}
-                @if ($item->tunggakan > 0)
-                    <div class="mt-3 flex items-start gap-2 rounded-2xl bg-danger-soft p-3 text-xs text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text">
-                        <flux:icon.exclamation-triangle class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        <span>Tunggakan setoran {{ (int) $item->tunggakan }} hari.</span>
-                    </div>
-                @endif
-
-                {{-- Isi paket --}}
-                @if ($item->produk && $item->produk->isPaket() && ($item->produk->isi_paket || $item->produk->uang_tunai))
-                    <div class="mt-3.5 rounded-2xl bg-surface-inset p-3.5 border border-hairline text-xs">
-                        <div class="flex items-center justify-between font-semibold text-ink mb-2">
-                            <span>Isi paket</span>
-                            @if ($progresMilik !== null && $progresMilik['persenKeseluruhan'] !== null && !$isSudahDiterima)
-                                <span class="text-xs text-mute font-normal">Pemenuhan: {{ (int) round($progresMilik['persenKeseluruhan']) }}%</span>
-                            @endif
+                    {{-- Komitmen notice hanya untuk paket yang masih berjalan --}}
+                    @if (!$isSudahDiterima && $item->keputusan_akhir === null)
+                        <div class="flex items-start gap-2 rounded-xl bg-inset/50 px-3.5 py-3 text-xs text-body">
+                            <flux:icon.information-circle class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                            <div>
+                                <p class="font-medium text-ink">Anda terikat komitmen paket ini.</p>
+                                <p class="mt-0.5 text-mute">Pengambilan diproses setelah jatuh tempo.</p>
+                            </div>
                         </div>
+                    @endif
+
+                    {{-- Tunggakan hanya jika ada masalah --}}
+                    @if ($item->tunggakan > 0)
+                        <div class="flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-3 text-xs text-danger-deep dark:bg-dark-danger-soft dark:text-dark-danger-text">
+                            <flux:icon.exclamation-triangle class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <span>Tunggakan setoran {{ (int) $item->tunggakan }} hari.</span>
+                        </div>
+                    @endif
+
+                    {{-- Isi paket --}}
+                    @if ($item->produk && $item->produk->isPaket() && ($item->produk->isi_paket || $item->produk->uang_tunai))
+                        <div class="rounded-xl bg-inset/50 px-3.5 py-3 text-xs">
+                            <div class="mb-2 flex items-center justify-between gap-3">
+                                <span class="font-semibold text-ink">Isi paket</span>
+                                @if ($progresMilik !== null && $progresMilik['persenKeseluruhan'] !== null && !$isSudahDiterima)
+                                    <span class="text-xs font-normal text-mute">Pemenuhan {{ (int) round($progresMilik['persenKeseluruhan']) }}%</span>
+                                @endif
+                            </div>
+                            <div class="divide-y divide-hairline">
+                                @if ($progresMilik !== null && count($progresMilik['items']) > 0)
+                                    @foreach ($progresMilik['items'] as $barang)
+                                        <div class="flex items-center justify-between gap-3 py-1.5">
+                                            <span class="truncate text-mute">{{ $barang['nama'] }}</span>
+                                            <span class="shrink-0 font-semibold text-ink">&times; {{ $barang['jumlah'] }}</span>
+                                        </div>
+                                    @endforeach
+                                @elseif ($item->produk->isi_paket)
+                                    @foreach ($item->produk->isi_paket as $barang)
+                                        <div class="flex items-center justify-between gap-3 py-1.5">
+                                            <span class="truncate text-mute">{{ $barang['nama'] ?? '-' }}</span>
+                                            <span class="shrink-0 font-semibold text-ink">&times; {{ $barang['jumlah'] ?? '-' }}</span>
+                                        </div>
+                                    @endforeach
+                                @endif
+
+                                @php
+                                    $adaItemUangTunai = isset($progresMilik['items']) && collect($progresMilik['items'])->contains(fn($b) => stripos($b['nama'], 'uang tunai') !== false);
+                                @endphp
+                                @if ($item->produk->uang_tunai && !$adaItemUangTunai)
+                                    <div class="flex items-center justify-between gap-3 py-1.5">
+                                        <span class="text-mute">Bonus uang tunai</span>
+                                        <span class="shrink-0 font-semibold text-primary">
+                                            <x-ui.rupiah :nilai="$item->produk->uang_tunai" tanda="+" />
+                                        </span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Metode pengambilan hanya saat boleh cair dan belum diterima --}}
+                    @if ($bolehPilihMetode)
+                        <div class="rounded-xl bg-inset/50 px-3.5 py-3">
+                            <p class="text-xs font-semibold text-ink">Metode pengambilan</p>
+                            <p class="mt-0.5 mb-2.5 text-xs text-mute">Pilih bagaimana Anda ingin menerima paket ini.</p>
+                            <div class="space-y-2">
+                                <button type="button" wire:click="pilihMetodePengambilan({{ $item->id }}, 'ambil_sendiri')"
+                                    class="flex min-h-11 w-full items-center gap-3 rounded-2xl border p-3 text-left transition {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'border-primary bg-primary-soft/30 text-ink' : 'border-hairline bg-white text-ink hover:bg-inset dark:bg-surface' }}">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'border-primary' : 'border-hairline-strong bg-white dark:bg-surface' }}">
+                                        @if($item->metode_pengambilan === 'ambil_sendiri')
+                                            <span class="size-2.5 rounded-full bg-primary"></span>
+                                        @endif
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-xs font-semibold text-ink">Ambil sendiri di kantor</span>
+                                        <span class="block text-xs text-mute">Ambil langsung ke kantor utama</span>
+                                    </span>
+                                </button>
+                                <button type="button" wire:click="pilihMetodePengambilan({{ $item->id }}, 'diantar_kolektor')"
+                                    class="flex min-h-11 w-full items-center gap-3 rounded-2xl border p-3 text-left transition {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'border-primary bg-primary-soft/30 text-ink' : 'border-hairline bg-white text-ink hover:bg-inset dark:bg-surface' }}">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'border-primary' : 'border-hairline-strong bg-white dark:bg-surface' }}">
+                                        @if($item->metode_pengambilan === 'diantar_kolektor')
+                                            <span class="size-2.5 rounded-full bg-primary"></span>
+                                        @endif
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-xs font-semibold text-ink">Diantar kolektor ke rumah</span>
+                                        <span class="block text-xs text-mute">Diserahkan saat kunjungan kolektor</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Rincian spesifikasi & jadwal --}}
+                    <div class="rounded-xl bg-inset/50 px-3.5 py-3 text-xs">
+                        <p class="mb-2 font-semibold text-ink">Rincian paket</p>
                         <div class="divide-y divide-hairline">
-                            @if ($progresMilik !== null && count($progresMilik['items']) > 0)
-                                @foreach ($progresMilik['items'] as $barang)
-                                    <div class="flex items-center justify-between py-1.5">
-                                        <span class="text-mute truncate">{{ $barang['nama'] }}</span>
-                                        <span class="font-semibold text-ink shrink-0">&times; {{ $barang['jumlah'] }}</span>
-                                    </div>
-                                @endforeach
-                            @elseif ($item->produk->isi_paket)
-                                @foreach ($item->produk->isi_paket as $barang)
-                                    <div class="flex items-center justify-between py-1.5">
-                                        <span class="text-mute truncate">{{ $barang['nama'] ?? '-' }}</span>
-                                        <span class="font-semibold text-ink shrink-0">&times; {{ $barang['jumlah'] ?? '-' }}</span>
-                                    </div>
-                                @endforeach
-                            @endif
-
-                            @php
-                                $adaItemUangTunai = isset($progresMilik['items']) && collect($progresMilik['items'])->contains(fn($b) => stripos($b['nama'], 'uang tunai') !== false);
-                            @endphp
-                            @if ($item->produk->uang_tunai && !$adaItemUangTunai)
-                                <div class="flex items-center justify-between py-1.5 border-t border-hairline">
-                                    <span class="text-mute">Bonus uang tunai</span>
-                                    <span class="font-semibold text-primary">
-                                        <x-ui.rupiah :nilai="$item->produk->uang_tunai" tanda="+" />
+                            @if ($item->komitmen_disetujui_pada)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Komitmen</span>
+                                    <span class="text-right font-medium text-ink">
+                                        {{ \Carbon\Carbon::parse($item->komitmen_disetujui_pada)->translatedFormat('d M Y') }}
+                                        @if($item->komitmen_via)
+                                            &middot; {{ ucfirst($item->komitmen_via) }}
+                                        @endif
                                     </span>
                                 </div>
                             @endif
+                            @if ($item->produk && $item->produk->tanggal_boleh_cair)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Tanggal boleh cair</span>
+                                    <span class="text-right font-medium text-ink">
+                                        {{ \Carbon\Carbon::parse($item->produk->tanggal_boleh_cair)->translatedFormat('d M Y') }}
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($item->metode_pengambilan && !$bolehPilihMetode)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Pengambilan</span>
+                                    <span class="text-right font-medium text-ink">
+                                        {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'Ambil sendiri di kantor' : 'Diantar kolektor ke rumah' }}
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($item->status_serah_terima)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Serah terima</span>
+                                    <span class="text-right font-medium text-ink">
+                                        {{ $isSudahDiterima ? 'Sudah diterima' : 'Belum diterima' }}
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($item->keputusan_akhir)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Keputusan</span>
+                                    <span class="text-right font-medium text-ink">
+                                        {{ ucfirst(str_replace('_', ' ', $item->keputusan_akhir)) }}
+                                    </span>
+                                </div>
+                            @endif
+                            @if ($isSudahDiterima && $item->bukti_foto_url)
+                                <div class="flex items-center justify-between gap-3 py-1.5">
+                                    <span class="text-mute">Bukti penyerahan</span>
+                                    <a href="{{ route('serah-terima.bukti', $item) }}"
+                                       @click.prevent="$dispatch('buka-foto-bukti', { url: '{{ route('serah-terima.bukti', $item) }}', judul: 'Foto Bukti Serah Terima', keterangan: '{{ $item->produk?->nama }} · Diterima oleh {{ $item->diterima_oleh }}' })"
+                                       class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline">
+                                        <flux:icon.camera class="size-3.5" />
+                                        <span>Lihat foto</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                     </div>
-                @endif
 
-                {{-- Metode pengambilan hanya saat boleh cair dan belum diterima --}}
-                @if ($bolehPilihMetode)
-                    <div class="mt-3.5 rounded-2xl bg-surface-inset p-3.5 border border-hairline">
-                        <p class="text-xs font-semibold text-ink">Metode pengambilan</p>
-                        <p class="text-xs text-mute mt-0.5 mb-2.5">Pilih bagaimana Anda ingin menerima paket ini:</p>
-                        <div class="space-y-2">
-                            <button type="button" wire:click="pilihMetodePengambilan({{ $item->id }}, 'ambil_sendiri')"
-                                class="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'border-primary bg-primary-soft/30 text-ink' : 'border-hairline bg-white hover:bg-surface-inset text-ink dark:bg-surface' }}">
-                                <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'border-primary' : 'border-hairline-strong bg-white' }}">
-                                    @if($item->metode_pengambilan === 'ambil_sendiri')
-                                        <span class="size-2.5 rounded-full bg-primary"></span>
-                                    @endif
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-semibold text-ink">Ambil sendiri di kantor</p>
-                                    <p class="text-xs text-mute">Ambil langsung ke kantor utama</p>
-                                </div>
-                            </button>
-                            <button type="button" wire:click="pilihMetodePengambilan({{ $item->id }}, 'diantar_kolektor')"
-                                class="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'border-primary bg-primary-soft/30 text-ink' : 'border-hairline bg-white hover:bg-surface-inset text-ink dark:bg-surface' }}">
-                                <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 {{ $item->metode_pengambilan === 'diantar_kolektor' ? 'border-primary' : 'border-hairline-strong bg-white' }}">
-                                    @if($item->metode_pengambilan === 'diantar_kolektor')
-                                        <span class="size-2.5 rounded-full bg-primary"></span>
-                                    @endif
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-semibold text-ink">Diantar kolektor ke rumah</p>
-                                    <p class="text-xs text-mute">Diserahkan saat kunjungan kolektor</p>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                @endif
-
-                {{-- Rincian spesifikasi & jadwal --}}
-                <div class="mt-3.5 rounded-2xl bg-surface-inset p-3.5 border border-hairline divide-y divide-hairline text-xs">
-                    @if ($item->komitmen_disetujui_pada)
-                        <div class="flex items-center justify-between py-1.5">
-                            <span class="text-mute">Komitmen</span>
-                            <span class="font-medium text-ink">
-                                {{ \Carbon\Carbon::parse($item->komitmen_disetujui_pada)->translatedFormat('d M Y') }}
-                                @if($item->komitmen_via)
-                                    &middot; {{ ucfirst($item->komitmen_via) }}
-                                @endif
-                            </span>
-                        </div>
-                    @endif
-                    @if ($item->produk && $item->produk->tanggal_boleh_cair)
-                        <div class="flex items-center justify-between py-1.5">
-                            <span class="text-mute">Tanggal Boleh Cair</span>
-                            <span class="font-medium text-ink">
-                                {{ \Carbon\Carbon::parse($item->produk->tanggal_boleh_cair)->translatedFormat('d M Y') }}
-                            </span>
-                        </div>
-                    @endif
-                    @if ($item->metode_pengambilan && !$bolehPilihMetode)
-                        <div class="flex items-center justify-between py-1.5">
-                            <span class="text-mute">Pengambilan</span>
-                            <span class="font-medium text-ink">
-                                {{ $item->metode_pengambilan === 'ambil_sendiri' ? 'Ambil Sendiri di Kantor' : 'Diantar Kolektor ke Rumah' }}
-                            </span>
-                        </div>
-                    @endif
-                    @if ($item->status_serah_terima)
-                        <div class="flex items-center justify-between py-1.5">
-                            <span class="text-mute">Serah Terima</span>
-                            <span class="font-medium text-ink">
-                                {{ $isSudahDiterima ? 'Sudah Diterima' : 'Belum Diterima' }}
-                            </span>
-                        </div>
-                    @endif
-                    @if ($item->keputusan_akhir)
-                        <div class="flex items-center justify-between py-1.5">
-                            <span class="text-mute">Keputusan</span>
-                            <span class="font-medium text-ink">
-                                {{ ucfirst(str_replace('_', ' ', $item->keputusan_akhir)) }}
-                            </span>
-                        </div>
-                    @endif
-                    @if ($isSudahDiterima && $item->bukti_foto_url)
-                        <div class="flex items-center justify-between py-2 border-t border-hairline">
-                            <span class="text-mute">Bukti Penyerahan</span>
-                            <a href="{{ route('serah-terima.bukti', $item) }}"
-                               @click.prevent="$dispatch('buka-foto-bukti', { url: '{{ route('serah-terima.bukti', $item) }}', judul: 'Foto Bukti Serah Terima', keterangan: '{{ $item->produk?->nama }} · Diterima oleh {{ $item->diterima_oleh }}' })"
-                               class="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline cursor-pointer">
-                                <flux:icon.camera class="size-3.5" />
-                                <span>Lihat Foto Bukti Serah Terima</span>
-                            </a>
+                    {{-- Catatan admin --}}
+                    @if ($item->catatan_admin)
+                        <div class="rounded-xl bg-inset/50 px-3.5 py-3 text-xs text-mute">
+                            <span class="font-medium text-ink">Catatan admin:</span> {{ $item->catatan_admin }}
                         </div>
                     @endif
                 </div>
-
-                {{-- Catatan admin --}}
-                @if ($item->catatan_admin)
-                    <div class="mt-3 rounded-xl bg-surface-inset p-3 text-xs text-mute border border-hairline">
-                        <span class="font-medium text-ink">Catatan admin:</span> {{ $item->catatan_admin }}
-                    </div>
-                @endif
             </article>
         @empty
-            <div class="rounded-[24px] border border-hairline bg-white p-8 text-center shadow-xs dark:bg-surface">
-                <span class="mx-auto flex size-32 items-center justify-center rounded-full bg-primary-soft" aria-hidden="true">
-                    <x-ui.ilustrasi nama="tunas" :ukuran="96" />
+            <div class="rounded-[20px] border border-hairline bg-white px-5 py-10 text-center shadow-xs dark:bg-surface">
+                <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
+                    <flux:icon.gift class="size-6" />
                 </span>
-                <p class="mt-4 text-base font-semibold text-ink">Anda belum terdaftar dalam paket apa pun.</p>
-                <p class="mt-1 text-xs text-mute">Pendaftaran paket dilakukan oleh admin atau kolektor. Hubungi petugas untuk didaftarkan.</p>
+                <p class="mt-3 text-sm font-semibold text-ink">Belum ada paket tabungan</p>
+                <p class="mt-1 text-xs text-mute">Pendaftaran paket dilakukan oleh admin atau kolektor Anda.</p>
             </div>
         @endforelse
 
         @if($kepesertaan->isNotEmpty())
-            <div class="rounded-2xl border border-hairline bg-surface-inset p-3.5 text-xs text-mute dark:bg-surface">
+            <div class="rounded-2xl border border-hairline bg-inset p-3.5 text-xs text-mute dark:bg-surface">
                 Pendaftaran paket baru dilakukan oleh admin atau kolektor.
             </div>
         @endif

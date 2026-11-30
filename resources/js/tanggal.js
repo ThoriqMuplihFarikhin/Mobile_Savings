@@ -11,20 +11,91 @@ document.addEventListener('alpine:init', () => {
         nilai: '',
         legendaSiap: false,
 
+        configObserver: null,
+
+        bacaKonfigDom() {
+            const ds = this.$refs.config?.dataset;
+            if (! ds) return;
+
+            konfig.min = ds.min ?? '';
+            konfig.max = ds.max ?? '';
+
+            if (ds.tanda) {
+                try {
+                    konfig.tanda = JSON.parse(ds.tanda);
+                } catch {
+                    // Abaikan JSON tanda tidak valid
+                }
+            }
+        },
+
         async mulai() {
+            this.bacaKonfigDom();
+            const nilaiDom = (this.$refs.config?.dataset.nilai || '').trim();
+            const nilaiWire = konfig.model && this.$wire ? String(this.$wire[konfig.model] ?? '').trim() : '';
+            const nilaiAwal = nilaiWire || nilaiDom;
+            this.nilai = nilaiAwal;
+            this.draft = nilaiAwal;
+
+            if (konfig.model && this.$wire) {
+                this.$wire.$watch(konfig.model, (nilai) => {
+                    const baru = String(nilai ?? '').trim();
+                    if (baru !== this.nilai) {
+                        this.nilai = baru;
+                        this.draft = baru;
+                        this.terima(baru, false);
+                    }
+                });
+            }
+
+            if (konfig.tandaModel && this.$wire) {
+                this.$wire.$watch(konfig.tandaModel, (nilaiBaru) => {
+                    konfig.tanda = nilaiBaru || {};
+                    this.legendaSiap = false;
+                    if (this.fp) {
+                        this.fp.redraw();
+                        this.pasangLegenda();
+                    }
+                });
+            }
+
+            this.$watch(() => this.$store?.ui?.isDark, () => this.tema());
+
+            if (this.$refs.config && typeof MutationObserver !== 'undefined') {
+                this.configObserver = new MutationObserver(() => {
+                    this.syncBatas();
+                    if (! konfig.model) {
+                        const nilaiBaru = (this.$refs.config?.dataset.nilai || '').trim();
+                        if (nilaiBaru !== this.nilai) {
+                            this.nilai = nilaiBaru;
+                            this.draft = nilaiBaru;
+                            this.terima(nilaiBaru, false);
+                        }
+                    }
+                });
+                this.configObserver.observe(this.$refs.config, { attributes: true });
+            }
+
             const [{ default: flatpickr }, { default: bahasa }] = await Promise.all([
                 import('flatpickr'),
                 import('flatpickr/dist/l10n/id.js'),
             ]);
 
+            const localeId = bahasa?.id || bahasa?.Indonesian || bahasa;
             this.flatpickr = flatpickr;
-            const nilaiAwal = (konfig.nilai || '').trim() || (konfig.model ? (this.$wire?.[konfig.model] || '') : '');
-            this.nilai = nilaiAwal;
-            this.draft = nilaiAwal;
 
-            const kalenderEl = this.$refs.kalender;
+            await this.$nextTick();
+            let kalenderEl = this.$refs.kalender;
+            if (! kalenderEl) {
+                await this.$nextTick();
+                kalenderEl = this.$refs.kalender;
+            }
+            if (! kalenderEl) return;
+
+            this.bacaKonfigDom();
+
             this.fp = flatpickr(kalenderEl, {
-                locale: Object.assign({}, bahasa, { rangeSeparator: ' s/d ' }),
+                locale: Object.assign({}, localeId, { rangeSeparator: ' s/d ' }),
                 disableMobile: true,
                 inline: true,
                 allowInput: false,
@@ -46,42 +117,26 @@ document.addEventListener('alpine:init', () => {
             });
 
             this.syncBatas();
+
+            const nilaiTerkini = konfig.model && this.$wire
+                ? String(this.$wire[konfig.model] ?? '').trim() || (this.$refs.config?.dataset.nilai || '').trim()
+                : (this.$refs.config?.dataset.nilai || '').trim();
+
+            if (nilaiTerkini !== this.nilai) {
+                this.nilai = nilaiTerkini;
+                this.draft = nilaiTerkini;
+            }
             if (this.nilai) {
                 this.terima(this.nilai, false);
             }
 
             this.tema();
-
-            if (konfig.model && this.$wire) {
-                this.$wire.$watch(konfig.model, (nilai) => {
-                    const baru = nilai || '';
-                    if (baru !== this.nilai) {
-                        this.nilai = baru;
-                        this.draft = baru;
-                        this.terima(baru, false);
-                    }
-                });
-            }
-
-            if (konfig.tandaModel && this.$wire) {
-                this.$wire.$watch(konfig.tandaModel, (nilaiBaru) => {
-                    konfig.tanda = nilaiBaru || {};
-                    this.legendaSiap = false;
-                    if (this.fp) {
-                        this.fp.redraw();
-                        this.pasangLegenda();
-                    }
-                });
-            }
-
-            this.$watch(() => this.$store?.ui?.isDark, () => this.tema());
         },
 
         syncBatas() {
-            const min = this.$refs.config?.dataset.min || konfig.min || '';
-            const max = this.$refs.config?.dataset.max || konfig.max || '';
-            konfig.min = min;
-            konfig.max = max;
+            this.bacaKonfigDom();
+            const min = konfig.min || '';
+            const max = konfig.max || '';
             if (this.fp) {
                 this.fp.set('minDate', min || undefined);
                 this.fp.set('maxDate', max || undefined);
@@ -163,14 +218,26 @@ document.addEventListener('alpine:init', () => {
             return konfig.mode === 'bulan' ? 'Y-m' : 'Y-m-d';
         },
 
+        formatTanggalLokal(dateObj, format) {
+            if (! dateObj) return '';
+            if (this.flatpickr) {
+                return this.flatpickr.formatDate(dateObj, format);
+            }
+            const tahun = dateObj.getFullYear();
+            const bulan = String(dateObj.getMonth() + 1).padStart(2, '0');
+            if (format === 'Y-m') return `${tahun}-${bulan}`;
+            const hari = String(dateObj.getDate()).padStart(2, '0');
+            return `${tahun}-${bulan}-${hari}`;
+        },
+
         formatSimpan(tanggal) {
             if (! tanggal || tanggal.length === 0) return '';
             if (konfig.mode === 'rentang') {
-                if (tanggal.length < 2) return this.flatpickr.formatDate(tanggal[0], 'Y-m-d');
-                return tanggal.slice(0, 2).map((d) => this.flatpickr.formatDate(d, 'Y-m-d')).join(' s/d ');
+                if (tanggal.length < 2) return this.formatTanggalLokal(tanggal[0], 'Y-m-d');
+                return tanggal.slice(0, 2).map((d) => this.formatTanggalLokal(d, 'Y-m-d')).join(' s/d ');
             }
-            if (konfig.mode === 'bulan') return this.flatpickr.formatDate(tanggal[0], 'Y-m');
-            return this.flatpickr.formatDate(tanggal[0], 'Y-m-d');
+            if (konfig.mode === 'bulan') return this.formatTanggalLokal(tanggal[0], 'Y-m');
+            return this.formatTanggalLokal(tanggal[0], 'Y-m-d');
         },
 
         terima(nilai, triggerChange = false) {
@@ -216,6 +283,13 @@ document.addEventListener('alpine:init', () => {
             if (this.fp?.calendarContainer) {
                 this.fp.calendarContainer.classList.toggle('dark', !! this.$store?.ui?.isDark);
             }
+        },
+
+        destroy() {
+            this.configObserver?.disconnect();
+            this.configObserver = null;
+            this.fp?.destroy();
+            this.fp = null;
         },
     }));
 });

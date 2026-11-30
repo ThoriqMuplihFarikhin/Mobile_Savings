@@ -14,9 +14,9 @@
         </div>
     @endif
 
-    <div class="rounded-2xl border border-hairline bg-white p-4 shadow-xs dark:bg-surface" data-test="kartu-pengajuan-aktif">
+    <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs" data-test="kartu-pengajuan-aktif">
         <div class="mb-3 flex items-center justify-between border-b border-hairline pb-2.5">
-            <h3 class="text-xs font-semibold text-ink">Pengajuan Aktif</h3>
+            <h3 class="text-sm font-semibold text-ink">Pengajuan Aktif</h3>
             <a href="{{ route('nasabah.riwayat.index') }}" wire:navigate class="text-xs font-medium text-primary hover:underline">
                 Lihat Riwayat
             </a>
@@ -24,7 +24,7 @@
 
         <div class="space-y-3">
             @foreach($pengajuan as $item)
-                <div class="rounded-2xl border border-hairline bg-surface-inset p-3.5">
+                <div class="rounded-2xl border border-hairline bg-inset p-3.5">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h4 class="text-sm font-semibold text-ink truncate">{{ $item->produk->nama ?? '-' }}</h4>

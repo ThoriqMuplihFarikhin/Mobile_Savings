@@ -11,7 +11,6 @@ use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -363,16 +362,12 @@ class Pengaturan extends Component
                 $validated['current_pin'],
                 $validated['pin'],
             );
-        } catch (ValidationException $e) {
+
+            $this->showModalPin = false;
+            session()->flash('status', 'PIN berhasil diperbarui.');
+        } finally {
             $this->reset('current_pin', 'pin', 'pin_confirmation');
-
-            throw $e;
         }
-
-        $this->reset('current_pin', 'pin', 'pin_confirmation');
-        $this->showModalPin = false;
-
-        session()->flash('status', 'PIN berhasil diperbarui.');
     }
 
     public function bukaModalTema(): void

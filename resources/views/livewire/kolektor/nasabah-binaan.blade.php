@@ -285,20 +285,20 @@
             <div class="relative w-full max-w-md rounded-[24px] border border-hairline bg-surface p-5 sm:p-6 shadow-md dark:bg-surface max-h-[92vh] overflow-y-auto" @click.stop>
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
                     <div>
-                        <h3 id="modal-paket-title" class="text-base font-semibold text-ink dark:text-zinc-100">Daftarkan ke paket</h3>
-                        <p class="mt-0.5 text-sm text-mute dark:text-zinc-400">Pendaftaran dicatat atas nama kolektor dengan komitmen wajib (D16).</p>
+                        <h3 id="modal-paket-title" class="text-base font-semibold text-ink">Daftarkan ke paket</h3>
+                        <p class="mt-0.5 text-sm text-mute">Pendaftaran dicatat atas nama kolektor dengan komitmen wajib (D16).</p>
                     </div>
                     <button type="button" wire:click="tutupDaftarPaket" aria-label="Tutup"
-                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
 
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label for="produkDaftarId" class="mb-1.5 block text-sm font-medium text-body dark:text-zinc-300">Pilih paket tabungan</label>
+                        <label for="produkDaftarId" class="mb-1.5 block text-sm font-medium text-body">Pilih paket tabungan</label>
                         <select id="produkDaftarId" wire:model.live="produkDaftarId"
-                            class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-3 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700">
+                            class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-3 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                             <option value="0">Pilih paket</option>
                             @foreach($paketTerbuka as $paket)
                                 <option value="{{ $paket->id }}">{{ $paket->nama }} (Rp {{ number_format((float) ($paket->harga_per_hari ?? 0), 0, ',', '.') }}/hari)</option>
@@ -314,13 +314,13 @@
                     </div>
 
                     <div>
-                        <label for="catatanDaftar" class="mb-1.5 block text-sm font-medium text-body dark:text-zinc-300">Catatan pendaftaran</label>
+                        <label for="catatanDaftar" class="mb-1.5 block text-sm font-medium text-body">Catatan pendaftaran</label>
                         <textarea id="catatanDaftar" wire:model="catatanDaftar" rows="2" placeholder="Contoh: nasabah setuju saat kunjungan, membaca komitmen."
-                            class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700 dark:placeholder:text-zinc-500"></textarea>
+                            class="w-full rounded-xl border border-hairline-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"></textarea>
                         @error('catatanDaftar') <p class="mt-1.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
                     </div>
 
-                    <label class="flex cursor-pointer items-start gap-2.5 text-sm text-body dark:text-zinc-300">
+                    <label class="flex cursor-pointer items-start gap-2.5 text-sm text-body">
                         <input type="checkbox" wire:model="setujuDaftar" class="mt-0.5 size-5 shrink-0 rounded border-hairline-strong text-primary focus:ring-primary" />
                         <span>Nasabah telah membaca, memahami, dan menyetujui komitmen paket ini (D16).</span>
                     </label>
@@ -336,7 +336,7 @@
 
                 <div class="mt-6 flex justify-end gap-2.5">
                     <button type="button" wire:click="tutupDaftarPaket"
-                        class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-surface-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                        class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
                         Batal
                     </button>
                     <button type="button" wire:click="daftarkanKePaket" wire:loading.attr="disabled"

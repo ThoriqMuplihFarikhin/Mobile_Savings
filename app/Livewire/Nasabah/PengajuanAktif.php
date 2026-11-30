@@ -49,6 +49,11 @@ class PengajuanAktif extends Component
             session()->flash('error', $e->getMessage());
 
             return;
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal membatalkan penarikan. Silakan coba lagi.');
+
+            return;
         }
 
         if (is_array($this->alasanBatal)) {

@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-2xl space-y-4 pb-8">
     {{-- 1. Hero Header Profil (Sesuai Layout Kolektor) --}}
     <div class="relative -mx-4 -mt-4 overflow-hidden bg-primary-deep px-4 pb-12 pt-4 text-on-hero">
-        {{-- Lingkaran dekoratif sesuai prototipe --}}
-        <span class="pointer-events-none absolute -right-6 -top-4 size-28 rounded-full bg-white/5 animate-pulse" aria-hidden="true"></span>
+        {{-- Lingkaran dekoratif --}}
+        <span class="pointer-events-none absolute -right-6 -top-4 size-28 rounded-full bg-white/5" aria-hidden="true"></span>
 
         <div class="relative flex items-center gap-3.5">
             @if(auth()->user()->foto_profil_path)
@@ -60,13 +60,13 @@
                     }
                 @endphp
                 <a href="https://wa.me/{{ $waKolektor }}" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:bg-surface-inset active:scale-95">
+                   class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:bg-inset active:scale-95">
                     <flux:icon.chat-bubble-left-right class="size-3.5 text-primary" />
                     <span>Chat</span>
                 </a>
             @else
                 <a href="{{ route('nasabah.komplain.index') }}" wire:navigate
-                   class="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:bg-surface-inset active:scale-95">
+                   class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-4 text-xs font-semibold text-ink shadow-xs transition hover:bg-inset active:scale-95">
                     <flux:icon.chat-bubble-left-right class="size-3.5 text-primary" />
                     <span>Bantuan</span>
                 </a>
@@ -81,29 +81,29 @@
     @endphp
     <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
         <h2 class="mb-3 text-sm font-semibold text-ink">Ringkasan tabungan</h2>
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-primary-soft text-primary shadow-xs">
+        <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="flex flex-col items-center py-1">
+                <div class="mb-1.5 flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary" aria-hidden="true">
                     <flux:icon.banknotes class="size-5" />
                 </div>
-                <span class="text-xs font-semibold text-ink tabular-nums">{{ $totalProdukAktif }}</span>
-                <span class="text-xs text-mute">produk aktif</span>
+                <span class="text-sm font-semibold text-ink tabular-nums">{{ $totalProdukAktif }}</span>
+                <span class="text-xs text-mute">Produk aktif</span>
             </div>
 
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-tile-teal-bg text-tile-teal-fg shadow-xs">
+            <div class="flex flex-col items-center py-1">
+                <div class="mb-1.5 flex size-10 items-center justify-center rounded-full bg-tile-teal-bg text-tile-teal-fg" aria-hidden="true">
                     <flux:icon.gift class="size-5" />
                 </div>
-                <span class="text-xs font-semibold text-ink tabular-nums">{{ $totalPaketAktif }}</span>
-                <span class="text-xs text-mute">paket berjalan</span>
+                <span class="text-sm font-semibold text-ink tabular-nums">{{ $totalPaketAktif }}</span>
+                <span class="text-xs text-mute">Paket berjalan</span>
             </div>
 
-            <div class="flex flex-col items-center rounded-xl bg-primary-soft-2 p-2.5">
-                <div class="mb-1.5 flex size-11 items-center justify-center rounded-full bg-warning-soft text-warning-deep shadow-xs">
+            <div class="flex flex-col items-center py-1">
+                <div class="mb-1.5 flex size-10 items-center justify-center rounded-full bg-warning-soft text-warning-deep" aria-hidden="true">
                     <flux:icon.shield-check class="size-5" />
                 </div>
-                <span class="text-xs font-semibold text-ink">Aktif</span>
-                <span class="text-xs text-mute">status akun</span>
+                <span class="text-sm font-semibold text-ink">Aktif</span>
+                <span class="text-xs text-mute">Status akun</span>
             </div>
         </div>
     </div>
@@ -112,7 +112,7 @@
     <div class="divide-y divide-hairline overflow-hidden rounded-[20px] border border-hairline bg-surface shadow-xs">
         {{-- Edit Profil --}}
         <a href="{{ route('profile.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-surface-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
             <x-ui.tile kategori="hijau" ukuran="40" aria-hidden="true">
                 <flux:icon.user class="size-5" />
             </x-ui.tile>
@@ -125,7 +125,7 @@
 
         {{-- Ganti PIN --}}
         <a href="{{ route('security.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-surface-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
             <x-ui.tile kategori="teal" ukuran="40" aria-hidden="true">
                 <flux:icon.shield-check class="size-5" />
             </x-ui.tile>
@@ -176,7 +176,7 @@
 
         {{-- Pusat Bantuan & Komplain --}}
         <a href="{{ route('nasabah.komplain.index') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-surface-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
             <x-ui.tile kategori="kuning" ukuran="40" aria-hidden="true">
                 <flux:icon.chat-bubble-left-right class="size-5" />
             </x-ui.tile>
@@ -198,7 +198,7 @@
         @if($waAdminClean)
             <a href="https://wa.me/{{ $waAdminClean }}?text={{ urlencode('Halo Admin, saya nasabah KawalDuit ingin meminta bantuan.') }}"
                target="_blank" rel="noopener noreferrer"
-               class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-surface-inset">
+               class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
                 <x-ui.tile kategori="hijau" ukuran="40" aria-hidden="true">
                     <flux:icon.question-mark-circle class="size-5" />
                 </x-ui.tile>
@@ -212,7 +212,7 @@
 
         {{-- Mode Gelap --}}
         <a href="{{ route('appearance.edit') }}" wire:navigate
-           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-surface-inset">
+           class="group flex min-h-14 items-center gap-3.5 px-4 py-3.5 transition hover:bg-inset">
             <x-ui.tile kategori="netral" ukuran="40" aria-hidden="true">
                 <flux:icon.moon class="size-5" />
             </x-ui.tile>
@@ -227,7 +227,7 @@
         <button wire:click="logout"
                 wire:confirm="Yakin ingin keluar dari akun Anda pada perangkat ini?"
                 type="button"
-                class="group flex min-h-14 w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-surface-inset">
+                class="group flex min-h-14 w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-inset">
             <x-ui.tile kategori="netral" ukuran="40" aria-hidden="true">
                 <flux:icon.arrow-right-start-on-rectangle class="size-5" />
             </x-ui.tile>

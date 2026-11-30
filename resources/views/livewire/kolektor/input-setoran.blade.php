@@ -180,44 +180,48 @@
 
         {{-- Section 2: Saldo & Pilih Produk Tabungan --}}
         @if($selectedNasabah)
+            @php
+                $saldoByProduk = $selectedNasabah->user->saldoProduks->keyBy('produk_id');
+            @endphp
             <div class="rounded-2xl border border-hairline bg-white p-4.5 dark:bg-surface">
                 <div class="mb-3 flex items-center justify-between gap-2">
                     <span class="text-xs font-semibold text-mute">
                         2. PRODUK TABUNGAN & SALDO
                     </span>
-                    @if($selectedNasabah->user->saldoProduks->count() > 0)
+                    @if($produkList->count() > 0)
                         <span class="text-xs text-subtle">
-                            {{ $selectedNasabah->user->saldoProduks->count() }} rekening aktif
+                            {{ $produkList->count() }} produk aktif
                         </span>
                     @endif
                 </div>
 
-                @if($selectedNasabah->user->saldoProduks->count() > 0)
+                @if($produkList->count() > 0)
                     <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        @foreach($selectedNasabah->user->saldoProduks as $saldo)
+                        @foreach($produkList as $produk)
                             @php
-                                $terpilih = (int) $produkId === $saldo->produk_id;
+                                $saldo = $saldoByProduk->get($produk->id);
+                                $terpilih = (int) $produkId === (int) $produk->id;
                             @endphp
-                            <button type="button" wire:click="$set('produkId', {{ $saldo->produk_id }})"
+                            <button type="button" wire:click="$set('produkId', {{ $produk->id }})"
                                 class="flex items-center justify-between gap-2 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $terpilih ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline bg-inset text-ink hover:border-hairline-strong' }}">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <p class="truncate text-sm font-semibold">{{ $saldo->produk->nama }}</p>
-                                        @if($saldo->produk->tipe === 'paket')
+                                        <p class="truncate text-sm font-semibold">{{ $produk->nama }}</p>
+                                        @if($produk->tipe === 'paket')
                                             <span class="rounded-full bg-white/60 px-1.5 py-0.5 text-xs text-primary dark:bg-surface">Paket</span>
                                         @endif
                                     </div>
-                                    <p class="mt-0.5 text-xs opacity-75">Saldo saat ini</p>
+                                    <p class="mt-0.5 text-xs opacity-75">{{ $saldo ? 'Saldo saat ini' : 'Belum ada saldo' }}</p>
                                 </div>
                                 <span class="shrink-0 text-sm font-semibold">
-                                    <x-ui.rupiah :nilai="$saldo->saldo" />
+                                    <x-ui.rupiah :nilai="$saldo?->saldo ?? 0" />
                                 </span>
                             </button>
                         @endforeach
                     </div>
                 @else
                     <p class="rounded-xl border border-hairline bg-inset px-3.5 py-3 text-sm text-mute">
-                        Nasabah ini belum memiliki rekening tabungan terdaftar.
+                        Belum ada produk tabungan aktif. Hubungi admin untuk mengaktifkan produk.
                     </p>
                 @endif
                 @error('produkId') <p class="mt-2.5 flex items-center gap-1 text-sm text-danger"><flux:icon.exclamation-circle class="size-4 shrink-0" aria-hidden="true" />{{ $message }}</p> @enderror
@@ -439,38 +443,38 @@
              role="dialog" aria-modal="true" aria-labelledby="modal-sukses-title">
             <div class="fixed inset-0" wire:click="tutupSuccess" aria-hidden="true"></div>
 
-            <div class="relative w-full max-w-md rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border dark:bg-surface max-h-[92vh] overflow-y-auto" @click.stop>
+            <div class="relative w-full max-w-md rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border max-h-[92vh] overflow-y-auto" @click.stop>
                 {{-- Mobile drag handle pill --}}
                 <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline-strong/60 sm:hidden" aria-hidden="true"></div>
 
                 <button type="button" wire:click="tutupSuccess"
-                        class="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400"
+                        class="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         aria-label="Tutup">
                     <flux:icon.x-mark class="size-4" />
                 </button>
 
-                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary-deep dark:bg-primary-soft dark:text-on-primary-soft ring-4 ring-primary-soft/60 dark:ring-primary-soft/40">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary-deep ring-4 ring-primary-soft/60">
                     <flux:icon.check-circle class="size-8" />
                 </div>
 
-                <h3 id="modal-sukses-title" class="mt-3 text-center text-lg font-semibold text-ink dark:text-zinc-100">Setoran dicatat</h3>
+                <h3 id="modal-sukses-title" class="mt-3 text-center text-lg font-semibold text-ink">Setoran dicatat</h3>
 
-                <p class="mt-1 text-center text-2xl font-semibold text-primary dark:text-primary tabular-nums">
+                <p class="mt-1 text-center text-2xl font-semibold text-primary tabular-nums">
                     <x-ui.rupiah :nilai="$lastSetoran->nominal" />
                 </p>
 
-                <div class="mt-4 space-y-2 rounded-2xl border border-hairline bg-surface-inset p-4 text-xs dark:bg-zinc-800/50">
+                <div class="mt-4 space-y-2 rounded-2xl border border-hairline bg-inset p-4 text-xs">
                     <div class="flex items-center justify-between">
-                        <span class="text-mute dark:text-zinc-400">Nasabah</span>
-                        <span class="font-semibold text-ink dark:text-zinc-100">{{ $lastSetoran->nasabah?->name ?? '-' }}</span>
+                        <span class="text-mute">Nasabah</span>
+                        <span class="font-semibold text-ink">{{ $lastSetoran->nasabah?->name ?? '-' }}</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-mute dark:text-zinc-400">No. struk</span>
-                        <span class="font-semibold tabular-nums text-ink dark:text-zinc-100">#SET-{{ str_pad((string) $lastSetoran->id, 6, '0', STR_PAD_LEFT) }}</span>
+                        <span class="text-mute">No. struk</span>
+                        <span class="font-semibold tabular-nums text-ink">#SET-{{ str_pad((string) $lastSetoran->id, 6, '0', STR_PAD_LEFT) }}</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-mute dark:text-zinc-400">Kas di tangan</span>
-                        <span class="font-semibold text-ink dark:text-zinc-100"><x-ui.rupiah :nilai="$totalBelumDisetor" /></span>
+                        <span class="text-mute">Kas di tangan</span>
+                        <span class="font-semibold text-ink"><x-ui.rupiah :nilai="$totalBelumDisetor" /></span>
                     </div>
                 </div>
 
@@ -483,11 +487,11 @@
                     </a>
                     <div class="flex gap-2.5">
                         <a href="{{ route('kolektor.jadwal.index') }}" wire:navigate
-                           class="flex h-11 min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-hairline-strong bg-surface text-xs font-semibold text-body transition hover:bg-surface-inset active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                           class="flex h-11 min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-hairline-strong bg-surface text-xs font-semibold text-body transition hover:bg-inset active:scale-95">
                             Kunjungan berikutnya
                         </a>
                         <button type="button" wire:click="tutupSuccess"
-                                class="h-11 min-h-[44px] rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-body transition hover:bg-surface-inset active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                                class="h-11 min-h-[44px] rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-body transition hover:bg-inset active:scale-95">
                             Selesai
                         </button>
                     </div>

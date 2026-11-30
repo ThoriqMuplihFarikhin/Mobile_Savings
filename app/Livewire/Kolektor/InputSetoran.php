@@ -125,6 +125,9 @@ class InputSetoran extends Component
         if ($produkAktif->count() === 1) {
             $this->produkId = $produkAktif->first();
             $this->hitungTunggakan();
+        } elseif ($produkAktif->isEmpty() && $this->produkList->count() === 1) {
+            $this->produkId = $this->produkList->first()->id;
+            $this->hitungTunggakan();
         }
     }
 
@@ -241,6 +244,11 @@ class InputSetoran extends Component
             ]);
         } catch (DomainException $e) {
             session()->flash('error', $e->getMessage());
+
+            return;
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal menyimpan setoran. Silakan coba lagi.');
 
             return;
         }

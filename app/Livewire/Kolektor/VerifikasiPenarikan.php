@@ -100,9 +100,13 @@ class VerifikasiPenarikan extends Component
 
             $this->tutupModal();
             session()->flash('success', 'Verifikasi berhasil! Penarikan dinyatakan selesai.');
-        } catch (\Exception $e) {
+        } catch (\DomainException $e) {
             $this->pin = '';
             $this->addError('pin', $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->pin = '';
+            report($e);
+            $this->addError('pin', 'Gagal memverifikasi penarikan. Silakan coba lagi.');
         }
     }
 }

@@ -18,12 +18,12 @@
                         :aria-label="intip ? 'Tampilkan saldo' : 'Sembunyikan saldo'"
                         data-test="tombol-intip-saldo">
                         <span x-show="!intip" class="inline-flex items-center gap-1">
-                            <flux:icon.eye class="size-3.5 text-primary" />
-                            <span>Intip</span>
+                            <flux:icon.eye-slash class="size-3.5 text-primary" />
+                            <span>Sembunyikan</span>
                         </span>
                         <span x-show="intip" x-cloak class="inline-flex items-center gap-1">
-                            <flux:icon.eye-slash class="size-3.5 text-primary" />
-                            <span>Tutup</span>
+                            <flux:icon.eye class="size-3.5 text-primary" />
+                            <span>Tampilkan</span>
                         </span>
                     </button>
                 @endif
@@ -39,27 +39,25 @@
     </div>
 @else
     <x-ui.hero-card data-test="kartu-saldo-hero" x-data="{ intip: false }" {{ $attributes }}>
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span class="text-sm text-on-hero-mute">{{ $label }}</span>
-                @if($bisaIntip)
-                    <button
-                        type="button"
-                        @click="intip = !intip"
-                        class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-white transition hover:bg-white/25 active:scale-95"
-                        :aria-label="intip ? 'Tampilkan saldo' : 'Sembunyikan saldo'"
-                        data-test="tombol-intip-saldo">
-                        <span x-show="!intip" class="inline-flex items-center gap-1">
-                            <flux:icon.eye class="size-3.5" />
-                            <span class="text-xs">Intip</span>
-                        </span>
-                        <span x-show="intip" x-cloak class="inline-flex items-center gap-1">
-                            <flux:icon.eye-slash class="size-3.5" />
-                            <span class="text-xs">Tutup</span>
-                        </span>
-                    </button>
-                @endif
-            </div>
+        <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-on-hero-mute">{{ $label }}</span>
+            @if($bisaIntip)
+                <button
+                    type="button"
+                    @click="intip = !intip"
+                    class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-xs font-medium text-white transition hover:bg-white/25 active:scale-95"
+                    :aria-label="intip ? 'Tampilkan saldo' : 'Sembunyikan saldo'"
+                    data-test="tombol-intip-saldo">
+                    <span x-show="!intip" class="inline-flex items-center gap-1.5">
+                        <flux:icon.eye-slash class="size-3.5" />
+                        <span>Sembunyikan</span>
+                    </span>
+                    <span x-show="intip" x-cloak class="inline-flex items-center gap-1.5">
+                        <flux:icon.eye class="size-3.5" />
+                        <span>Tampilkan</span>
+                    </span>
+                </button>
+            @endif
         </div>
 
         <p class="mt-1 text-[34px] font-semibold leading-10 tracking-[-0.64px]">

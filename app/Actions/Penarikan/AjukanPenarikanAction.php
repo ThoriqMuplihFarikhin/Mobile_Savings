@@ -15,6 +15,14 @@ class AjukanPenarikanAction
     {
         $nominalUang = $this->normalisasiNominal($nominal);
 
+        if (! in_array($jalur, ['online', 'offline', 'offline_kolektor', 'admin_kantor'], true)) {
+            throw new \DomainException('Jalur pengajuan penarikan tidak valid.');
+        }
+
+        if (! in_array($lokasiPengambilan, ['kantor', 'rumah_kolektor', 'diantar_kolektor', 'ambil_sendiri'], true)) {
+            throw new \DomainException('Lokasi pengambilan penarikan tidak valid.');
+        }
+
         return DB::transaction(function () use ($nasabah, $produk, $nominalUang, $jalur, $lokasiPengambilan) {
             $saldo = SaldoProduk::where('nasabah_id', $nasabah->id)
                 ->where('produk_id', $produk->id)

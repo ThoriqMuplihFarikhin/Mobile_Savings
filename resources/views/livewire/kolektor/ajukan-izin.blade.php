@@ -70,12 +70,12 @@
 
                 <div class="flex gap-2" x-show="!pratinjauUrl && !@js((bool) $buktiFoto)">
                     <button type="button" x-on:click="$refs.kameraInput.click()"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-inset active:scale-[0.98]">
                         <flux:icon.camera class="size-4" aria-hidden="true" />
                         Kamera
                     </button>
                     <button type="button" x-on:click="$refs.galeriInput.click()"
-                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                        class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-sm font-medium text-body transition hover:bg-inset active:scale-[0.98]">
                         <flux:icon.photo class="size-4" aria-hidden="true" />
                         Galeri
                     </button>
@@ -84,7 +84,7 @@
                 <p x-show="sedangKompres" style="display:none" class="mt-2 text-xs font-medium text-mute">Mengompres foto...</p>
 
                 <div x-show="pratinjauUrl || @js((bool) $buktiFoto)" style="display:none" class="mt-2.5">
-                    <div class="overflow-hidden rounded-xl border border-hairline bg-surface-inset">
+                    <div class="overflow-hidden rounded-xl border border-hairline bg-inset">
                         <template x-if="pratinjauUrl">
                             <img :src="pratinjauUrl" alt="Pratinjau bukti izin" class="max-h-56 w-full object-cover">
                         </template>
@@ -96,7 +96,7 @@
                         <div class="flex items-center justify-between gap-2 border-t border-hairline bg-surface px-3 py-2">
                             <span class="text-xs font-medium text-primary">Bukti siap diunggah</span>
                             <button type="button" x-on:click="hapusFoto()"
-                                class="inline-flex min-h-11 items-center rounded-lg border border-hairline px-3 text-xs font-semibold text-body transition hover:bg-surface-inset active:scale-[0.98]">
+                                class="inline-flex min-h-11 items-center rounded-lg border border-hairline px-3 text-xs font-semibold text-body transition hover:bg-inset active:scale-[0.98]">
                                 Ganti
                             </button>
                         </div>
@@ -128,7 +128,7 @@
                             <p class="mt-1 text-sm text-body">{{ $izin->alasan }}</p>
                             @if ($izin->bukti_path)
                                 <a href="{{ route('izin.bukti', $izin) }}" target="_blank" rel="noopener"
-                                   class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-xs font-medium text-body transition hover:bg-surface-inset">
+                                   class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 text-xs font-medium text-body transition hover:bg-inset">
                                     <flux:icon.paper-clip class="size-4" aria-hidden="true" />
                                     Lihat bukti
                                 </a>

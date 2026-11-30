@@ -21,7 +21,7 @@
             <h2 class="mt-4 text-xl font-semibold tracking-tight text-ink">Pengajuan terkirim</h2>
             <p class="mt-1 text-xs text-mute">Pengajuan penarikan Anda menunggu persetujuan admin.</p>
 
-            <dl class="mt-5 w-full space-y-2 rounded-2xl border border-hairline bg-white p-4 text-left shadow-xs dark:bg-surface">
+            <dl class="mt-5 w-full space-y-2 rounded-2xl border border-hairline bg-surface p-4 text-left shadow-xs">
                 <div class="flex items-baseline justify-between gap-3">
                     <dt class="text-xs text-mute">Produk</dt>
                     <dd class="text-xs font-semibold text-ink">{{ $suksesProduk ?: '-' }}</dd>
@@ -55,7 +55,7 @@
                     Lihat notifikasi
                 </a>
                 <a href="{{ route('dashboard') }}" wire:navigate
-                    class="flex h-12 w-full items-center justify-center rounded-full border border-hairline-strong bg-white text-xs font-medium text-ink transition hover:bg-surface-inset active:scale-[0.98] dark:bg-surface">
+                    class="flex h-12 w-full items-center justify-center rounded-full border border-hairline-strong bg-surface text-xs font-medium text-ink transition hover:bg-inset active:scale-[0.98]">
                     Kembali ke beranda
                 </a>
             </div>
@@ -65,7 +65,7 @@
         <div class="flex items-center gap-3">
             <a href="{{ route('dashboard') }}" wire:navigate
                aria-label="Kembali ke Beranda"
-               class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-surface-inset active:scale-95">
+               class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-inset active:scale-95">
                 <flux:icon.arrow-left class="size-5" />
             </a>
             <div class="min-w-0 flex-1">
@@ -98,7 +98,7 @@
                 $saldoTerpilih = $produkId !== '' ? optional($saldoList->firstWhere('produk_id', $produkId))->saldo : null;
                 $totalSaldo = $saldoList->sum('saldo');
             @endphp
-            <div data-test="hero-card" class="rounded-2xl border border-hairline bg-white p-4 shadow-xs dark:bg-surface">
+            <div data-test="hero-card" class="rounded-2xl border border-hairline bg-surface p-4 shadow-xs">
                 <div class="flex items-center justify-between text-xs">
                     <span class="text-mute">Saldo tersedia</span>
                     <span class="text-base font-semibold text-primary tabular-nums">
@@ -127,7 +127,7 @@
                                     <div class="flex items-center gap-1.5">
                                         <p class="truncate text-sm font-semibold">{{ $produk->nama ?? '-' }}</p>
                                         @if(($produk->tipe ?? null) === 'paket')
-                                            <span class="rounded-full bg-white/60 px-1.5 py-0.5 text-xs text-primary dark:bg-surface">Paket</span>
+                                            <span class="rounded-full bg-surface/60 px-1.5 py-0.5 text-xs text-primary">Paket</span>
                                         @endif
                                         @if(($produk->status ?? null) === 'nonaktif')
                                             <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">(nonaktif)</span>
@@ -142,7 +142,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="rounded-2xl border border-hairline bg-surface-inset px-3.5 py-3 text-sm text-mute dark:bg-surface">
+                    <p class="rounded-2xl border border-hairline bg-inset px-3.5 py-3 text-sm text-mute">
                         Anda belum memiliki rekening tabungan terdaftar.
                     </p>
                 @endif
@@ -155,7 +155,7 @@
             </div>
 
             {{-- 3. Input & Display Nominal Penarikan --}}
-            <div class="rounded-2xl border border-hairline bg-white p-5 text-center shadow-xs dark:bg-surface">
+            <div class="rounded-2xl border border-hairline bg-surface p-5 text-center shadow-xs">
                 <label for="nominal-penarikan" class="block text-xs text-mute mb-1">
                     Nominal penarikan
                 </label>
@@ -182,12 +182,12 @@
                 <div class="mt-3.5 flex flex-wrap justify-center gap-2" data-test="chip-amount">
                     @foreach ([50000, 100000, 200000] as $cepat)
                         <button type="button" wire:click="$set('nominal', '{{ $cepat }}')" @disabled((int) $nominalMinimal > $cepat)
-                            class="h-10 rounded-full border px-4 text-xs font-semibold transition active:scale-95 {{ (float) ($nominal ?: 0) === (float) $cepat ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface text-ink hover:bg-surface-inset' }} disabled:opacity-40">
+                            class="min-h-11 rounded-full border px-4 text-xs font-semibold transition active:scale-95 {{ (float) ($nominal ?: 0) === (float) $cepat ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface text-ink hover:bg-inset' }} disabled:opacity-40">
                             Rp {{ number_format($cepat / 1000, 0, ',', '.') }} rb
                         </button>
                     @endforeach
                     <button type="button" wire:click="$set('nominal', '{{ $saldoTerpilih }}')" @disabled($saldoTerpilih === null || (float) $saldoTerpilih <= 0)
-                        class="h-10 rounded-full border px-4 text-xs font-semibold transition active:scale-95 {{ $saldoTerpilih !== null && (float) ($nominal ?: 0) === (float) $saldoTerpilih ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface text-ink hover:bg-surface-inset' }} disabled:opacity-40">
+                        class="min-h-11 rounded-full border px-4 text-xs font-semibold transition active:scale-95 {{ $saldoTerpilih !== null && (float) ($nominal ?: 0) === (float) $saldoTerpilih ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface text-ink hover:bg-inset' }} disabled:opacity-40">
                         Tarik habis
                     </button>
                 </div>
@@ -195,7 +195,7 @@
 
             {{-- 5. Rincian Transaksi --}}
             @if($selectedProduk && $nominal > 0)
-                <div class="rounded-2xl border border-hairline bg-white p-4 shadow-xs dark:bg-surface">
+                <div class="rounded-2xl border border-hairline bg-surface p-4 shadow-xs">
                     <h2 class="text-sm font-semibold text-ink mb-2">Rincian transaksi</h2>
                     <div class="divide-y divide-hairline text-xs">
                         <div class="flex items-center justify-between py-2">
@@ -230,7 +230,7 @@
             <div>
                 <label class="mb-2 block text-xs font-medium text-body">Lokasi pengambilan cash</label>
                 <div class="space-y-2">
-                    <label class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition active:scale-[0.99] {{ $lokasi_pengambilan === 'kantor' ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline-strong bg-white hover:bg-surface-inset dark:bg-surface text-ink' }}">
+                    <label class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition active:scale-[0.99] {{ $lokasi_pengambilan === 'kantor' ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline-strong bg-white hover:bg-inset dark:bg-surface text-ink' }}">
                         <input type="radio" wire:model.live="lokasi_pengambilan" value="kantor" class="sr-only">
                         <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition {{ $lokasi_pengambilan === 'kantor' ? 'border-primary bg-primary' : 'border-hairline-strong bg-white' }}">
                             @if($lokasi_pengambilan === 'kantor')
@@ -243,7 +243,7 @@
                         </div>
                     </label>
 
-                    <label class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition active:scale-[0.99] {{ $lokasi_pengambilan === 'rumah_kolektor' ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline-strong bg-white hover:bg-surface-inset dark:bg-surface text-ink' }}">
+                    <label class="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl border p-3.5 text-left transition active:scale-[0.99] {{ $lokasi_pengambilan === 'rumah_kolektor' ? 'border-primary bg-primary-soft text-on-primary-soft shadow-xs' : 'border-hairline-strong bg-white hover:bg-inset dark:bg-surface text-ink' }}">
                         <input type="radio" wire:model.live="lokasi_pengambilan" value="rumah_kolektor" class="sr-only">
                         <span class="flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition {{ $lokasi_pengambilan === 'rumah_kolektor' ? 'border-primary bg-primary' : 'border-hairline-strong bg-white' }}">
                             @if($lokasi_pengambilan === 'rumah_kolektor')
@@ -271,7 +271,7 @@
             <div class="pt-2">
                 <div class="flex items-center gap-3">
                     <a href="{{ route('dashboard') }}" wire:navigate
-                        class="flex h-12 w-1/3 items-center justify-center rounded-full border border-hairline-strong bg-white text-xs font-medium text-ink transition hover:bg-surface-inset active:scale-95 dark:bg-surface">
+                        class="flex h-12 w-1/3 items-center justify-center rounded-full border border-hairline-strong bg-surface text-xs font-medium text-ink transition hover:bg-inset active:scale-95">
                         Batal
                     </a>
                     <button type="submit" wire:loading.attr="disabled"
@@ -311,21 +311,21 @@
                 {{-- Backdrop click area to dismiss --}}
                 <div class="fixed inset-0" wire:click="tutupKonfirmasi" aria-hidden="true"></div>
 
-                <div class="relative w-full max-w-md rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md dark:bg-surface sm:rounded-[24px] sm:border max-h-[92vh] overflow-y-auto" @click.stop>
+                <div class="relative w-full max-w-md rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border max-h-[92vh] overflow-y-auto" @click.stop>
                     {{-- Mobile drag handle pill --}}
                     <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline-strong/60 sm:hidden" aria-hidden="true"></div>
 
                     <div class="flex items-start justify-between gap-3 pb-3 border-b border-hairline/80">
                         <div>
-                            <h2 id="judul-konfirmasi-penarikan" class="text-base font-semibold tracking-tight text-ink dark:text-zinc-100">Konfirmasi penarikan</h2>
-                            <p class="mt-0.5 text-xs text-mute dark:text-zinc-400">Periksa rincian lalu masukkan PIN Anda.</p>
+                            <h2 id="judul-konfirmasi-penarikan" class="text-base font-semibold tracking-tight text-ink">Konfirmasi penarikan</h2>
+                            <p class="mt-0.5 text-xs text-mute">Periksa rincian lalu masukkan PIN Anda.</p>
                         </div>
-                        <button wire:click="tutupKonfirmasi" class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400" aria-label="Tutup">
+                        <button wire:click="tutupKonfirmasi" class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Tutup">
                             <flux:icon.x-mark class="size-4" />
                         </button>
                     </div>
 
-                    <dl class="mt-4 space-y-2 rounded-2xl bg-surface-inset p-3.5 border border-hairline">
+                    <dl class="mt-4 space-y-2 rounded-2xl bg-inset p-3.5 border border-hairline">
                         <div class="flex items-baseline justify-between gap-3">
                             <dt class="text-xs text-mute">Produk</dt>
                             <dd class="text-xs font-semibold text-ink">{{ optional($produkList->firstWhere('id', $produkId))->nama ?? '-' }}</dd>
@@ -377,7 +377,7 @@
 
                     <div class="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                         <button wire:click="tutupKonfirmasi" type="button"
-                            class="h-11 min-h-[44px] rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-ink transition hover:bg-surface-inset active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                            class="h-11 min-h-[44px] rounded-full border border-hairline-strong bg-surface px-5 text-xs font-semibold text-ink transition hover:bg-inset active:scale-95">
                             Batal
                         </button>
                         <button wire:click="konfirmasi" wire:loading.attr="disabled" type="button"

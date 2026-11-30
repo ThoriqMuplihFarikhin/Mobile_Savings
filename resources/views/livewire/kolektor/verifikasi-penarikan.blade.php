@@ -94,11 +94,11 @@
 
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
                     <div>
-                        <h3 class="text-base font-semibold text-ink dark:text-zinc-100">Verifikasi PIN</h3>
-                        <p class="text-xs text-mute dark:text-zinc-400">Minta nasabah mengetik PIN 6 angka</p>
+                        <h3 class="text-base font-semibold text-ink">Verifikasi PIN</h3>
+                        <p class="text-xs text-mute">Minta nasabah mengetik PIN 6 angka</p>
                     </div>
                     <button type="button" wire:click="tutupModal" aria-label="Tutup"
-                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>

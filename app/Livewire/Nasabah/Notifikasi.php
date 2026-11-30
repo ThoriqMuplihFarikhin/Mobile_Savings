@@ -22,7 +22,9 @@ class Notifikasi extends Component
 
     public function render()
     {
-        $notifikasi = LogNotifikasi::where('nasabah_id', Auth::id())
+        $notifikasi = LogNotifikasi::query()
+            ->where('nasabah_id', Auth::id())
+            ->where('channel', 'in_app')
             ->latest()
             ->paginate(15);
 
@@ -31,12 +33,18 @@ class Notifikasi extends Component
 
     public function markAsRead($id)
     {
-        LogNotifikasi::where('id', $id)->update(['is_read' => true]);
+        LogNotifikasi::query()
+            ->where('id', $id)
+            ->where('nasabah_id', Auth::id())
+            ->where('channel', 'in_app')
+            ->update(['is_read' => true]);
     }
 
     public function markAllRead()
     {
-        LogNotifikasi::where('nasabah_id', Auth::id())
+        LogNotifikasi::query()
+            ->where('nasabah_id', Auth::id())
+            ->where('channel', 'in_app')
             ->where('is_read', false)
             ->update(['is_read' => true]);
     }

@@ -161,7 +161,6 @@ it('layar riwayat tabungan memakai token desain, bukan gradien atau mono', funct
     expect($html)
         ->toContain('data-test="rupiah"', false)
         ->toContain('data-test="status-chip"', false)
-        ->toContain('data-test="hero-card"', false)
         ->toContain('data-test="tile"', false)
         ->toContain('Rp&nbsp;', false);
 });
@@ -237,7 +236,7 @@ it('layar ajukan penarikan memakai komponen rupiah untuk seluruh nominalnya', fu
         ->toContain('Rp&nbsp;', false);
 });
 
-it('kondisi kosong memakai ilustrasi tunas, judul ruangan, dan ajakan', function () {
+it('kondisi kosong riwayat tabungan tampil ringkas dan jelas', function () {
     $nasabah = User::factory()->nasabah()->create();
 
     $html = Livewire::actingAs($nasabah)->test(RiwayatTabungan::class)->html();
@@ -245,8 +244,8 @@ it('kondisi kosong memakai ilustrasi tunas, judul ruangan, dan ajakan', function
     expect(terlarangPada($html))->toBe([]);
     expect($html)
         ->toContain('Belum ada setoran')
-        ->toContain('size-32', false)
-        ->toContain('rounded-full bg-primary-soft', false);
+        ->toContain('Setoran pada periode ini akan muncul di sini.')
+        ->not->toContain('size-32', false);
 });
 
 it('layar saldo memakai hero-card, ubin kategori, dan bar capaian teal', function () {
@@ -275,7 +274,7 @@ it('layar saldo memakai hero-card, ubin kategori, dan bar capaian teal', functio
         ->toContain('Rp&nbsp;', false)
         ->toContain('Total saldo')
         ->toContain('Ajukan penarikan')
-        ->toContain('Lihat riwayat setoran')
+        ->toContain('Riwayat setoran')
         ->toContain('Rincian tabungan')
         // Bar capaian hanya untuk produk paket (targetAkhir tersedia).
         ->toContain('bg-tile-teal-bg', false)

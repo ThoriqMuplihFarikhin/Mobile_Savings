@@ -331,6 +331,11 @@ class KelolaKolektor extends Component
             session()->flash('error', $e->getMessage());
 
             return;
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal menugaskan nasabah. Silakan coba lagi.');
+
+            return;
         }
 
         $this->assignNasabahId = '';

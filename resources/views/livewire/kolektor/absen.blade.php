@@ -556,11 +556,11 @@
 
             <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
                 <div>
-                    <h3 class="text-base font-semibold text-ink dark:text-zinc-100" x-text="'Absensi · ' + detailItem?.tanggal"></h3>
-                    <p class="text-xs text-mute dark:text-zinc-400" x-text="'Masuk ' + detailItem?.masuk + (detailItem?.keluar !== '-' ? ' · Keluar ' + detailItem?.keluar : '')"></p>
+                    <h3 class="text-base font-semibold text-ink" x-text="'Absensi · ' + detailItem?.tanggal"></h3>
+                    <p class="text-xs text-mute" x-text="'Masuk ' + detailItem?.masuk + (detailItem?.keluar !== '-' ? ' · Keluar ' + detailItem?.keluar : '')"></p>
                 </div>
                 <button type="button" x-on:click="detailItem = null" aria-label="Tutup"
-                        class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                        class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <flux:icon.x-mark class="size-4" />
                 </button>
             </div>

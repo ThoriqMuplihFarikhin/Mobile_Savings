@@ -1,21 +1,23 @@
 <div class="space-y-6">
     {{-- Header navigasi kembali & judul --}}
-    <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+    <div class="flex items-start justify-between gap-3">
+        <div class="flex min-w-0 items-start gap-3">
             <a href="{{ route('dashboard') }}" wire:navigate
                aria-label="Kembali ke Beranda"
-               class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-surface-inset active:scale-95">
+               class="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition hover:bg-inset active:scale-95">
                 <flux:icon.arrow-left class="size-5" />
             </a>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0">
                 <h1 class="text-xl font-semibold tracking-tight text-ink leading-tight">Notifikasi</h1>
-                <p class="text-xs text-mute truncate">Pesan dan informasi terbaru untuk Anda.</p>
+                <p class="text-xs text-mute">Pesan dan informasi terbaru untuk Anda.</p>
             </div>
         </div>
+
         <button wire:click="markAllRead"
-            class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface-inset active:scale-95 shadow-xs">
-            <flux:icon.check class="size-3.5 text-primary" aria-hidden="true" />
-            <span>Tandai semua dibaca</span>
+            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-primary transition hover:bg-primary-soft active:scale-95">
+            <flux:icon.check class="size-4" aria-hidden="true" />
+            <span class="hidden sm:inline">Tandai semua dibaca</span>
+            <span class="sm:hidden">Baca semua</span>
         </button>
     </div>
 
@@ -26,7 +28,7 @@
                 $judulLower = strtolower($item->judul);
             @endphp
             <button type="button" wire:click="markAsRead({{ $item->id }})"
-                class="flex w-full items-start gap-3 rounded-2xl p-4 text-left transition {{ $item->is_read ? 'border border-hairline bg-surface-inset opacity-80' : 'border border-hairline border-l-4 border-l-primary bg-surface shadow-xs' }}">
+                class="flex w-full items-start gap-3 rounded-2xl p-4 text-left transition {{ $item->is_read ? 'border border-hairline bg-inset' : 'border border-hairline border-l-[3px] border-l-primary/60 bg-surface shadow-xs' }}">
                 <x-ui.tile kategori="hijau" ukuran="40" aria-hidden="true">
                     @if(str_contains($judulLower, 'setoran'))
                         <flux:icon.arrow-down-left class="size-4" />
@@ -57,11 +59,11 @@
                 </div>
             </button>
         @empty
-            <div class="rounded-[20px] border border-hairline bg-surface p-8 text-center shadow-xs">
-                <span class="mx-auto flex size-32 items-center justify-center rounded-full bg-primary-soft" aria-hidden="true">
-                    <x-ui.ilustrasi nama="tunas" :ukuran="96" />
+            <div class="rounded-[20px] border border-hairline bg-surface px-5 py-10 text-center shadow-xs">
+                <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
+                    <flux:icon.bell class="size-6" />
                 </span>
-                <h2 class="mt-4 text-base font-semibold text-ink">Belum ada notifikasi</h2>
+                <h2 class="mt-3 text-sm font-semibold text-ink">Belum ada notifikasi</h2>
                 <p class="mt-1 text-xs text-mute">Anda akan mendapat notifikasi untuk setiap aktivitas tabungan.</p>
             </div>
         @endforelse

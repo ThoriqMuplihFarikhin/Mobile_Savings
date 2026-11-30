@@ -226,12 +226,17 @@ class AjukanPenarikan extends Component
             $this->suksesDiterima = (string) $this->nominalDiterima;
             $this->suksesLokasi = $this->lokasi_pengambilan;
 
-            $this->reset(['produkId', 'nominal', 'lokasi_pengambilan']);
+            $this->reset(['produkId', 'nominal', 'lokasi_pengambilan', 'pin']);
             $this->selectedProduk = null;
             $this->tutupKonfirmasi();
             $this->tampilSukses = true;
-        } catch (\Exception $e) {
+        } catch (\DomainException $e) {
+            $this->pin = '';
             $this->pesanError = $e->getMessage();
+        } catch (\Throwable $e) {
+            $this->pin = '';
+            report($e);
+            $this->pesanError = 'Gagal mengajukan penarikan. Silakan coba lagi.';
         }
     }
 

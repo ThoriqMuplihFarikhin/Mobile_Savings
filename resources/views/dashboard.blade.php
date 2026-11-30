@@ -422,17 +422,17 @@
                     <div class="flex items-center gap-2">
                         <button type="button" @click="$store.textSize.toggle()"
                                 :aria-pressed="$store.textSize?.isBig"
-                                class="relative flex size-9 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white transition hover:bg-white/25 active:scale-95"
-                                aria-label="Perbesar tulisan">
+                                class="relative flex size-11 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white active:scale-95"
+                                aria-label="Ubah ukuran tulisan">
                             <span x-text="$store.textSize?.isBig ? 'A−' : 'A+'">A+</span>
                         </button>
 
                         <a href="{{ route('nasabah.notifikasi.index') }}" wire:navigate
-                           class="relative flex size-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
+                           class="relative flex size-11 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white active:scale-95"
                            aria-label="{{ $unreadNotifikasi ? 'Notifikasi, belum dibaca' : 'Notifikasi' }}">
-                            <flux:icon.bell class="size-4" />
+                            <flux:icon.bell class="size-5" />
                             @if($unreadNotifikasi)
-                                <span class="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-decor-gold px-1 text-xs font-semibold leading-none text-ink shadow-xs">
+                                <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-decor-gold px-1 text-xs font-semibold leading-none text-ink shadow-xs">
                                     !
                                 </span>
                             @endif
@@ -472,15 +472,16 @@
                 <div class="mt-4 flex items-center gap-2.5">
                     @if($totalSaldo > 0)
                         <a href="{{ route('nasabah.penarikan.index') }}" wire:navigate
-                           class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary text-xs font-semibold text-white shadow-xs transition hover:bg-primary-hover active:scale-95">
-                            <flux:icon.arrow-down-tray class="size-4 shrink-0 text-white" />
+                           class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary text-xs font-semibold text-on-primary shadow-xs transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
+                            <flux:icon.arrow-down-tray class="size-4 shrink-0" />
                             <span>Tarik saldo</span>
                         </a>
                     @else
                         <button type="button" disabled
+                           aria-disabled="true"
                            title="Saldo Anda masih Rp 0. Belum ada saldo yang dapat ditarik."
                            class="flex h-11 flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-surface-inset text-xs font-semibold text-mute shadow-xs">
-                            <flux:icon.arrow-down-tray class="size-4 shrink-0 text-mute" />
+                            <flux:icon.arrow-down-tray class="size-4 shrink-0" />
                             <span>Tarik saldo</span>
                         </button>
                     @endif
@@ -613,18 +614,18 @@
                             <flux:icon.gift class="size-5" />
                         </x-ui.tile>
                         <div>
-                            <p class="text-base font-semibold text-ink">Paket Lebaran</p>
-                            <p class="mt-0.5 text-xs font-medium text-primary">Gabung Paket Sekarang &middot; Wujudkan impian hari raya</p>
+                            <p class="text-base font-semibold text-ink">Belum ada paket aktif</p>
+                            <p class="mt-0.5 text-xs text-mute">Pendaftaran paket dilakukan oleh admin atau kolektor Anda.</p>
                         </div>
                     </div>
-                    <flux:icon.arrow-right class="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+                    <flux:icon.arrow-right class="size-4 shrink-0 text-mute transition group-hover:translate-x-0.5 group-hover:text-primary" />
                 </a>
             @endif
 
             {{-- 5. Aksi cepat: Grid 4 ubin kategori (§7 & prototipe) --}}
-            <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
-                <div class="mb-3 flex items-center justify-between">
-                    <span class="text-base font-semibold text-ink">Mau apa hari ini?</span>
+            <div>
+                <div class="mb-3 flex items-center justify-between px-1">
+                    <h2 class="text-sm font-semibold text-ink">Mau apa hari ini?</h2>
                     <span class="text-xs font-medium text-mute">Menu Cepat</span>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5 min-[360px]:gap-2">
@@ -656,7 +657,7 @@
             @if($kolektorPj)
                 <div class="rounded-[20px] border border-hairline bg-surface p-4 shadow-xs">
                     <div class="mb-2.5 flex items-center justify-between">
-                        <h3 class="text-xs font-medium text-mute">Petugas Kolektor Anda</h3>
+                        <h3 class="text-sm font-semibold text-ink">Petugas Kolektor Anda</h3>
                         <span class="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-on-primary-soft">
                             Penanggung Jawab
                         </span>
@@ -700,7 +701,7 @@
                 </div>
 
                 @if($riwayatGabungan->count() > 0)
-                    <div class="divide-y divide-hairline">
+                    <div>
                         @foreach($riwayatGabungan->take(3) as $trx)
                             <x-ui.baris-riwayat
                                 class="px-1"

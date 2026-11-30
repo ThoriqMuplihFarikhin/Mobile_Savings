@@ -70,9 +70,34 @@ class ManajemenProduk extends Component
 
     public function updatedTipe(string $value): void
     {
+        $this->resetValidation();
+
         if ($value === 'paket') {
             $this->persen_komisi = '';
+            $this->minimal_setor = '';
+
+            if (empty($this->isiPaketItems)) {
+                $this->isiPaketItems = [['nama' => '', 'jumlah' => '', 'harga' => '']];
+            }
         }
+    }
+
+    public function terapkanDurasiPaket(int $jumlahHari): void
+    {
+        if ($jumlahHari < 1) {
+            return;
+        }
+
+        $mulai = $this->periode_mulai
+            ? Carbon::parse($this->periode_mulai)->startOfDay()
+            : now()->startOfDay();
+        $selesai = $mulai->copy()->addDays($jumlahHari - 1);
+        $cair = $selesai->copy()->addDay();
+
+        $this->periode_mulai = $mulai->toDateString();
+        $this->periode_selesai = $selesai->toDateString();
+        $this->tanggal_boleh_cair = $cair->toDateString();
+        $this->resetValidation(['periode_mulai', 'periode_selesai', 'tanggal_boleh_cair']);
     }
 
     public function tambahItemPaket(): void
@@ -172,6 +197,7 @@ class ManajemenProduk extends Component
 
     public function resetForm(): void
     {
+        $this->resetValidation();
         $this->editId = null;
         $this->nama = '';
         $this->tipe = 'bebas';
@@ -210,21 +236,31 @@ class ManajemenProduk extends Component
             'isiPaketItems.*.nama' => 'nullable|string|max:255',
             'isiPaketItems.*.jumlah' => 'nullable|string|max:255',
             'isiPaketItems.*.harga' => 'nullable|numeric|min:0',
+        ], [
+            'nama.required' => 'Nama produk wajib diisi.',
+            'persen_komisi.required_if' => 'Komisi penarikan wajib diisi untuk Tabungan Bebas.',
+            'harga_per_hari.required' => 'Setoran per hari wajib diisi untuk Tabungan Paket.',
+            'harga_per_hari.min' => 'Setoran per hari minimal Rp 1.',
+            'periode_mulai.required' => 'Tanggal periode mulai wajib dipilih.',
+            'periode_selesai.required' => 'Tanggal periode selesai wajib dipilih.',
+            'periode_selesai.after_or_equal' => 'Periode selesai tidak boleh lebih awal dari periode mulai.',
+            'tanggal_boleh_cair.required' => 'Tanggal boleh cair wajib dipilih.',
+            'tanggal_boleh_cair.after_or_equal' => 'Tanggal boleh cair tidak boleh lebih awal dari periode selesai.',
         ]);
 
         $data = [
             'nama' => $this->nama,
             'tipe' => $this->tipe,
             'persen_komisi' => $paket ? 0 : $this->persen_komisi,
-            'minimal_setor' => $this->minimal_setor ?: null,
-            'harga_per_hari' => $paket ? ($this->harga_per_hari ?: null) : null,
+            'minimal_setor' => $paket ? null : ($this->minimal_setor !== '' ? $this->minimal_setor : null),
+            'harga_per_hari' => $paket ? ($this->harga_per_hari !== '' ? $this->harga_per_hari : null) : null,
             'periode_mulai' => $paket ? ($this->periode_mulai ?: null) : null,
             'periode_selesai' => $paket ? ($this->periode_selesai ?: null) : null,
             'tanggal_boleh_cair' => $paket ? ($this->tanggal_boleh_cair ?: null) : null,
-            'batas_toleransi_tunggakan_hari' => $this->batas_toleransi ?: null,
-            'tampilkan_harga_ke_nasabah' => $this->tampilkan_harga_ke_nasabah,
-            'boleh_cair_saat_target' => $this->boleh_cair_saat_target,
-            'batas_daftar_hingga' => $this->batas_daftar_hingga ?: null,
+            'batas_toleransi_tunggakan_hari' => ($paket && $this->batas_toleransi !== '') ? (int) $this->batas_toleransi : null,
+            'tampilkan_harga_ke_nasabah' => $paket ? $this->tampilkan_harga_ke_nasabah : false,
+            'boleh_cair_saat_target' => $paket ? $this->boleh_cair_saat_target : false,
+            'batas_daftar_hingga' => $paket ? ($this->batas_daftar_hingga ?: null) : null,
         ];
 
         if ($paket) {
@@ -283,23 +319,24 @@ class ManajemenProduk extends Component
             return;
         }
 
+        $this->resetValidation();
         $this->editId = $produk->id;
         $this->nama = $produk->nama;
         $this->tipe = $produk->tipe;
-        $this->persen_komisi = (string) $produk->persen_komisi;
-        $this->minimal_setor = (string) $produk->minimal_setor;
-        $this->harga_per_hari = (string) $produk->harga_per_hari;
+        $this->persen_komisi = $this->formatAngkaInput($produk->persen_komisi);
+        $this->minimal_setor = $this->formatAngkaInput($produk->minimal_setor);
+        $this->harga_per_hari = $this->formatAngkaInput($produk->harga_per_hari);
         $this->isi_paket = $produk->isi_paket ? (string) json_encode($produk->isi_paket) : '';
 
         $items = collect($produk->isi_paket ?? []);
         $uangTunai = $items->first(fn ($item) => strtolower(trim($item['nama'] ?? '')) === 'uang tunai');
-        $this->uang_tunai = $uangTunai ? (string) preg_replace('/\D/', '', (string) ($uangTunai['jumlah'] ?? '')) : (string) ($produk->uang_tunai ?? '');
+        $this->uang_tunai = $uangTunai ? (string) preg_replace('/\D/', '', (string) ($uangTunai['jumlah'] ?? '')) : $this->formatAngkaInput($produk->uang_tunai);
 
         $barangItems = $items->reject(fn ($item) => strtolower(trim($item['nama'] ?? '')) === 'uang tunai')
             ->map(fn ($item): array => [
                 'nama' => $item['nama'] ?? '',
                 'jumlah' => $item['jumlah'] ?? '',
-                'harga' => is_numeric($item['harga'] ?? null) ? (string) $item['harga'] : '',
+                'harga' => is_numeric($item['harga'] ?? null) ? $this->formatAngkaInput($item['harga']) : '',
             ])
             ->values()
             ->all();
@@ -314,6 +351,17 @@ class ManajemenProduk extends Component
         $this->batas_daftar_hingga = $produk->batas_daftar_hingga ? Carbon::parse($produk->batas_daftar_hingga)->format('Y-m-d') : null;
         $this->jumlahPesertaEdit = $produk->kepesertaanPakets()->count();
         $this->showForm = true;
+    }
+
+    private function formatAngkaInput(mixed $nilai): string
+    {
+        if ($nilai === null || $nilai === '') {
+            return '';
+        }
+
+        $str = (string) $nilai;
+
+        return str_contains($str, '.') ? rtrim(rtrim($str, '0'), '.') : $str;
     }
 
     public function confirmDelete(int $id): void

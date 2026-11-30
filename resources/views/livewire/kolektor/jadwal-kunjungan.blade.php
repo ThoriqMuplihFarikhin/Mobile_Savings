@@ -200,15 +200,15 @@
              role="dialog" aria-modal="true" aria-labelledby="modal-rute-title">
             <div class="fixed inset-0" wire:click="tutupRuteModal" aria-hidden="true"></div>
 
-            <div class="relative w-full max-w-lg rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border dark:bg-surface max-h-[92vh] overflow-y-auto" @click.stop>
+            <div class="relative w-full max-w-lg rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border max-h-[92vh] overflow-y-auto" @click.stop>
                 {{-- Mobile drag handle pill --}}
                 <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline-strong/60 sm:hidden" aria-hidden="true"></div>
 
                 {{-- Modal Header --}}
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
-                    <h3 id="modal-rute-title" class="text-base font-semibold text-ink dark:text-zinc-100">Rute hari ini</h3>
+                    <h3 id="modal-rute-title" class="text-base font-semibold text-ink">Rute hari ini</h3>
                     <button type="button" wire:click="tutupRuteModal" aria-label="Tutup"
-                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
@@ -218,10 +218,10 @@
                     <svg viewBox="0 0 320 190" class="block w-full" role="img" aria-label="Peta rute kunjungan">
                         {{-- Grid lines --}}
                         @for ($x = 0; $x <= 320; $x += 40)
-                            <line x1="{{ $x }}" y1="0" x2="{{ $x }}" y2="190" stroke="#d8e6d3" stroke-width="1" />
+                            <line x1="{{ $x }}" y1="0" x2="{{ $x }}" y2="190" stroke="var(--color-hairline-warm)" stroke-width="1" />
                         @endfor
                         @for ($y = 0; $y <= 190; $y += 38)
-                            <line x1="0" y1="{{ $y }}" x2="320" y2="{{ $y }}" stroke="#d8e6d3" stroke-width="1" />
+                            <line x1="0" y1="{{ $y }}" x2="320" y2="{{ $y }}" stroke="var(--color-hairline-warm)" stroke-width="1" />
                         @endfor
 
                         @php
@@ -250,7 +250,7 @@
 
                         @if ($pathD)
                             {{-- Connecting Path --}}
-                            <path d="{{ $pathD }}" fill="none" stroke="#15803d" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" />
+                            <path d="{{ $pathD }}" fill="none" stroke="var(--color-primary)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" />
                         @endif
 
                         {{-- Nodes --}}
@@ -258,15 +258,15 @@
                             @php
                                 $isDone = $pt['status'] === 'dikunjungi';
                                 $isSkip = in_array($pt['status'], ['dilewati', 'tidak_ada'], true);
-                                $fillColor = $isDone ? '#15803d' : ($isSkip ? '#f59e0b' : '#ffffff');
-                                $textColor = $isDone ? '#ffffff' : '#14532d';
+                                $fillColor = $isDone ? 'var(--color-primary)' : ($isSkip ? 'var(--color-warning)' : 'var(--color-surface)');
+                                $textColor = $isDone ? 'var(--color-on-primary)' : 'var(--color-primary-deep)';
                             @endphp
 
                             @if ($idx === $nextIndex)
-                                <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="18" fill="none" stroke="#15803d" stroke-width="2" opacity="0.4" />
+                                <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="18" fill="none" stroke="var(--color-primary)" stroke-width="2" opacity="0.4" />
                             @endif
 
-                            <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="12" fill="{{ $fillColor }}" stroke="#15803d" stroke-width="2.5" />
+                            <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="12" fill="{{ $fillColor }}" stroke="var(--color-primary)" stroke-width="2.5" />
                             <text x="{{ $pt['x'] }}" y="{{ $pt['y'] + 4 }}" text-anchor="middle" font-size="12" font-weight="600" fill="{{ $textColor }}">
                                 {{ $idx + 1 }}
                             </text>
@@ -308,31 +308,31 @@
              role="dialog" aria-modal="true" aria-labelledby="modal-lewati-title">
             <div class="fixed inset-0" wire:click="tutupLewatiModal" aria-hidden="true"></div>
 
-            <div class="relative w-full max-w-lg rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border dark:bg-surface max-h-[92vh] overflow-y-auto" @click.stop>
+            <div class="relative w-full max-w-lg rounded-t-[28px] border-t border-hairline bg-surface p-5 sm:p-6 shadow-md sm:rounded-[24px] sm:border max-h-[92vh] overflow-y-auto" @click.stop>
                 {{-- Mobile drag handle pill --}}
                 <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-hairline-strong/60 sm:hidden" aria-hidden="true"></div>
 
                 <div class="flex items-center justify-between pb-3 border-b border-hairline/80">
-                    <h3 id="modal-lewati-title" class="text-base font-semibold text-ink dark:text-zinc-100">
+                    <h3 id="modal-lewati-title" class="text-base font-semibold text-ink">
                         Nasabah tidak di rumah?
                     </h3>
                     <button type="button" wire:click="tutupLewatiModal" aria-label="Tutup"
-                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-400">
+                            class="flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-mute transition hover:bg-hairline hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                         <flux:icon.x-mark class="size-4" />
                     </button>
                 </div>
 
                 @if($selectedNasabahNama)
-                    <p class="mt-2.5 text-sm font-semibold text-primary dark:text-primary">Nasabah: {{ $selectedNasabahNama }}</p>
+                    <p class="mt-2.5 text-sm font-semibold text-primary">Nasabah: {{ $selectedNasabahNama }}</p>
                 @endif
-                <p class="mt-1 text-sm text-mute dark:text-zinc-400">
+                <p class="mt-1 text-sm text-mute">
                     Pilih alasannya. Kunjungan akan ditandai dilewati dan dapat dijadwalkan ulang besok.
                 </p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach(['Tidak di rumah', 'Minta ditunda', 'Alamat tidak ditemukan'] as $alasan)
                         <button type="button" wire:click="$set('alasanLewati', '{{ $alasan }}')"
-                                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $alasanLewati === $alasan ? 'border border-primary bg-primary-soft text-on-primary-soft font-semibold dark:bg-primary-soft dark:text-on-primary-soft dark:border-primary/40' : 'border border-hairline bg-surface text-body hover:bg-surface-inset dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700' }}">
+                                class="inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {{ $alasanLewati === $alasan ? 'border border-primary bg-primary-soft text-on-primary-soft font-semibold' : 'border border-hairline bg-surface text-body hover:bg-inset' }}">
                             {{ $alasan }}
                         </button>
                     @endforeach
@@ -344,7 +344,7 @@
                         Simpan alasan
                     </button>
                     <button type="button" wire:click="tutupLewatiModal"
-                            class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-body transition hover:bg-surface-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-700">
+                            class="inline-flex h-11 min-h-[44px] items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-semibold text-body transition hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95">
                         Batal
                     </button>
                 </div>

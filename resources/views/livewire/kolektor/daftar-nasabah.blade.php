@@ -6,7 +6,7 @@
             <p class="mt-1 text-sm text-mute">Catat nasabah baru di lapangan. Admin akan memverifikasi sebelum akun aktif.</p>
         </div>
         <button type="button" wire:click="toggleForm"
-            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ $showForm ? 'border border-hairline-strong bg-surface text-ink hover:bg-surface-inset' : 'bg-primary text-on-primary hover:bg-primary-hover' }}">
+            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ $showForm ? 'border border-hairline-strong bg-surface text-ink hover:bg-inset' : 'bg-primary text-on-primary hover:bg-primary-hover' }}">
             <flux:icon.plus class="size-4 transition-transform {{ $showForm ? 'rotate-45' : '' }}" aria-hidden="true" />
             {{ $showForm ? 'Tutup form' : 'Daftar nasabah baru' }}
         </button>
@@ -29,7 +29,7 @@
     {{-- Form --}}
     @if ($showForm)
         <section class="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-xs" aria-label="Form pendaftaran nasabah">
-            <div class="flex items-start gap-3 border-b border-hairline bg-surface-inset px-5 py-4">
+            <div class="flex items-start gap-3 border-b border-hairline bg-inset px-5 py-4">
                 <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-on-primary-soft" aria-hidden="true">
                     <flux:icon.user-plus class="size-5" />
                 </div>
@@ -44,7 +44,7 @@
                     <legend class="mb-2 block text-sm font-medium text-body">Mode akses nasabah</legend>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <button type="button" wire:click="$set('modeOffline', false)"
-                            class="flex min-h-11 items-start gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ ! $modeOffline ? 'border-primary bg-primary-soft/40' : 'border-hairline bg-surface hover:bg-surface-inset' }}"
+                            class="flex min-h-11 items-start gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ ! $modeOffline ? 'border-primary bg-primary-soft/40' : 'border-hairline bg-surface hover:bg-inset' }}"
                             aria-pressed="{{ ! $modeOffline ? 'true' : 'false' }}">
                             <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border {{ ! $modeOffline ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface' }}" aria-hidden="true">
                                 @if (! $modeOffline)
@@ -58,7 +58,7 @@
                         </button>
 
                         <button type="button" wire:click="$set('modeOffline', true)"
-                            class="flex min-h-11 items-start gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ $modeOffline ? 'border-primary bg-primary-soft/40' : 'border-hairline bg-surface hover:bg-surface-inset' }}"
+                            class="flex min-h-11 items-start gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 {{ $modeOffline ? 'border-primary bg-primary-soft/40' : 'border-hairline bg-surface hover:bg-inset' }}"
                             aria-pressed="{{ $modeOffline ? 'true' : 'false' }}">
                             <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border {{ $modeOffline ? 'border-primary bg-primary text-on-primary' : 'border-hairline-strong bg-surface' }}" aria-hidden="true">
                                 @if ($modeOffline)
@@ -106,7 +106,7 @@
 
                 <div class="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
                     <button type="button" wire:click="toggleForm"
-                        class="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-medium text-ink transition hover:bg-surface-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                        class="inline-flex min-h-11 items-center justify-center rounded-full border border-hairline-strong bg-surface px-5 text-sm font-medium text-ink transition hover:bg-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                         Batal
                     </button>
                     <button type="submit" wire:loading.attr="disabled" wire:target="submit"
@@ -131,7 +131,7 @@
                 <h2 class="text-sm font-semibold text-ink">Riwayat pendaftaran Anda</h2>
                 <p class="mt-0.5 text-xs text-mute">Nasabah yang Anda daftarkan dan status verifikasinya.</p>
             </div>
-            <span class="shrink-0 rounded-full bg-surface-inset px-2.5 py-1 text-xs font-medium text-body">{{ $nasabahList->total() }} nasabah</span>
+            <span class="shrink-0 rounded-full bg-inset px-2.5 py-1 text-xs font-medium text-body">{{ $nasabahList->total() }} nasabah</span>
         </div>
 
         <div class="divide-y divide-hairline">
@@ -152,7 +152,7 @@
                                 <span>{{ $item->created_at->translatedFormat('d M Y') }}</span>
                             </div>
                             @if ($item->user?->isOffline())
-                                <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-inset px-2 py-1 text-xs font-medium text-body">
+                                <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-inset px-2 py-1 text-xs font-medium text-body">
                                     <flux:icon.signal-slash class="size-3.5" aria-hidden="true" />
                                     Mode Offline
                                 </span>
@@ -165,7 +165,7 @@
                 </article>
             @empty
                 <div class="flex flex-col items-center justify-center gap-3 px-5 py-14 text-center">
-                    <div class="flex size-12 items-center justify-center rounded-full bg-surface-inset text-mute" aria-hidden="true">
+                    <div class="flex size-12 items-center justify-center rounded-full bg-inset text-mute" aria-hidden="true">
                         <flux:icon.users class="size-6" />
                     </div>
                     <div>

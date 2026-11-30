@@ -13,13 +13,19 @@ new class extends Component {
      */
     public function deleteUser(Logout $logout): void
     {
-        $this->validate([
-            'pin' => ['required', 'string', function ($attribute, $value, $fail) {
-                if (!Hash::check($value, Auth::user()->pin_hash)) {
-                    $fail(__('The provided PIN does not match your current PIN.'));
-                }
-            }],
-        ]);
+        try {
+            $this->validate([
+                'pin' => ['required', 'string', function ($attribute, $value, $fail) {
+                    if (! Hash::check($value, Auth::user()->pin_hash)) {
+                        $fail(__('The provided PIN does not match your current PIN.'));
+                    }
+                }],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->reset('pin');
+
+            throw $e;
+        }
 
         tap(Auth::user(), $logout(...))->delete();
 
